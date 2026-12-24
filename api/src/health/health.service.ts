@@ -33,7 +33,11 @@ export class HealthService {
       record.status = 'UP'
       record.environment = environment
     } else {
-      record = this.healthChecks.create({ status: 'UP', environment })
+      record = this.healthChecks.create({
+        status: 'UP',
+        environment,
+        checkedAt: new Date().toISOString(),
+      })
     }
 
     record = await this.healthChecks.save(record)
