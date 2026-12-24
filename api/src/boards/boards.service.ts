@@ -239,7 +239,7 @@ export class BoardsService {
       .addSelect('b.owner_id', 'ownerId')
       .addSelect('bm.role', 'role')
       .addSelect(
-        '(SELECT COUNT(*) FROM board_members m WHERE m.board_id = b.id)',
+        '(SELECT COUNT(*)::int FROM board_members m WHERE m.board_id = b.id)',
         'memberCount',
       )
       .addSelect('b.created_at', 'createdAt')

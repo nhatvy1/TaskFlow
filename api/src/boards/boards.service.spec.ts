@@ -1,0 +1,237 @@
+import { ConflictException, INestApplication } from '@nestjs/common'
+import { Test } from '@nestjs/testing'
+import { DataSource } from 'typeorm'
+import { AppModule } from '../app.module'
+import { databaseOptions, entities } from '../database/data-source'
+import { InitialSchema1700000000000 } from '../database/migrations/1700000000000-InitialSchema'
+import { CreateTableHealthCheck1793725003657 } from '../database/migrations/1793725003657-CreateTableHealthCheck'
+import { UsersService } from '../users/users.service'
+import { BoardsService } from './boards.service'
+import { ColumnsService } from './columns.service'
+import { RealtimeGateway } from './realtime.gateway'
+import { TasksService } from './tasks.service'
+
+async function prepareTestDatabase(): Promise<void> {
+  const options = databaseOptions()
+  if (options.type !== 'postgres') {
+    throw new Error('Expected postgres options')
+  }
+
+  const database = String(options.database ?? '')
+  if (database !== 'taskflow_test' && !database.endsWith('_test')) {
+    throw new Error(`Refusing to use database "${database}" in tests`)
+  }
+
+  const dataSource = new DataSource({
+    ...options,
+    entities,
+    migrations: [
+      InitialSchema1700000000000,
+      CreateTableHealthCheck1793725003657,
+    ],
+    migrationsRun: false,
+  })
+
+  await dataSource.initialize()
+  try {
+    const tables = await dataSource.query<{ tablename: string }[]>(
+      `SELECT tablename FROM pg_tables WHERE schemaname = 'public'`,
+    )
+    for (const { tablename } of tables) {
+      await dataSource.query(`DROP TABLE IF EXISTS "${tablename}" CASCADE`)
+    }
+    await dataSource.runMigrations()
+  } finally {
+    await dataSource.destroy()
+  }
+}
+
+describe('Board domain services on PostgreSQL', () => {
+  let app: INestApplication
+  let dataSource: DataSource
+  let usersService: UsersService
+  let boardsService: BoardsService
+  let columnsService: ColumnsService
+  let tasksService: TasksService
+
+  const realtime = {
+    emitToBoard: jest.fn(),
+    emitToUser: jest.fn(),
+  }
+
+  beforeAll(async () => {
+    await prepareTestDatabase()
+
+    const moduleFixture = await Test.createTestingModule({
+      imports: [AppModule],
+    })
+      .overrideProvider(RealtimeGateway)
+      .useValue(realtime)
+      .compile()
+
+    app = moduleFixture.createNestApplication()
+    await app.init()
+
+    dataSource = app.get(DataSource)
+    usersService = app.get(UsersService)
+    boardsService = app.get(BoardsService)
+    columnsService = app.get(ColumnsService)
+    tasksService = app.get(TasksService)
+  })
+
+  beforeEach(async () => {
+    jest.clearAllMocks()
+    await dataSource.query(
+      `TRUNCATE TABLE tasks, board_columns, board_members, boards, users, health_checks RESTART IDENTITY CASCADE`,
+    )
+  })
+
+  afterAll(async () => {
+    await app.close()
+  })
+
+  it('rejects duplicate usernames case-insensitively with 409', async () => {
+    const alice = await usersService.create({
+      username: 'Alice',
+      password: 'password123',
+      fullName: 'Alice Nguyen',
+    })
+    expect(alice.username).toBe('Alice')
+
+    await expect(
+      usersService.create({
+        username: 'alice',
+        password: 'password123',
+        fullName: 'Other Alice',
+      }),
+    ).rejects.toBeInstanceOf(ConflictException)
+
+    const found = await usersService.findByUsername('ALICE')
+    expect(found?.id).toBe(alice.id)
+  })
+
+  it('returns memberCount as a number and preserves board shapes', async () => {
+    const alice = await usersService.create({
+      username: 'alice',
+      password: 'password123',
+      fullName: 'Alice Nguyen',
+    })
+    const bob = await usersService.create({
+      username: 'bob',
+      password: 'password123',
+      fullName: 'Bob Tran',
+    })
+
+    const board = await boardsService.create(alice.id, { name: 'Board' })
+    expect(typeof board.memberCount).toBe('number')
+    expect(board.memberCount).toBe(1)
+
+    await boardsService.addMember(board.id, alice.id, { username: 'BOB' })
+
+    await expect(
+      boardsService.addMember(board.id, alice.id, { username: 'bob' }),
+    ).rejects.toBeInstanceOf(ConflictException)
+
+    const list = await boardsService.findAllForUser(alice.id)
+    expect(list).toHaveLength(1)
+    expect(typeof list[0].memberCount).toBe('number')
+    expect(list[0].memberCount).toBe(2)
+
+    const column = await columnsService.create(board.id, alice.id, {
+      title: 'Todo',
+    })
+    const task = await tasksService.create(column.id, alice.id, {
+      title: 'First task',
+      description: 'Desc',
+    })
+
+    const detail = await boardsService.findByIdForUser(board.id, bob.id)
+    expect(detail).toMatchObject({
+      id: board.id,
+      ownerId: alice.id,
+      role: 'member',
+      columnsVersion: 1,
+    })
+    expect(detail.members).toHaveLength(2)
+    expect(detail.members[0]).toMatchObject({
+      username: 'alice',
+      fullName: 'Alice Nguyen',
+      role: 'owner',
+    })
+    expect(typeof detail.members[0].joinedAt).toBe('string')
+    expect(detail.columns).toHaveLength(1)
+    expect(detail.columns[0]).toMatchObject({
+      id: column.id,
+      boardId: board.id,
+      title: 'Todo',
+      position: 0,
+    })
+    expect(detail.columns[0].tasks).toHaveLength(1)
+    expect(detail.columns[0].tasks[0]).toMatchObject({
+      id: task.id,
+      columnId: column.id,
+      title: 'First task',
+      description: 'Desc',
+      position: 0,
+      version: 1,
+    })
+  })
+
+  it('computes next positions and updates/reorders tasks and columns', async () => {
+    const alice = await usersService.create({
+      username: 'alice',
+      password: 'password123',
+      fullName: 'Alice Nguyen',
+    })
+    const board = await boardsService.create(alice.id, { name: 'Board' })
+    const todo = await columnsService.create(board.id, alice.id, {
+      title: 'Todo',
+    })
+    const doing = await columnsService.create(board.id, alice.id, {
+      title: 'Doing',
+    })
+
+    const first = await tasksService.create(todo.id, alice.id, {
+      title: 'One',
+    })
+    const second = await tasksService.create(todo.id, alice.id, {
+      title: 'Two',
+    })
+    expect([first.position, second.position]).toEqual([0, 1])
+
+    const moved = await tasksService.move(second.id, alice.id, {
+      toColumnId: doing.id,
+      toIndex: 0,
+      expectedVersion: second.version,
+    })
+    expect(moved.task.columnId).toBe(doing.id)
+    expect(moved.task.position).toBe(0)
+    expect(moved.task.version).toBe(2)
+    expect(moved.sourceTaskIds).toEqual([first.id])
+    expect(moved.targetTaskIds).toEqual([second.id])
+
+    await expect(
+      tasksService.move(second.id, alice.id, {
+        toColumnId: doing.id,
+        toIndex: 0,
+        expectedVersion: 1,
+      }),
+    ).rejects.toBeInstanceOf(ConflictException)
+
+    const reordered = await columnsService.reorder(board.id, alice.id, {
+      columnIds: [doing.id, todo.id],
+      expectedVersion: 1,
+    })
+    expect(reordered).toEqual({
+      columnIds: [doing.id, todo.id],
+      columnsVersion: 2,
+    })
+
+    await expect(
+      columnsService.reorder(board.id, alice.id, {
+        columnIds: [todo.id, doing.id],
+        expectedVersion: 1,
+      }),
+    ).rejects.toBeInstanceOf(ConflictException)
+  })
+})
