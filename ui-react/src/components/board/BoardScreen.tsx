@@ -69,7 +69,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
 
   useEffect(() => {
     if (isReady && !user) {
-      navigate('/', { replace: true })
+      navigate('/login', { replace: true })
     }
   }, [isReady, navigate, user])
 
@@ -143,7 +143,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['boards'] })
-      navigate('/boards', { replace: true })
+      navigate('/workspace/personal', { replace: true })
     },
     onError: (err) => setError(getErrorMessage(err, 'Could not delete board.')),
   })
@@ -561,7 +561,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
 
   function handleLogout() {
     logout()
-    navigate('/', { replace: true })
+    navigate('/login', { replace: true })
   }
 
   if (!isReady || !user) {
@@ -596,8 +596,11 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
               'You do not have access to this board.',
             )}
           </p>
-          <Button className='mt-5' onClick={() => navigate('/boards')}>
-            Back to boards
+          <Button
+            className='mt-5'
+            onClick={() => navigate('/workspace/personal')}
+          >
+            Back to workspace
           </Button>
         </div>
       </main>
@@ -825,7 +828,11 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
       ) : null}
 
       {toast ? (
-        <Toast title='Board changed' onDismiss={() => setToast(null)}>
+        <Toast
+          title='Board changed'
+          testId='board-conflict-toast'
+          onDismiss={() => setToast(null)}
+        >
           {toast}
         </Toast>
       ) : null}

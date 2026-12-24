@@ -51,8 +51,8 @@ export function AppHeader({
     <header className='sticky top-0 z-30 border-b border-border bg-surface/80 backdrop-blur-md'>
       <div className='flex h-14 items-center gap-2.5 px-4 sm:px-6'>
         <Link
-          to='/boards'
-          aria-label='Back to boards'
+          to='/workspaces'
+          aria-label='Back to workspaces'
           className='grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-accent text-[11px] font-black text-white dark:text-canvas'
         >
           P
@@ -60,7 +60,7 @@ export function AppHeader({
 
         {workspace ? (
           <Link
-            to='/boards'
+            to='/workspace/personal'
             className='hidden text-sm font-medium text-text-muted transition hover:text-text sm:block'
           >
             {workspace}

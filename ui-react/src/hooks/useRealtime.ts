@@ -48,6 +48,7 @@ export function useBoardsRealtime(token: string | null) {
 
     const refresh = () => {
       void queryClient.invalidateQueries({ queryKey: ['boards'] })
+      void queryClient.invalidateQueries({ queryKey: ['workspace'] })
     }
 
     socket.on('connect', () => setLiveStatus('connected'))
@@ -87,6 +88,7 @@ export function useBoardRealtime(boardId: number, token: string | null) {
         queryKey: ['boards'],
         exact: true,
       })
+      void queryClient.invalidateQueries({ queryKey: ['workspace'] })
     }
 
     const patchBoard = (update: (board: BoardDetail) => BoardDetail | null) => {
