@@ -101,6 +101,10 @@ export class RealtimeGateway implements OnGatewayConnection {
       .emit(event, this.envelope(undefined, data))
   }
 
+  evictUserFromBoard(userId: number, boardId: number): void {
+    this.server.in(this.userRoom(userId)).socketsLeave(this.boardRoom(boardId))
+  }
+
   private envelope(boardId: number | undefined, data: unknown) {
     return {
       eventId: randomUUID(),

@@ -6,6 +6,7 @@ import { io, Socket } from 'socket.io-client'
 import request from 'supertest'
 import { DataSource } from 'typeorm'
 import { AppModule } from '../src/app.module'
+import { RealtimeGateway } from '../src/boards/realtime.gateway'
 import { RedisIoAdapter } from '../src/redis/redis-io.adapter'
 import { prepareTestDatabase, truncateAllTables } from './helpers/test-db'
 
@@ -115,6 +116,26 @@ function waitForEvent<T>(socket: Socket, event: string): Promise<T> {
     }
     socket.once(event, handler)
   })
+}
+
+async function waitForSocketToLeave(
+  gateway: RealtimeGateway,
+  room: string,
+  socketId: string,
+): Promise<void> {
+  const deadline = Date.now() + 3000
+
+  while (Date.now() < deadline) {
+    const sockets = await gateway.server.in(room).fetchSockets()
+
+    if (!sockets.some((socket) => socket.id === socketId)) {
+      return
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, 25))
+  }
+
+  throw new Error(`Socket ${socketId} is still in room ${room}`)
 }
 
 describe('TaskFlow API (e2e, PostgreSQL)', () => {
@@ -515,5 +536,31 @@ describe('TaskFlow API (e2e, PostgreSQL)', () => {
         ),
       ).toBe(true)
     }
+
+    const gateway = app.get(RealtimeGateway)
+    const bobRemoved = waitForEvent<RealtimeEnvelope>(
+      bobSocket.socket,
+      'board:removed',
+    )
+
+    await api()
+      .delete(`/boards/${board.id}/members/${bob.id}`)
+      .set(aliceHeader)
+      .expect(200)
+
+    expect((await bobRemoved).data).toEqual({ boardId: board.id })
+    const bobSocketId = bobSocket.socket.id
+    if (!bobSocketId) {
+      throw new Error('Bob socket is not connected')
+    }
+    await waitForSocketToLeave(gateway, `board:${board.id}`, bobSocketId)
+
+    const boardSockets = await gateway.server
+      .in(`board:${board.id}`)
+      .fetchSockets()
+    expect(boardSockets.map((socket) => socket.id)).toContain(
+      aliceSocket.socket.id,
+    )
+    expect(boardSockets.map((socket) => socket.id)).not.toContain(bobSocketId)
   })
 })

@@ -54,10 +54,10 @@ export class TasksService {
     dto: CreateTaskDto,
   ): Promise<BoardTask> {
     const column = await this.findColumn(columnId)
-    await this.boardAccess.assertMember(column.boardId, userId)
 
-    const taskId = await this.dataSource.transaction(async (manager) => {
+    const task = await this.dataSource.transaction(async (manager) => {
       await lockBoard(manager, column.boardId)
+      await this.boardAccess.assertMember(column.boardId, userId, manager)
 
       const currentColumn = await manager
         .getRepository(BoardColumnEntity)
@@ -83,10 +83,21 @@ export class TasksService {
       )
 
       await this.touch(column.boardId, manager)
-      return result.id
+
+      const created: BoardTask = {
+        id: result.id,
+        columnId: result.columnId,
+        title: result.title,
+        description: result.description,
+        position: result.position,
+        version: result.version,
+        createdAt: result.createdAt,
+        updatedAt: result.updatedAt,
+      }
+
+      return created
     })
 
-    const task = await this.findOne(taskId)
     this.realtime.emitToBoard(column.boardId, 'task:created', task)
 
     return task
@@ -98,10 +109,10 @@ export class TasksService {
     dto: UpdateTaskDto,
   ): Promise<BoardTask> {
     const context = await this.findContext(taskId)
-    await this.boardAccess.assertMember(context.boardId, userId)
 
-    await this.dataSource.transaction(async (manager) => {
+    const task = await this.dataSource.transaction(async (manager) => {
       await lockBoard(manager, context.boardId)
+      await this.boardAccess.assertMember(context.boardId, userId, manager)
 
       const repository = manager.getRepository(TaskEntity)
       const current = await repository.findOne({ where: { id: taskId } })
@@ -113,6 +124,7 @@ export class TasksService {
       const title = dto.title ?? current.title
       const description =
         dto.description === undefined ? current.description : dto.description
+      const now = new Date().toISOString()
 
       await repository
         .createQueryBuilder()
@@ -121,15 +133,33 @@ export class TasksService {
           title,
           description,
           version: () => 'version + 1',
-          updatedAt: new Date().toISOString(),
+          updatedAt: now,
         })
         .where('id = :taskId', { taskId })
         .execute()
 
       await this.touch(context.boardId, manager)
+
+      const updated = await repository.findOne({ where: { id: taskId } })
+
+      if (!updated) {
+        throw new NotFoundException('Task not found')
+      }
+
+      const result: BoardTask = {
+        id: updated.id,
+        columnId: updated.columnId,
+        title: updated.title,
+        description: updated.description,
+        position: updated.position,
+        version: updated.version,
+        createdAt: updated.createdAt,
+        updatedAt: updated.updatedAt,
+      }
+
+      return result
     })
 
-    const task = await this.findOne(taskId)
     this.realtime.emitToBoard(context.boardId, 'task:updated', task)
 
     return task
@@ -137,11 +167,11 @@ export class TasksService {
 
   async remove(taskId: number, userId: number): Promise<{ taskId: number }> {
     const context = await this.findContext(taskId)
-    await this.boardAccess.assertMember(context.boardId, userId)
 
     const deletedColumnId = await this.dataSource.transaction(
       async (manager) => {
         await lockBoard(manager, context.boardId)
+        await this.boardAccess.assertMember(context.boardId, userId, manager)
 
         const repository = manager.getRepository(TaskEntity)
         const task = await repository.findOne({ where: { id: taskId } })
@@ -175,21 +205,10 @@ export class TasksService {
     dto: MoveTaskDto,
   ): Promise<MoveTaskResult> {
     const context = await this.findContext(taskId)
-    await this.boardAccess.assertMember(context.boardId, userId)
 
-    const targetColumn = await this.findColumn(dto.toColumnId)
-
-    if (targetColumn.boardId !== context.boardId) {
-      throw new BadRequestException(
-        'Target column must belong to the same board',
-      )
-    }
-
-    const toColumnId = targetColumn.id
-    let fromColumnId = context.columnId
-
-    await this.dataSource.transaction(async (manager) => {
+    const result = await this.dataSource.transaction(async (manager) => {
       await lockBoard(manager, context.boardId)
+      await this.boardAccess.assertMember(context.boardId, userId, manager)
 
       const taskRepository = manager.getRepository(TaskEntity)
       const currentTask = await taskRepository.findOne({
@@ -214,7 +233,8 @@ export class TasksService {
         )
       }
 
-      fromColumnId = currentTask.columnId
+      const fromColumnId = currentTask.columnId
+      const toColumnId = target.id
 
       const targetIds = (await this.findTaskIds(target.id, manager)).filter(
         (id) => id !== taskId,
@@ -254,16 +274,40 @@ export class TasksService {
 
       await this.setPositions(targetIds, manager)
       await this.touch(context.boardId, manager)
-    })
 
-    const result: MoveTaskResult = {
-      task: await this.findOne(taskId),
-      fromColumnId,
-      toColumnId,
-      sourceTaskIds:
-        fromColumnId === toColumnId ? [] : await this.findTaskIds(fromColumnId),
-      targetTaskIds: await this.findTaskIds(toColumnId),
-    }
+      const updated = await taskRepository.findOne({ where: { id: taskId } })
+
+      if (!updated) {
+        throw new NotFoundException('Task not found')
+      }
+
+      const task: BoardTask = {
+        id: updated.id,
+        columnId: updated.columnId,
+        title: updated.title,
+        description: updated.description,
+        position: updated.position,
+        version: updated.version,
+        createdAt: updated.createdAt,
+        updatedAt: updated.updatedAt,
+      }
+
+      const sourceTaskIds =
+        fromColumnId === toColumnId
+          ? []
+          : await this.findTaskIds(fromColumnId, manager)
+      const targetTaskIds = await this.findTaskIds(toColumnId, manager)
+
+      const moved: MoveTaskResult = {
+        task,
+        fromColumnId,
+        toColumnId,
+        sourceTaskIds,
+        targetTaskIds,
+      }
+
+      return moved
+    })
 
     this.realtime.emitToBoard(context.boardId, 'task:moved', result)
 
@@ -295,16 +339,6 @@ export class TasksService {
     }
 
     return { id: column.id, boardId: column.boardId }
-  }
-
-  private async findOne(taskId: number): Promise<BoardTask> {
-    const task = await this.tasks.findOne({ where: { id: taskId } })
-
-    if (!task) {
-      throw new NotFoundException('Task not found')
-    }
-
-    return task
   }
 
   private async findTaskIds(

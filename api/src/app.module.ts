@@ -7,7 +7,6 @@ import { DatabaseModule } from './database/database.module'
 import { UsersModule } from './users/users.module'
 import { HealthModule } from './health/health.module'
 import { ScheduleModule } from '@nestjs/schedule'
-import { ChatModule } from './chat/chat.module'
 
 @Module({
   imports: [
@@ -22,7 +21,6 @@ import { ChatModule } from './chat/chat.module'
     UsersModule,
     AuthModule,
     BoardsModule,
-    ChatModule,
   ],
   controllers: [],
   providers: [],

@@ -41,7 +41,7 @@ The app uses TypeORM with PostgreSQL (`pg`). Connection is configured via
 | ----------- | ------------------ | ------------------------ |
 | development | `.env.development` | `taskflow_dev`           |
 | test / CI   | `.env.test`        | `taskflow_test` (`*_test`) |
-| production  | `.env.production`  | `taskflow_prod` (secrets via server/CI, never committed) |
+| production  | `.env.production`  | `taskflow_prod` (copy from `.env.production.example`; inject secrets via server/CI, never commit) |
 
 For local development a PostgreSQL container is provided:
 

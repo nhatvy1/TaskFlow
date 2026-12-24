@@ -1,11 +1,16 @@
-import { ConflictException, INestApplication } from '@nestjs/common'
+import {
+  ConflictException,
+  ForbiddenException,
+  INestApplication,
+} from '@nestjs/common'
 import { Test } from '@nestjs/testing'
-import { DataSource } from 'typeorm'
+import { DataSource, EntityManager } from 'typeorm'
 import { AppModule } from '../app.module'
 import { databaseOptions, entities } from '../database/data-source'
 import { InitialSchema1700000000000 } from '../database/migrations/1700000000000-InitialSchema'
 import { CreateTableHealthCheck1793725003657 } from '../database/migrations/1793725003657-CreateTableHealthCheck'
 import { UsersService } from '../users/users.service'
+import { BoardAccessService } from './board-access.service'
 import { BoardsService } from './boards.service'
 import { ColumnsService } from './columns.service'
 import { RealtimeGateway } from './realtime.gateway'
@@ -57,6 +62,7 @@ describe('Board domain services on PostgreSQL', () => {
   const realtime = {
     emitToBoard: jest.fn(),
     emitToUser: jest.fn(),
+    evictUserFromBoard: jest.fn(),
   }
 
   beforeAll(async () => {
@@ -233,6 +239,20 @@ describe('Board domain services on PostgreSQL', () => {
         expectedVersion: 1,
       }),
     ).rejects.toBeInstanceOf(ConflictException)
+
+    await columnsService.create(board.id, alice.id, { title: 'Done' })
+
+    await expect(
+      columnsService.reorder(board.id, alice.id, {
+        columnIds: [todo.id, doing.id],
+        expectedVersion: 2,
+      }),
+    ).rejects.toMatchObject({
+      response: {
+        code: 'COLUMN_SET_CONFLICT',
+        columnsVersion: 2,
+      },
+    })
   })
 
   it('serializes concurrent task creation without duplicate positions', async () => {
@@ -342,5 +362,67 @@ describe('Board domain services on PostgreSQL', () => {
     expect(members.map((member) => member.user_id).sort()).toEqual(
       [alice.id, bob.id].sort(),
     )
+  })
+
+  it('evicts sockets from the board room on member removal and board deletion', async () => {
+    const alice = await usersService.create({
+      username: 'alice',
+      password: 'password123',
+      fullName: 'Alice Nguyen',
+    })
+    const bob = await usersService.create({
+      username: 'bob',
+      password: 'password123',
+      fullName: 'Bob Tran',
+    })
+    const carol = await usersService.create({
+      username: 'carol',
+      password: 'password123',
+      fullName: 'Carol Le',
+    })
+    const board = await boardsService.create(alice.id, { name: 'Board' })
+
+    await boardsService.addMember(board.id, alice.id, { username: 'bob' })
+    await boardsService.addMember(board.id, alice.id, { username: 'carol' })
+    jest.clearAllMocks()
+
+    await expect(
+      boardsService.removeMember(board.id, bob.id, carol.id),
+    ).rejects.toBeInstanceOf(ForbiddenException)
+
+    await boardsService.removeMember(board.id, alice.id, bob.id)
+    expect(realtime.evictUserFromBoard).toHaveBeenCalledWith(bob.id, board.id)
+    expect(realtime.emitToUser).toHaveBeenCalledWith(bob.id, 'board:removed', {
+      boardId: board.id,
+    })
+
+    jest.clearAllMocks()
+
+    await boardsService.remove(board.id, alice.id)
+    expect(realtime.evictUserFromBoard).toHaveBeenCalledWith(alice.id, board.id)
+    expect(realtime.evictUserFromBoard).toHaveBeenCalledWith(carol.id, board.id)
+    expect(realtime.evictUserFromBoard).toHaveBeenCalledTimes(2)
+  })
+
+  it('checks membership inside the board transaction after locking', async () => {
+    const alice = await usersService.create({
+      username: 'alice',
+      password: 'password123',
+      fullName: 'Alice Nguyen',
+    })
+    const board = await boardsService.create(alice.id, { name: 'Board' })
+    const column = await columnsService.create(board.id, alice.id, {
+      title: 'Todo',
+    })
+    const boardAccess = app.get(BoardAccessService)
+    const assertMemberSpy = jest.spyOn(boardAccess, 'assertMember')
+
+    await tasksService.create(column.id, alice.id, { title: 'Task' })
+
+    const lastCall = assertMemberSpy.mock.calls.at(-1)
+    expect(lastCall?.[0]).toBe(board.id)
+    expect(lastCall?.[1]).toBe(alice.id)
+    expect(lastCall?.[2]).toBeInstanceOf(EntityManager)
+    assertMemberSpy.mockRestore()
   })
 })
