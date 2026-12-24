@@ -234,4 +234,113 @@ describe('Board domain services on PostgreSQL', () => {
       }),
     ).rejects.toBeInstanceOf(ConflictException)
   })
+
+  it('serializes concurrent task creation without duplicate positions', async () => {
+    const alice = await usersService.create({
+      username: 'alice',
+      password: 'password123',
+      fullName: 'Alice Nguyen',
+    })
+    const board = await boardsService.create(alice.id, { name: 'Board' })
+    const column = await columnsService.create(board.id, alice.id, {
+      title: 'Todo',
+    })
+
+    const created = await Promise.all(
+      Array.from({ length: 5 }, (_, index) =>
+        tasksService.create(column.id, alice.id, { title: `Task ${index}` }),
+      ),
+    )
+
+    const positions = created.map((task) => task.position).sort((a, b) => a - b)
+    expect(positions).toEqual([0, 1, 2, 3, 4])
+
+    const rows = await dataSource.query<{ position: number }[]>(
+      `SELECT position FROM tasks WHERE column_id = $1 ORDER BY position`,
+      [column.id],
+    )
+    expect(rows.map((row) => row.position)).toEqual([0, 1, 2, 3, 4])
+  })
+
+  it('returns TASK_VERSION_CONFLICT for concurrent moves of the same task', async () => {
+    const alice = await usersService.create({
+      username: 'alice',
+      password: 'password123',
+      fullName: 'Alice Nguyen',
+    })
+    const board = await boardsService.create(alice.id, { name: 'Board' })
+    const todo = await columnsService.create(board.id, alice.id, {
+      title: 'Todo',
+    })
+    const doing = await columnsService.create(board.id, alice.id, {
+      title: 'Doing',
+    })
+    const task = await tasksService.create(todo.id, alice.id, {
+      title: 'Race me',
+    })
+
+    const results = await Promise.allSettled([
+      tasksService.move(task.id, alice.id, {
+        toColumnId: todo.id,
+        toIndex: 0,
+        expectedVersion: task.version,
+      }),
+      tasksService.move(task.id, alice.id, {
+        toColumnId: doing.id,
+        toIndex: 0,
+        expectedVersion: task.version,
+      }),
+    ])
+
+    const fulfilled = results.filter((result) => result.status === 'fulfilled')
+    const rejected = results.filter((result) => result.status === 'rejected')
+    expect(fulfilled).toHaveLength(1)
+    expect(rejected).toHaveLength(1)
+
+    const error = rejected[0].reason as ConflictException | undefined
+    expect(error).toBeInstanceOf(ConflictException)
+    expect(error?.getResponse()).toMatchObject({
+      code: 'TASK_VERSION_CONFLICT',
+    })
+
+    const [row] = await dataSource.query<{ version: number }[]>(
+      `SELECT version FROM tasks WHERE id = $1`,
+      [task.id],
+    )
+    expect(row.version).toBe(2)
+  })
+
+  it('rejects concurrent duplicate member additions with 409', async () => {
+    const alice = await usersService.create({
+      username: 'alice',
+      password: 'password123',
+      fullName: 'Alice Nguyen',
+    })
+    const bob = await usersService.create({
+      username: 'bob',
+      password: 'password123',
+      fullName: 'Bob Tran',
+    })
+    const board = await boardsService.create(alice.id, { name: 'Board' })
+
+    const results = await Promise.allSettled([
+      boardsService.addMember(board.id, alice.id, { username: 'bob' }),
+      boardsService.addMember(board.id, alice.id, { username: 'BOB' }),
+    ])
+
+    expect(
+      results.filter((result) => result.status === 'fulfilled'),
+    ).toHaveLength(1)
+    const rejected = results.filter((result) => result.status === 'rejected')
+    expect(rejected).toHaveLength(1)
+    expect(rejected[0].reason).toBeInstanceOf(ConflictException)
+
+    const members = await dataSource.query<{ user_id: number }[]>(
+      `SELECT user_id FROM board_members WHERE board_id = $1`,
+      [board.id],
+    )
+    expect(members.map((member) => member.user_id).sort()).toEqual(
+      [alice.id, bob.id].sort(),
+    )
+  })
 })
