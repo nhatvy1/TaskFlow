@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { PipelineMark } from '@/components/ui/brand-mark'
+import { BrandMarkScene } from '@/components/marketing/brand-mark-scene'
 import { useAuth } from '@/providers/AuthProvider'
 
 export function NotFoundPage() {
@@ -8,8 +8,10 @@ export function NotFoundPage() {
   return (
     <main className='flex min-h-screen items-center justify-center bg-canvas px-4 py-12'>
       <div className='w-full max-w-md rounded-[16px] border border-border bg-surface p-8 text-center shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-10'>
-        <PipelineMark className='mx-auto h-10 w-10' />
-        <p className='mt-5 text-[13px] font-medium text-accent'>404</p>
+        <div className='relative mx-auto mb-2 h-32 w-32'>
+          <BrandMarkScene className='h-full w-full' />
+        </div>
+        <p className='mt-2 text-[13px] font-medium text-accent'>404</p>
         <h1 className='mt-1.5 text-[28px] font-medium leading-8 tracking-[-0.025em] text-text'>
           Page not found
         </h1>

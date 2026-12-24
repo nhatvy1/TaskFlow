@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { HeroBoard } from '@/components/marketing/hero-board'
+import { HeroScene } from '@/components/marketing/hero-scene'
+import { CtaAurora } from '@/components/marketing/cta-aurora'
+import { NodeNetwork } from '@/components/marketing/node-network'
+import { PipelineScroll } from '@/components/marketing/pipeline-scroll'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Callout } from '@/components/ui/callout'
@@ -78,8 +82,14 @@ export function HomePage() {
 
   return (
     <div className='bg-white dark:bg-canvas'>
-      <section className='relative'>
-        <div className='mx-auto w-full max-w-6xl px-4 pb-10 pt-12 sm:px-6 sm:pb-14 sm:pt-20'>
+      <section className='relative isolate overflow-hidden'>
+        <div
+          aria-hidden='true'
+          className='hero-aurora pointer-events-none absolute inset-x-0 top-0 h-[560px] sm:h-[720px]'
+        />
+        <HeroScene className='hero-scene pointer-events-none absolute inset-x-0 top-0 h-[520px] sm:h-[680px]' />
+
+        <div className='relative z-10 mx-auto w-full max-w-6xl px-4 pb-10 pt-12 sm:px-6 sm:pb-14 sm:pt-20'>
           <div className='hero-rise'>
             <span className='inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 text-[13px] font-medium text-text-muted'>
               <span className='live-dot h-1.5 w-1.5 rounded-full bg-accent' />
@@ -147,8 +157,8 @@ export function HomePage() {
           </div>
         </div>
 
-        <div className='mx-auto w-full max-w-[1280px] px-4 sm:px-6'>
-          <figure className='hero-rise hero-rise-3'>
+        <div className='relative z-10 mx-auto w-full max-w-[1280px] px-4 pb-6 sm:px-6'>
+          <figure className='hero-rise hero-rise-3 relative z-10'>
             <figcaption className='sr-only'>
               Preview of a Pipeline board with Backlog, In progress and Done
               columns, priority labels and live collaborator cursor
@@ -200,6 +210,8 @@ export function HomePage() {
         </div>
       </section>
 
+      <PipelineScroll />
+
       <section
         aria-labelledby='templates-heading'
         className='mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20'
@@ -230,7 +242,8 @@ export function HomePage() {
             <Link
               key={template.slug}
               to={`/templates/${template.slug}`}
-              className='group flex flex-col rounded-[16px] border border-border bg-surface p-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-14px_rgba(0,0,0,0.22)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40'
+              data-tilt
+              className='tilt-card group relative flex flex-col overflow-hidden rounded-[16px] border border-border bg-surface p-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:shadow-[0_16px_34px_-16px_rgba(0,0,0,0.26)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40'
             >
               <div className='rounded-[12px] bg-surface-sunken p-3'>
                 <div className='mb-2 flex items-center justify-between px-0.5'>
@@ -289,7 +302,13 @@ export function HomePage() {
       </section>
 
       <section className='mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 sm:pb-20'>
-        <div className='relative overflow-hidden rounded-[24px] bg-[#0083FF] px-6 py-11 text-white sm:px-10 sm:py-14'>
+        <div className='relative isolate overflow-hidden rounded-[24px] bg-[#0083FF] px-6 py-11 text-white sm:px-10 sm:py-14'>
+          <div
+            aria-hidden='true'
+            className='cta-aurora-fallback pointer-events-none absolute inset-0'
+          />
+          <CtaAurora />
+          <NodeNetwork />
           <div
             aria-hidden='true'
             className='pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full border-[26px] border-white/15'
@@ -298,7 +317,7 @@ export function HomePage() {
             aria-hidden='true'
             className='pointer-events-none absolute -bottom-24 left-[8%] h-48 w-48 rounded-full bg-white/10'
           />
-          <div className='relative flex flex-col items-start justify-between gap-7 lg:flex-row lg:items-center'>
+          <div className='relative z-10 flex flex-col items-start justify-between gap-7 lg:flex-row lg:items-center'>
             <div className='max-w-2xl'>
               <h2 className='text-[clamp(1.9rem,3.6vw,2.75rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-white'>
                 Ready to open a board?
