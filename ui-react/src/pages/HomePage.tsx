@@ -3,10 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Callout } from '@/components/ui/callout'
-import {
-  TEMPLATES,
-  templateCardCount,
-} from '@/features/templates/catalog'
+import { TEMPLATES, templateCardCount } from '@/features/templates/catalog'
 import { getErrorMessage } from '@/lib/errors'
 import { useAuth } from '@/providers/AuthProvider'
 
@@ -316,18 +313,17 @@ export function HomePage() {
               </Link>
             ) : (
               <>
-                <Button
-                  onClick={handleDemoLogin}
-                  loading={demoPending}
-                  disabled={!isReady || demoPending}
-                >
-                  Try the demo account
-                </Button>
                 <Link
                   to='/register'
-                  className='inline-flex h-10 items-center justify-center rounded-lg border border-border bg-surface px-4 text-sm font-semibold text-text transition hover:bg-surface-sunken'
+                  className='inline-flex h-10 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-white transition hover:bg-accent-hover dark:text-canvas'
                 >
                   Create an account
+                </Link>
+                <Link
+                  to='/login'
+                  className='inline-flex h-10 items-center justify-center rounded-lg border border-border bg-surface px-4 text-sm font-semibold text-text transition hover:bg-surface-sunken'
+                >
+                  Sign in
                 </Link>
               </>
             )}

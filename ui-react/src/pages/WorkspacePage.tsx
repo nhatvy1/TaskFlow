@@ -225,7 +225,9 @@ export function WorkspacePage() {
                 <span className='sr-only'>Sort boards</span>
                 <select
                   value={sort}
-                  onChange={(event) => setSort(event.target.value as SortOption)}
+                  onChange={(event) =>
+                    setSort(event.target.value as SortOption)
+                  }
                   className='h-9 w-full rounded-lg border border-border bg-surface px-3 text-sm text-text outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20 sm:w-44'
                 >
                   <option value='updated-desc'>Recently updated</option>

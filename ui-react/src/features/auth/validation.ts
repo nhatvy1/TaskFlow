@@ -10,7 +10,10 @@ export function validateUsername(value: string): string | null {
     return 'Enter a username.'
   }
 
-  if (value.length < USERNAME_MIN_LENGTH || value.length > USERNAME_MAX_LENGTH) {
+  if (
+    value.length < USERNAME_MIN_LENGTH ||
+    value.length > USERNAME_MAX_LENGTH
+  ) {
     return `Username must be ${USERNAME_MIN_LENGTH}–${USERNAME_MAX_LENGTH} characters.`
   }
 
@@ -38,7 +41,7 @@ export function validatePassword(value: string): string | null {
 }
 
 export function validateFullName(value: string): string | null {
-  if (!value) {
+  if (!value.trim()) {
     return 'Enter your full name.'
   }
 

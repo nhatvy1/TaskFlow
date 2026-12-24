@@ -299,7 +299,10 @@ export function MembersPage() {
                           Joined
                         </th>
                         {canManage ? (
-                          <th scope='col' className='py-2 text-right font-semibold'>
+                          <th
+                            scope='col'
+                            className='py-2 text-right font-semibold'
+                          >
                             Actions
                           </th>
                         ) : null}
@@ -326,7 +329,9 @@ export function MembersPage() {
                           </td>
                           <td className='py-3 pr-3'>
                             <Badge
-                              tone={member.role === 'owner' ? 'accent' : 'neutral'}
+                              tone={
+                                member.role === 'owner' ? 'accent' : 'neutral'
+                              }
                             >
                               {member.role}
                             </Badge>

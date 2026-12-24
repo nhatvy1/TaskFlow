@@ -596,7 +596,10 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
               'You do not have access to this board.',
             )}
           </p>
-          <Button className='mt-5' onClick={() => navigate('/workspace/personal')}>
+          <Button
+            className='mt-5'
+            onClick={() => navigate('/workspace/personal')}
+          >
             Back to workspace
           </Button>
         </div>

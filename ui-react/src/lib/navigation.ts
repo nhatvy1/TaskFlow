@@ -13,7 +13,5 @@ export function getSafeNextPath(
 
 export function buildLoginPath(next: string) {
   const safeNext = getSafeNextPath(next, '')
-  return safeNext
-    ? `/login?next=${encodeURIComponent(safeNext)}`
-    : '/login'
+  return safeNext ? `/login?next=${encodeURIComponent(safeNext)}` : '/login'
 }

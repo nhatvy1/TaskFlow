@@ -82,7 +82,8 @@ function TemplateDetailContent({ template }: { template: BoardTemplate }) {
 
   const related = [
     ...TEMPLATES.filter(
-      (item) => item.category === template.category && item.slug !== template.slug,
+      (item) =>
+        item.category === template.category && item.slug !== template.slug,
     ),
     ...TEMPLATES.filter((item) => item.category !== template.category),
   ].slice(0, 3)
@@ -106,8 +107,8 @@ function TemplateDetailContent({ template }: { template: BoardTemplate }) {
             {template.description}
           </p>
           <p className='mt-2 text-sm text-text-muted'>
-            {template.columns.length} columns ·{' '}
-            {templateCardCount(template)} cards included
+            {template.columns.length} columns · {templateCardCount(template)}{' '}
+            cards included
           </p>
 
           <section aria-labelledby='preview-heading' className='mt-9'>
@@ -163,8 +164,7 @@ function TemplateDetailContent({ template }: { template: BoardTemplate }) {
             Use this template
           </h2>
           <p className='mt-1 text-sm leading-6 text-text-muted'>
-            Pipeline will create a new board in your personal workspace with
-            {" "}
+            Pipeline will create a new board in your personal workspace with{' '}
             {template.columns.length} columns and {templateCardCount(template)}{' '}
             cards.
           </p>

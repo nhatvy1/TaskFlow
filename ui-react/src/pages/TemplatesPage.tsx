@@ -13,10 +13,7 @@ import {
   type TemplateCategory,
 } from '@/features/templates/catalog'
 
-function matchesQuery(
-  template: (typeof TEMPLATES)[number],
-  query: string,
-) {
+function matchesQuery(template: (typeof TEMPLATES)[number], query: string) {
   const haystack = [
     template.name,
     template.description,

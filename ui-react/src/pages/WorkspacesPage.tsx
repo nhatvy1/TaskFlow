@@ -75,7 +75,9 @@ export function WorkspacesPage() {
                     <h2 className='text-lg font-semibold tracking-tight text-text'>
                       {PERSONAL_WORKSPACE.name}
                     </h2>
-                    <Badge tone={overview.role === 'owner' ? 'accent' : 'neutral'}>
+                    <Badge
+                      tone={overview.role === 'owner' ? 'accent' : 'neutral'}
+                    >
                       {overview.role}
                     </Badge>
                   </div>

@@ -52,10 +52,7 @@ export function App() {
           >
             <Route path='/workspaces' element={<WorkspacesPage />} />
             <Route path='/workspace/:slug' element={<WorkspacePage />} />
-            <Route
-              path='/workspace/:slug/members'
-              element={<MembersPage />}
-            />
+            <Route path='/workspace/:slug/members' element={<MembersPage />} />
             <Route
               path='/workspace/:slug/settings'
               element={<WorkspaceSettingsPage />}

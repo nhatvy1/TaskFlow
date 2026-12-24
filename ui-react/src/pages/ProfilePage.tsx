@@ -55,7 +55,11 @@ export function ProfilePage() {
           </div>
         </dl>
 
-        <Callout tone='info' className='mt-5' title='Profile editing is not available'>
+        <Callout
+          tone='info'
+          className='mt-5'
+          title='Profile editing is not available'
+        >
           The current backend does not support editing your display name,
           biography or uploading an avatar image. Those controls are hidden
           until the API supports them.

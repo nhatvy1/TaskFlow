@@ -17,8 +17,8 @@ export function ForgotPasswordPage() {
       <div className='mt-5'>
         <Callout tone='info' title='Not available in this demo'>
           The current backend does not support password reset emails. Use the
-          demo account to explore the app, or ask an administrator to reset
-          your account.
+          demo account to explore the app, or ask an administrator to reset your
+          account.
         </Callout>
       </div>
 

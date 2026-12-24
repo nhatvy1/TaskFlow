@@ -1,5 +1,10 @@
 import { api } from '@/lib/api'
-import type { BoardDetail, BoardMember, BoardRole, BoardSummary } from '@/lib/types'
+import type {
+  BoardDetail,
+  BoardMember,
+  BoardRole,
+  BoardSummary,
+} from '@/lib/types'
 
 export interface WorkspaceOverview {
   boards: BoardSummary[]

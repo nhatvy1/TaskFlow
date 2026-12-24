@@ -16,10 +16,7 @@ export const CATEGORY_SLUGS: Record<TemplateCategory, string> = {
 
 export const CATEGORY_BY_SLUG: Record<string, TemplateCategory> =
   Object.fromEntries(
-    TEMPLATE_CATEGORIES.map((category) => [
-      CATEGORY_SLUGS[category],
-      category,
-    ]),
+    TEMPLATE_CATEGORIES.map((category) => [CATEGORY_SLUGS[category], category]),
   )
 
 export interface TemplateTask {
@@ -99,7 +96,8 @@ export const TEMPLATES: BoardTemplate[] = [
         tasks: [
           {
             title: 'Define the launch goal',
-            description: 'Write one sentence describing what success looks like.',
+            description:
+              'Write one sentence describing what success looks like.',
           },
           { title: 'List target users and channels' },
         ],
