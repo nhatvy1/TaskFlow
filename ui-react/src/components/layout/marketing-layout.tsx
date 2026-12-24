@@ -4,6 +4,7 @@ import { ThemeToggle } from '@/components/theme/theme-toggle'
 import { PipelineMark } from '@/components/ui/brand-mark'
 import { MenuIcon, XIcon } from '@/components/ui/icons'
 import { useAuth } from '@/providers/AuthProvider'
+import { useTiltDelegation } from '@/hooks/useTiltDelegation'
 import { cn } from '@/lib/cn'
 
 const navLinks = [
@@ -14,6 +15,7 @@ const navLinks = [
 export function MarketingLayout() {
   const { user } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
+  useTiltDelegation()
 
   return (
     <div className='flex min-h-screen flex-col bg-canvas text-text'>

@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router-dom'
 import { Link } from 'react-router-dom'
+import { BrandMarkScene } from '@/components/marketing/brand-mark-scene'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -77,18 +78,22 @@ export function TemplatesPage() {
 
   return (
     <div className='mx-auto w-full max-w-6xl px-4 pb-16 pt-10 sm:px-6 lg:px-8'>
-      <div className='max-w-3xl'>
-        <span className='inline-flex items-center gap-2 text-[13px] font-medium text-text-muted'>
-          <span className='h-1.5 w-1.5 rounded-full bg-accent' />
-          Templates
-        </span>
-        <h1 className='mt-3 max-w-[18ch] text-[clamp(2rem,4.4vw,3rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-text'>
-          Start with a ready-shaped board
-        </h1>
-        <p className='mt-3 max-w-xl text-base leading-7 text-text-muted'>
-          Choose a template for your team, sprint, study plan or personal week.
-          Each one creates real columns and starter cards in your workspace.
-        </p>
+      <div className='flex items-start justify-between gap-6'>
+        <div className='max-w-3xl'>
+          <span className='inline-flex items-center gap-2 text-[13px] font-medium text-text-muted'>
+            <span className='h-1.5 w-1.5 rounded-full bg-accent' />
+            Templates
+          </span>
+          <h1 className='mt-3 max-w-[18ch] text-[clamp(2rem,4.4vw,3rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-text'>
+            Start with a ready-shaped board
+          </h1>
+          <p className='mt-3 max-w-xl text-base leading-7 text-text-muted'>
+            Choose a template for your team, sprint, study plan or personal
+            week. Each one creates real columns and starter cards in your
+            workspace.
+          </p>
+        </div>
+        <BrandMarkScene className='hidden h-36 w-36 shrink-0 sm:block lg:h-44 lg:w-44' />
       </div>
 
       <div className='mt-8 rounded-[16px] border border-border bg-surface p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-5'>
@@ -170,7 +175,8 @@ export function TemplatesPage() {
             <Link
               key={template.slug}
               to={`/templates/${template.slug}`}
-              className='group flex flex-col rounded-[16px] border border-border bg-surface p-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-14px_rgba(0,0,0,0.22)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40'
+              data-tilt
+              className='tilt-card group relative flex flex-col overflow-hidden rounded-[16px] border border-border bg-surface p-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:shadow-[0_16px_34px_-16px_rgba(0,0,0,0.26)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40'
             >
               <div
                 aria-hidden='true'

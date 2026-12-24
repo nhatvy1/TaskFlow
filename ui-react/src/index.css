@@ -185,6 +185,200 @@ h3 {
   background: transparent;
 }
 
+/* ---------------- 3D tilt cards & hero board ---------------- */
+.tilt-zone {
+  perspective: 1600px;
+}
+
+.tilt-shell {
+  position: relative;
+  transform: rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg));
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.hero-board-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  pointer-events: none;
+  opacity: var(--tilt-glare, 0);
+  background: radial-gradient(
+    480px circle at var(--glare-x, 50%) var(--glare-y, 50%),
+    rgba(150, 208, 255, 0.3),
+    rgba(255, 255, 255, 0.08) 42%,
+    transparent 70%
+  );
+  transition: opacity 0.25s ease;
+}
+
+.dark .hero-board-glare {
+  background: radial-gradient(
+    480px circle at var(--glare-x, 50%) var(--glare-y, 50%),
+    rgba(140, 200, 255, 0.2),
+    transparent 65%
+  );
+  mix-blend-mode: screen;
+}
+
+.hero-board-float {
+  transform: translateZ(46px);
+}
+
+.tilt-card {
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50%;
+  --my: 50%;
+  --lift: 0px;
+  transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry))
+    translateY(var(--lift));
+  transform-style: preserve-3d;
+  transition:
+    transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.35s ease,
+    border-color 0.35s ease;
+}
+
+.tilt-card.is-tilting {
+  --lift: -4px;
+  transition:
+    transform 0.09s linear,
+    box-shadow 0.35s ease,
+    border-color 0.35s ease;
+}
+
+.tilt-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    260px circle at var(--mx) var(--my),
+    rgba(150, 208, 255, 0.42),
+    rgba(255, 255, 255, 0.06) 45%,
+    transparent 72%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.dark .tilt-card::after {
+  background: radial-gradient(
+    260px circle at var(--mx) var(--my),
+    rgba(120, 190, 255, 0.26),
+    transparent 68%
+  );
+  mix-blend-mode: screen;
+}
+
+.tilt-card.is-tilting::after {
+  opacity: 1;
+}
+
+.hero-scene {
+  -webkit-mask-image: radial-gradient(
+    46% 58% at 86% 34%,
+    #000 28%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(46% 58% at 86% 34%, #000 28%, transparent 100%);
+}
+
+@media (min-width: 640px) {
+  .hero-scene {
+    -webkit-mask-image: radial-gradient(
+      32% 90% at 76% 46%,
+      #000 40%,
+      transparent 100%
+    );
+    mask-image: radial-gradient(32% 90% at 76% 46%, #000 40%, transparent 100%);
+  }
+}
+
+.brand-mark-scene {
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgba(0, 131, 255, 0.16),
+    transparent 68%
+  );
+}
+
+.dark .brand-mark-scene {
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgba(59, 158, 255, 0.24),
+    transparent 70%
+  );
+}
+
+.cta-aurora-fallback {
+  background:
+    radial-gradient(60% 90% at 18% 10%, rgba(0, 40, 150, 0.5), transparent 70%),
+    radial-gradient(
+      55% 85% at 85% 90%,
+      rgba(80, 60, 220, 0.45),
+      transparent 72%
+    ),
+    linear-gradient(120deg, #0074f0 0%, #0083ff 45%, #0066dd 100%);
+}
+
+.pipeline-scene {
+  -webkit-mask-image: radial-gradient(
+    64% 22% at 50% 25%,
+    #000 36%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(64% 22% at 50% 25%, #000 36%, transparent 100%);
+}
+
+@media (min-width: 640px) {
+  .pipeline-scene {
+    -webkit-mask-image: radial-gradient(
+      34% 46% at 75% 48%,
+      #000 40%,
+      transparent 100%
+    );
+    mask-image: radial-gradient(34% 46% at 75% 48%, #000 40%, transparent 100%);
+  }
+}
+
+.hero-aurora {
+  background:
+    radial-gradient(
+      38% 55% at 78% 30%,
+      rgba(0, 131, 255, 0.1),
+      transparent 70%
+    ),
+    radial-gradient(
+      30% 45% at 92% 62%,
+      rgba(124, 108, 255, 0.08),
+      transparent 70%
+    ),
+    radial-gradient(
+      26% 40% at 62% 12%,
+      rgba(255, 190, 92, 0.08),
+      transparent 70%
+    );
+  filter: blur(8px);
+}
+
+.dark .hero-aurora {
+  background:
+    radial-gradient(
+      40% 58% at 78% 32%,
+      rgba(0, 131, 255, 0.22),
+      transparent 70%
+    ),
+    radial-gradient(
+      32% 48% at 92% 60%,
+      rgba(124, 108, 255, 0.16),
+      transparent 70%
+    );
+}
+
 @keyframes hero-rise {
   from {
     opacity: 0;
