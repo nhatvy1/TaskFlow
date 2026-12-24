@@ -9,13 +9,49 @@ on:
 
 jobs:
   test:
-    runs-on: [self-hosted, linux, x64]   # ① thêm label cụ thể
-    timeout-minutes: 30                   # ② chống treo
+    runs-on: [self-hosted, linux, x64]
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: taskflow_test
+          POSTGRES_PASSWORD: taskflow_test_pass
+          POSTGRES_DB: taskflow_test
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U taskflow_test -d taskflow_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:alpine
+        ports:
+          - 56379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
 
     strategy:
       matrix:
-        node-version: [24, 26]        # ③ version thực tế
+        node-version: [24, 26]
       fail-fast: false
+
+    env:
+      NODE_ENV: test
+      JWT_SECRET: ci-test-only-secret
+      DB_HOST: localhost
+      DB_PORT: 55432
+      DB_USERNAME: taskflow_test
+      DB_PASSWORD: taskflow_test_pass
+      DB_NAME: taskflow_test
+      DB_SSL: 'false'
+      DB_POOL_MAX: 10
+      REDIS_URL: redis://localhost:56379
 
     steps:
       - uses: actions/checkout@v4
@@ -24,7 +60,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
-          # ④ bỏ cache: 'npm' hoặc thay bằng actions/cache thủ công có key theo matrix
 
       - name: Install dependencies
         run: npm ci
@@ -35,14 +70,20 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Verify migrations (fresh database)
+      - name: Verify migrations (fresh PostgreSQL database)
         run: |
-          export DATABASE_PATH="$RUNNER_TEMP/ci-$(date +%s).sqlite"
+          set -o pipefail
           npm run migration:run
+          npm run migration:run | tee "$RUNNER_TEMP/migration-rerun.txt"
+          grep -q "No migrations are pending" "$RUNNER_TEMP/migration-rerun.txt"
           npm run schema:log | tee "$RUNNER_TEMP/schema-log.txt"
           grep -q "schema is up to date" "$RUNNER_TEMP/schema-log.txt"
         timeout-minutes: 10
 
-      - name: Run tests
+      - name: Run unit/integration tests
         run: npm run test
-        timeout-minutes: 15               # ⑤ chống treo step
+        timeout-minutes: 15
+
+      - name: Run e2e tests (PostgreSQL + Redis)
+        run: npm run test:e2e
+        timeout-minutes: 15

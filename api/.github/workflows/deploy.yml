@@ -2,17 +2,34 @@ name: Deploy
 
 on:
   workflow_run:
-    workflows: ['Run Tests'] # The name of your current test workflow
-
+    workflows: ['Run Tests']
     types:
       - completed
+  workflow_dispatch:
+    inputs:
+      reload_app:
+        description: 'Reload/start PM2 app after migrations (only after data cutover)'
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   deploy:
     runs-on: [self-hosted, linux, x64]
-    # Only run when "Run Tests" is successful and triggered from the main branch
-    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' }}
     timeout-minutes: 15
+    # Auto-deploy is disabled until PG_AUTO_DEPLOY=true is set after cutover.
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && vars.PG_AUTO_DEPLOY == 'true') }}
+
+    env:
+      NODE_ENV: production
+      DB_HOST: ${{ secrets.DB_HOST }}
+      DB_PORT: ${{ secrets.DB_PORT }}
+      DB_USERNAME: ${{ secrets.DB_USERNAME }}
+      DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+      DB_NAME: ${{ secrets.DB_NAME }}
+      DB_SSL: ${{ secrets.DB_SSL }}
+      DB_POOL_MAX: ${{ secrets.DB_POOL_MAX }}
+      JWT_SECRET: ${{ secrets.JWT_SECRET }}
 
     steps:
       - name: Checkout code
@@ -21,39 +38,41 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22 # Hoặc version Node.js bạn đang dùng trên production
+          node-version: 22
 
       - name: Install dependencies
         run: npm ci
 
       - name: Build project
-        run: npm run build # Thay bằng lệnh build của dự án (ví dụ: nest build, next build...)
+        run: npm run build
 
-      - name: Backup database
+      - name: Check migration status before deploy
+        run: npm run migration:show:prod
+
+      - name: Backup PostgreSQL before migration
         run: |
           mkdir -p data/backups
-          if [ -f data/prod/app.sqlite ]; then
-            node -e "const Database = require('better-sqlite3'); const db = new Database('data/prod/app.sqlite'); db.pragma('wal_checkpoint(TRUNCATE)'); db.close();"
-            cp data/prod/app.sqlite "data/backups/app-$(date +%Y%m%d-%H%M%S).sqlite"
+          if command -v pg_dump >/dev/null 2>&1; then
+            PGPASSWORD="$DB_PASSWORD" pg_dump \
+              -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USERNAME" -d "$DB_NAME" \
+              -Fc -f "data/backups/pg-prod-pre-deploy-$(date +%Y%m%d-%H%M%S).dump"
+            echo "PostgreSQL backup created."
           else
-            echo "No existing database found; skipping backup."
+            echo "WARNING: pg_dump not found on runner; take a manual pg_dump backup before proceeding."
           fi
 
       - name: Run database migrations
-        env:
-          NODE_ENV: production
         run: |
-          npm run migration:show
-          npm run migration:run
+          set -o pipefail
+          npm run migration:show:prod
+          npm run migration:run:prod
 
       - name: Restart/Reload PM2 application
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.reload_app) || vars.PG_AUTO_DEPLOY == 'true' }}
         run: |
-          # Kiểm tra xem app đã tồn tại trong pm2 chưa để reload không downtime, nếu chưa thì start mới
           if pm2 describe "api-kanban" > /dev/null 2>&1; then
             pm2 reload api-kanban --update-env
           else
             pm2 start ecosystem.config.js --env production
           fi
-
-          # Lưu trạng thái PM2 hiện tại
           pm2 save
