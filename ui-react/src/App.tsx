@@ -5,10 +5,13 @@ import { AuthLayout } from '@/components/layout/auth-layout'
 import { MarketingLayout } from '@/components/layout/marketing-layout'
 import { ErrorBoundary } from '@/components/system/error-boundary'
 import { BoardPage } from '@/pages/BoardPage'
+import { AccountPage } from '@/pages/AccountPage'
 import { HomePage } from '@/pages/HomePage'
 import { InvitePage } from '@/pages/InvitePage'
 import { MembersPage } from '@/pages/MembersPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
+import { NotificationsPage } from '@/pages/NotificationsPage'
+import { ProfilePage } from '@/pages/ProfilePage'
 import { TemplateDetailPage } from '@/pages/TemplateDetailPage'
 import { TemplatesPage } from '@/pages/TemplatesPage'
 import { WorkspacePage } from '@/pages/WorkspacePage'
@@ -57,6 +60,9 @@ export function App() {
               path='/workspace/:slug/settings'
               element={<WorkspaceSettingsPage />}
             />
+            <Route path='/settings/profile' element={<ProfilePage />} />
+            <Route path='/settings/account' element={<AccountPage />} />
+            <Route path='/notifications' element={<NotificationsPage />} />
           </Route>
 
           <Route
