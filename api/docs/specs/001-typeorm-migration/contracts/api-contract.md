@@ -38,5 +38,4 @@ Migration **không được** thay đổi các contract sau. Dùng file này đ�
 
 ## WebSocket events
 
-Giữ nguyên tên event và payload trong `src/boards/realtime.gateway.ts` và
-`src/chat/chat.gateway.ts`.
+Giữ nguyên tên event và payload trong `src/boards/realtime.gateway.ts`.

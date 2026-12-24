@@ -17,10 +17,6 @@ export class HealthService {
     this.healthChecks = dataSource.getRepository(HealthCheckEntity)
   }
 
-  add(a: number, b: number): number {
-    return a + b
-  }
-
   async check(): Promise<HealthStatus> {
     const environment = process.env.NODE_ENV ?? 'development'
     const [existing] = await this.healthChecks.find({

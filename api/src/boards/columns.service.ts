@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -39,10 +38,9 @@ export class ColumnsService {
     userId: number,
     dto: CreateColumnDto,
   ): Promise<BoardColumn> {
-    await this.boardAccess.assertMember(boardId, userId)
-
-    const columnId = await this.dataSource.transaction(async (manager) => {
+    const column = await this.dataSource.transaction(async (manager) => {
       await lockBoard(manager, boardId)
+      await this.boardAccess.assertMember(boardId, userId, manager)
 
       const position = await this.nextPosition(boardId, manager)
       const repository = manager.getRepository(BoardColumnEntity)
@@ -56,10 +54,18 @@ export class ColumnsService {
       )
 
       await this.touch(boardId, manager)
-      return result.id
+
+      const created: BoardColumn = {
+        id: result.id,
+        boardId: result.boardId,
+        title: result.title,
+        position: result.position,
+        tasks: [],
+      }
+
+      return created
     })
 
-    const column = await this.findOne(columnId)
     this.realtime.emitToBoard(boardId, 'column:created', column)
 
     return column
@@ -71,17 +77,19 @@ export class ColumnsService {
     dto: UpdateColumnDto,
   ): Promise<BoardColumn> {
     const column = await this.findContext(columnId)
-    await this.boardAccess.assertMember(column.boardId, userId)
 
-    await this.dataSource.transaction(async (manager) => {
+    const updated = await this.dataSource.transaction(async (manager) => {
       await lockBoard(manager, column.boardId)
+      await this.boardAccess.assertMember(column.boardId, userId, manager)
+
       await manager
         .getRepository(BoardColumnEntity)
         .update({ id: columnId }, { title: dto.title })
       await this.touch(column.boardId, manager)
+
+      return this.findOne(columnId, manager)
     })
 
-    const updated = await this.findOne(columnId)
     this.realtime.emitToBoard(column.boardId, 'column:updated', updated)
 
     return updated
@@ -92,10 +100,10 @@ export class ColumnsService {
     userId: number,
   ): Promise<{ columnId: number }> {
     const column = await this.findContext(columnId)
-    await this.boardAccess.assertMember(column.boardId, userId)
 
     await this.dataSource.transaction(async (manager) => {
       await lockBoard(manager, column.boardId)
+      await this.boardAccess.assertMember(column.boardId, userId, manager)
 
       const repository = manager.getRepository(BoardColumnEntity)
       const deletion = await repository.delete(columnId)
@@ -127,75 +135,73 @@ export class ColumnsService {
     userId: number,
     dto: ReorderColumnsDto,
   ): Promise<{ columnIds: number[]; columnsVersion: number }> {
-    await this.boardAccess.assertMember(boardId, userId)
+    const result = await this.dataSource.transaction(async (manager) => {
+      const board = await lockBoard(manager, boardId)
+      await this.boardAccess.assertMember(boardId, userId, manager)
 
-    const columnsVersion = await this.dataSource.transaction(
-      async (manager) => {
-        const board = await lockBoard(manager, boardId)
-
-        if (board.columnsVersion !== dto.expectedVersion) {
-          throw new ConflictException({
-            code: 'COLUMN_VERSION_CONFLICT',
-            message:
-              'The columns were changed by another user. The board has been refreshed.',
-          })
-        }
-
-        const existing = await manager.getRepository(BoardColumnEntity).find({
-          where: { boardId },
-          order: { position: 'ASC', id: 'ASC' },
-          select: { id: true },
+      if (board.columnsVersion !== dto.expectedVersion) {
+        throw new ConflictException({
+          code: 'COLUMN_VERSION_CONFLICT',
+          message:
+            'The columns were changed by another user. The board has been refreshed.',
         })
+      }
 
-        const existingIds = existing.map((column) => column.id)
-        const uniqueIds = new Set(dto.columnIds)
+      const existing = await manager.getRepository(BoardColumnEntity).find({
+        where: { boardId },
+        order: { position: 'ASC', id: 'ASC' },
+        select: { id: true },
+      })
 
-        const isValid =
-          dto.columnIds.length === existingIds.length &&
-          uniqueIds.size === existingIds.length &&
-          existingIds.every((id) => uniqueIds.has(id))
+      const existingIds = existing.map((column) => column.id)
+      const uniqueIds = new Set(dto.columnIds)
 
-        if (!isValid) {
-          throw new BadRequestException(
-            'columnIds must contain every board column exactly once',
-          )
-        }
+      const isValid =
+        dto.columnIds.length === existingIds.length &&
+        uniqueIds.size === existingIds.length &&
+        existingIds.every((id) => uniqueIds.has(id))
 
-        const nextVersion = dto.expectedVersion + 1
+      if (!isValid) {
+        throw new ConflictException({
+          code: 'COLUMN_SET_CONFLICT',
+          message:
+            'The columns were changed by another user. The board has been refreshed.',
+          columnsVersion: board.columnsVersion,
+        })
+      }
 
-        const update = await manager
-          .getRepository(BoardEntity)
-          .createQueryBuilder()
-          .update()
-          .set({
-            columnsVersion: () => 'columns_version + 1',
-            updatedAt: new Date().toISOString(),
-          })
-          .where('id = :boardId AND columns_version = :expectedVersion', {
-            boardId,
-            expectedVersion: dto.expectedVersion,
-          })
-          .execute()
+      const nextVersion = dto.expectedVersion + 1
 
-        if (update.affected === 0) {
-          throw new ConflictException({
-            code: 'COLUMN_VERSION_CONFLICT',
-            message:
-              'The columns were changed by another user. The board has been refreshed.',
-          })
-        }
+      const update = await manager
+        .getRepository(BoardEntity)
+        .createQueryBuilder()
+        .update()
+        .set({
+          columnsVersion: () => 'columns_version + 1',
+          updatedAt: new Date().toISOString(),
+        })
+        .where('id = :boardId AND columns_version = :expectedVersion', {
+          boardId,
+          expectedVersion: dto.expectedVersion,
+        })
+        .execute()
 
-        await this.setPositions(dto.columnIds, manager)
-        return nextVersion
-      },
-    )
+      if (update.affected === 0) {
+        throw new ConflictException({
+          code: 'COLUMN_VERSION_CONFLICT',
+          message:
+            'The columns were changed by another user. The board has been refreshed.',
+        })
+      }
 
-    this.realtime.emitToBoard(boardId, 'column:reordered', {
-      columnIds: dto.columnIds,
-      columnsVersion,
+      await this.setPositions(dto.columnIds, manager)
+
+      return { columnIds: dto.columnIds, columnsVersion: nextVersion }
     })
 
-    return { columnIds: dto.columnIds, columnsVersion }
+    this.realtime.emitToBoard(boardId, 'column:reordered', result)
+
+    return result
   }
 
   private async findContext(columnId: number): Promise<ColumnContext> {
@@ -208,14 +214,19 @@ export class ColumnsService {
     return { id: column.id, boardId: column.boardId }
   }
 
-  private async findOne(columnId: number): Promise<BoardColumn> {
-    const column = await this.columns.findOne({ where: { id: columnId } })
+  private async findOne(
+    columnId: number,
+    manager: EntityManager = this.dataSource.manager,
+  ): Promise<BoardColumn> {
+    const column = await manager
+      .getRepository(BoardColumnEntity)
+      .findOne({ where: { id: columnId } })
 
     if (!column) {
       throw new NotFoundException('Column not found')
     }
 
-    const tasks = await this.tasks.find({
+    const tasks = await manager.getRepository(TaskEntity).find({
       where: { columnId },
       order: { position: 'ASC', id: 'ASC' },
     })

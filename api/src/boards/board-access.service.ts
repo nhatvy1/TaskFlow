@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
-import { Repository } from 'typeorm'
+import { EntityManager, Repository } from 'typeorm'
 import { BoardMemberEntity } from './board-member.entity'
 import type { BoardRole } from './board.types'
 
@@ -24,8 +24,13 @@ export class BoardAccessService {
   async findMembership(
     boardId: number,
     userId: number,
+    manager?: EntityManager,
   ): Promise<BoardMembership | undefined> {
-    const membership = await this.members.findOne({
+    const repository = manager
+      ? manager.getRepository(BoardMemberEntity)
+      : this.members
+
+    const membership = await repository.findOne({
       where: { boardId, userId },
     })
 
@@ -43,8 +48,9 @@ export class BoardAccessService {
   async assertMember(
     boardId: number,
     userId: number,
+    manager?: EntityManager,
   ): Promise<BoardMembership> {
-    const membership = await this.findMembership(boardId, userId)
+    const membership = await this.findMembership(boardId, userId, manager)
 
     if (!membership) {
       throw new NotFoundException('Board not found')
@@ -53,8 +59,12 @@ export class BoardAccessService {
     return membership
   }
 
-  async assertOwner(boardId: number, userId: number): Promise<BoardMembership> {
-    const membership = await this.assertMember(boardId, userId)
+  async assertOwner(
+    boardId: number,
+    userId: number,
+    manager?: EntityManager,
+  ): Promise<BoardMembership> {
+    const membership = await this.assertMember(boardId, userId, manager)
 
     if (membership.role !== 'owner') {
       throw new ForbiddenException('Only the board owner can do this')
