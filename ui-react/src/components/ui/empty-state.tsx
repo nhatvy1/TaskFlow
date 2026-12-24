@@ -17,16 +17,16 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        'rounded-2xl border border-dashed border-border bg-surface/60 px-6 py-12 text-center',
+        'rounded-[16px] border border-dashed border-border-strong bg-surface-sunken px-6 py-12 text-center',
         className,
       )}
     >
       {icon ? (
-        <div className='mx-auto grid h-11 w-11 place-items-center rounded-xl bg-accent-soft text-lg font-bold text-accent'>
+        <div className='mx-auto grid h-11 w-11 place-items-center rounded-[10px] bg-accent-soft text-accent'>
           {icon}
         </div>
       ) : null}
-      <h2 className='mt-4 text-base font-semibold text-text'>{title}</h2>
+      <h2 className='mt-4 text-base font-medium text-text'>{title}</h2>
       <p className='mx-auto mt-1 max-w-md text-sm leading-6 text-text-muted'>
         {description}
       </p>

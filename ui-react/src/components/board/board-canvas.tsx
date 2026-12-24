@@ -3,14 +3,16 @@ import type { DragEndEvent, DragOverEvent } from '@dnd-kit/react'
 import type { FormEvent } from 'react'
 import type { BoardColumn as BoardColumnType, BoardTask } from '@/lib/types'
 import { Button } from '@/components/ui/button'
-import { BoardColumn } from './BoardColumn'
+import { PlusIcon } from '@/components/ui/icons'
+import { BoardColumn, type QuickAddResult } from './BoardColumn'
 
 export function BoardCanvas({
+  boardName,
   columns,
   onDragStart,
   onDragOver,
   onDragEnd,
-  onAddTask,
+  onQuickAddTask,
   onEditTask,
   onDeleteTask,
   onRenameColumn,
@@ -24,14 +26,15 @@ export function BoardCanvas({
   onCreateColumn,
   createPending,
 }: {
+  boardName: string
   columns: BoardColumnType[]
   onDragStart: () => void
   onDragOver: (event: DragOverEvent) => void
   onDragEnd: (event: DragEndEvent) => void
-  onAddTask: (columnId: number) => void
+  onQuickAddTask: (columnId: number, title: string) => Promise<QuickAddResult>
   onEditTask: (task: BoardTask) => void
   onDeleteTask: (task: BoardTask) => void
-  onRenameColumn: (column: BoardColumnType) => void
+  onRenameColumn: (column: BoardColumnType, title: string) => Promise<boolean>
   onDeleteColumn: (column: BoardColumnType) => void
   onMoveColumn: (column: BoardColumnType, direction: -1 | 1) => void
   addingColumn: boolean
@@ -48,14 +51,15 @@ export function BoardCanvas({
       onDragOver={onDragOver}
       onDragEnd={onDragEnd}
     >
-      <div className='board-canvas board-scroll flex min-h-0 flex-1 snap-x snap-mandatory items-start gap-3 overflow-x-auto px-4 py-4 sm:px-6 lg:snap-none'>
+      <div className='board-canvas board-scroll flex min-h-0 flex-1 snap-x snap-mandatory items-start gap-2 overflow-x-auto px-4 pb-4 pt-2.5 sm:px-6 sm:pb-5 lg:ps-6 lg:pe-7 lg:snap-none'>
         {columns.map((column, index) => (
           <BoardColumn
             key={column.id}
+            boardName={boardName}
             column={column}
             index={index}
             columnCount={columns.length}
-            onAddTask={onAddTask}
+            onQuickAddTask={onQuickAddTask}
             onEditTask={onEditTask}
             onDeleteTask={onDeleteTask}
             onRenameColumn={onRenameColumn}
@@ -64,21 +68,22 @@ export function BoardCanvas({
           />
         ))}
 
-        <div className='w-[calc(100vw-2rem)] min-w-[288px] shrink-0 snap-start sm:w-[312px]'>
+        <div className='w-[273px] min-w-[273px] shrink-0 snap-start'>
           {addingColumn ? (
             <form
               onSubmit={onCreateColumn}
-              className='rounded-xl border border-border bg-surface p-2.5 shadow-sm'
+              className='rounded-[20px] bg-surface-sunken p-2.5'
             >
               <input
                 value={columnTitle}
                 onChange={(event) => onColumnTitleChange(event.target.value)}
                 maxLength={80}
                 autoFocus
+                aria-label='Column title'
                 placeholder='Column title'
-                className='h-9 w-full rounded-lg border border-border bg-surface px-2.5 text-sm outline-none placeholder:text-text-muted/70 focus:border-accent focus:ring-2 focus:ring-accent/20'
+                className='h-9 w-full rounded-[10px] border border-border bg-surface px-3 text-sm text-text outline-none transition placeholder:text-text-muted/60 focus:border-accent focus:ring-4 focus:ring-accent/15'
               />
-              <div className='mt-2 flex gap-1.5'>
+              <div className='mt-2.5 flex gap-2'>
                 <Button type='submit' size='sm' loading={createPending}>
                   Add column
                 </Button>
@@ -96,9 +101,10 @@ export function BoardCanvas({
             <button
               type='button'
               onClick={onStartAddColumn}
-              className='flex w-full items-center gap-2 rounded-xl border border-dashed border-border bg-surface/40 px-3 py-3 text-left text-xs font-semibold text-text-muted transition hover:border-border-strong hover:bg-surface hover:text-text'
+              className='flex h-11 w-full items-center gap-2 rounded-[20px] border border-dashed border-border-strong bg-surface-sunken/60 px-4 text-left text-sm font-medium text-text-muted transition hover:bg-surface-sunken hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40'
             >
-              ＋ Add another column
+              <PlusIcon className='h-4 w-4' />
+              Add column
             </button>
           )}
         </div>

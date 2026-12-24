@@ -98,10 +98,10 @@ export function RegisterPage() {
 
   return (
     <div>
-      <h1 className='text-lg font-semibold tracking-tight text-text'>
+      <h1 className='font-display text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] text-text'>
         Create your account
       </h1>
-      <p className='mt-1 text-sm leading-6 text-text-muted'>
+      <p className='mt-2 text-sm leading-6 text-text-muted'>
         Start organizing work with boards and realtime collaboration.
       </p>
 

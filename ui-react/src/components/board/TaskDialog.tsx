@@ -84,7 +84,7 @@ export function TaskDialog({
         />
 
         {localError || error ? (
-          <p className='rounded-lg border border-danger/30 bg-danger-soft px-3 py-2 text-sm text-danger'>
+          <p className='rounded-xl border border-danger/30 bg-danger-soft px-3 py-2 text-sm text-danger'>
             {localError ?? error}
           </p>
         ) : null}

@@ -35,7 +35,7 @@ export class ErrorBoundary extends Component<
       <main className='flex min-h-screen items-center justify-center bg-canvas px-4 py-12'>
         <div
           role='alert'
-          className='w-full max-w-md rounded-2xl border border-border bg-surface p-8 text-center shadow-sm'
+          className='w-full max-w-md rounded-[16px] border border-border bg-surface p-8 text-center shadow-[0_1px_2px_rgba(0,0,0,0.03)]'
         >
           <span className='mx-auto grid h-10 w-10 place-items-center rounded-xl bg-danger-soft text-sm font-black text-danger'>
             !
@@ -51,13 +51,13 @@ export class ErrorBoundary extends Component<
             <button
               type='button'
               onClick={this.handleRetry}
-              className='inline-flex h-10 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-white transition hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30 dark:text-canvas'
+              className='inline-flex h-10 items-center justify-center rounded-xl bg-accent px-4 text-sm font-semibold text-white transition hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30 dark:text-canvas'
             >
               Try again
             </button>
             <a
               href='/'
-              className='inline-flex h-10 items-center justify-center rounded-lg border border-border bg-surface px-4 text-sm font-semibold text-text transition hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30'
+              className='inline-flex h-10 items-center justify-center rounded-xl border border-border bg-surface px-4 text-sm font-semibold text-text transition hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30'
             >
               Back to home
             </a>

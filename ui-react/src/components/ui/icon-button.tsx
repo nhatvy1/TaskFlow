@@ -13,7 +13,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
         type='button'
         aria-label={label}
         className={cn(
-          'grid h-8 w-8 place-items-center rounded-lg border border-border bg-surface text-text-muted transition hover:border-border-strong hover:bg-surface-sunken hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30',
+          'inline-grid h-8 w-8 shrink-0 place-items-center rounded-[10px] text-text-muted transition hover:bg-surface-sunken hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:opacity-50',
           className,
         )}
         {...props}

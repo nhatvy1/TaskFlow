@@ -7,7 +7,7 @@ export function InvitePage() {
 
   return (
     <div>
-      <h1 className='text-lg font-semibold tracking-tight text-text'>
+      <h1 className='font-display text-[1.5rem] font-semibold leading-tight tracking-[-0.025em] text-text'>
         Workspace invitation
       </h1>
       <p className='mt-1 text-sm leading-6 text-text-muted'>
@@ -26,21 +26,21 @@ export function InvitePage() {
         {user ? (
           <Link
             to='/workspace/personal/members'
-            className='inline-flex h-10 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-white transition hover:bg-accent-hover dark:text-canvas'
+            className='inline-flex h-10 items-center justify-center rounded-xl bg-accent px-4 text-sm font-semibold text-white transition hover:bg-accent-hover dark:text-canvas'
           >
             Manage board members
           </Link>
         ) : (
           <Link
             to='/login'
-            className='inline-flex h-10 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-white transition hover:bg-accent-hover dark:text-canvas'
+            className='inline-flex h-10 items-center justify-center rounded-xl bg-accent px-4 text-sm font-semibold text-white transition hover:bg-accent-hover dark:text-canvas'
           >
             Sign in
           </Link>
         )}
         <Link
           to='/'
-          className='inline-flex h-10 items-center justify-center rounded-lg border border-border bg-surface px-4 text-sm font-semibold text-text transition hover:bg-surface-sunken'
+          className='inline-flex h-10 items-center justify-center rounded-xl border border-border bg-surface px-4 text-sm font-semibold text-text transition hover:bg-surface-sunken'
         >
           Back to home
         </Link>

@@ -24,7 +24,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
       <div>
         <label
           htmlFor={inputId}
-          className='mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-text-muted'
+          className='mb-1.5 block text-[13px] font-medium leading-[18px] text-text'
         >
           {label}
         </label>
@@ -37,8 +37,8 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
             aria-invalid={Boolean(error)}
             aria-describedby={hasMessage ? messageId : undefined}
             className={cn(
-              'h-10 w-full rounded-lg border border-border bg-surface px-3 pr-16 text-sm text-text outline-none transition placeholder:text-text-muted/70 focus:border-accent focus:ring-2 focus:ring-accent/20',
-              error && 'border-danger focus:border-danger focus:ring-danger/20',
+              'h-10 w-full rounded-[10px] border border-border bg-surface px-3 pr-16 text-sm text-text outline-none transition placeholder:text-text-muted/60 focus:border-accent focus:ring-4 focus:ring-accent/15',
+              error && 'border-danger focus:border-danger focus:ring-danger/15',
               className,
             )}
             {...props}
@@ -46,19 +46,25 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
           <button
             type='button'
             onClick={() => setVisible((value) => !value)}
-            aria-label={visible ? 'Hide password' : 'Show password'}
+            aria-label={visible ? 'Hide input' : 'Show input'}
             aria-pressed={visible}
-            className='absolute right-1 top-1 h-8 rounded-md px-2 text-xs font-semibold text-text-muted transition hover:bg-surface-sunken hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30'
+            className='absolute right-1 top-1 h-8 rounded-lg px-2 text-xs font-medium text-text-muted transition hover:bg-surface-sunken hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/35'
           >
             {visible ? 'Hide' : 'Show'}
           </button>
         </div>
         {error ? (
-          <span id={messageId} className='mt-1 block text-xs text-danger'>
+          <span
+            id={messageId}
+            className='mt-1.5 block text-xs font-medium text-danger'
+          >
             {error}
           </span>
         ) : hint ? (
-          <span id={messageId} className='mt-1 block text-xs text-text-muted'>
+          <span
+            id={messageId}
+            className='mt-1.5 block text-xs leading-5 text-text-muted'
+          >
             {hint}
           </span>
         ) : null}

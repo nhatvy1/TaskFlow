@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { Callout } from '@/components/ui/callout'
 import { EmptyState } from '@/components/ui/empty-state'
+import { SearchIcon } from '@/components/ui/icons'
 import {
   PERSONAL_WORKSPACE,
   isPersonalWorkspaceSlug,
@@ -13,13 +14,13 @@ export function WorkspaceSettingsPage() {
     return (
       <div className='mx-auto w-full max-w-3xl px-4 py-8 sm:px-6'>
         <EmptyState
-          icon='?'
+          icon={<SearchIcon className='h-5 w-5' />}
           title='Workspace not found'
           description='Choose the personal workspace to view its settings.'
           action={
             <Link
               to='/workspaces'
-              className='inline-flex h-10 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-white dark:text-canvas'
+              className='inline-flex h-10 items-center justify-center rounded-xl bg-accent px-4 text-sm font-semibold text-white dark:text-canvas'
             >
               Back to workspaces
             </Link>
@@ -31,31 +32,27 @@ export function WorkspaceSettingsPage() {
 
   return (
     <div className='mx-auto w-full max-w-3xl px-4 py-8 sm:px-6'>
-      <p className='text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted'>
+      <p className='text-sm font-semibold text-text-muted'>
         {PERSONAL_WORKSPACE.name}
       </p>
-      <h1 className='mt-1 text-2xl font-semibold tracking-tight text-text'>
+      <h1 className='mt-1.5 text-[28px] font-medium leading-8 tracking-[-0.025em] text-text'>
         Workspace settings
       </h1>
       <p className='mt-1 text-sm leading-6 text-text-muted'>
         Rename the workspace, update its description or remove it.
       </p>
 
-      <div className='mt-6 rounded-2xl border border-border bg-surface p-5 sm:p-6'>
+      <div className='mt-6 rounded-[16px] border border-border bg-surface p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-6'>
         <h2 className='text-sm font-semibold text-text'>Workspace details</h2>
         <dl className='mt-4 grid gap-4 text-sm sm:grid-cols-2'>
           <div>
-            <dt className='text-[10px] font-bold uppercase tracking-[0.14em] text-text-muted'>
-              Name
-            </dt>
+            <dt className='text-sm font-semibold text-text-muted'>Name</dt>
             <dd className='mt-1 font-medium text-text'>
               {PERSONAL_WORKSPACE.name}
             </dd>
           </div>
           <div>
-            <dt className='text-[10px] font-bold uppercase tracking-[0.14em] text-text-muted'>
-              Access
-            </dt>
+            <dt className='text-sm font-semibold text-text-muted'>Access</dt>
             <dd className='mt-1 font-medium text-text'>
               Private to you and invited board members
             </dd>
@@ -71,13 +68,13 @@ export function WorkspaceSettingsPage() {
         <div className='mt-5 flex flex-wrap gap-2'>
           <Link
             to={`/workspace/${PERSONAL_WORKSPACE.slug}`}
-            className='inline-flex h-10 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-white transition hover:bg-accent-hover dark:text-canvas'
+            className='inline-flex h-10 items-center justify-center rounded-xl bg-accent px-4 text-sm font-semibold text-white transition hover:bg-accent-hover dark:text-canvas'
           >
             Back to workspace
           </Link>
           <Link
             to={`/workspace/${PERSONAL_WORKSPACE.slug}/members`}
-            className='inline-flex h-10 items-center justify-center rounded-lg border border-border bg-surface px-4 text-sm font-semibold text-text transition hover:bg-surface-sunken'
+            className='inline-flex h-10 items-center justify-center rounded-xl border border-border bg-surface px-4 text-sm font-semibold text-text transition hover:bg-surface-sunken'
           >
             Manage members
           </Link>

@@ -1,33 +1,40 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { HeroBoard } from '@/components/marketing/hero-board'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Callout } from '@/components/ui/callout'
+import {
+  GripVerticalIcon,
+  RefreshIcon,
+  ShareIcon,
+  SparklesIcon,
+} from '@/components/ui/icons'
 import { TEMPLATES, templateCardCount } from '@/features/templates/catalog'
 import { getErrorMessage } from '@/lib/errors'
 import { useAuth } from '@/providers/AuthProvider'
 
 const features = [
   {
-    icon: '⟳',
+    icon: RefreshIcon,
     title: 'Boards that stay in sync',
     description:
       'Changes stream over Socket.IO so everyone looking at a board sees new cards, columns and moves as they happen.',
   },
   {
-    icon: '↕',
+    icon: GripVerticalIcon,
     title: 'Drag, drop, done',
     description:
       'Reorder columns and move cards between lists with optimistic updates and conflict detection when two people edit at once.',
   },
   {
-    icon: '◉',
+    icon: ShareIcon,
     title: 'Share by username',
     description:
       'Invite teammates to a board by username and manage their access from the share dialog or Members page.',
   },
   {
-    icon: '◈',
+    icon: SparklesIcon,
     title: 'Start from a template',
     description:
       'Create a ready-made board with columns and starter cards for launches, sprints, study plans and more.',
@@ -35,19 +42,10 @@ const features = [
 ]
 
 const previewColumns = [
-  {
-    title: 'To do',
-    cards: ['Collect incoming requests', 'Break work into small cards'],
-  },
-  {
-    title: 'In progress',
-    cards: ['Focus on the current card', 'Share progress updates'],
-  },
-  {
-    title: 'Done',
-    cards: ['Review completed work'],
-  },
-]
+  ['Backlog', ['bg-[#B7DCFF]', 'bg-[#FFEFA8]']],
+  ['In progress', ['bg-[#FFEFA8]', 'bg-[#FFCCD2]']],
+  ['Done', ['bg-[#B7DCFF]', 'bg-[#DCEFE3]']],
+] as const
 
 export function HomePage() {
   const { user, isReady, login } = useAuth()
@@ -79,254 +77,262 @@ export function HomePage() {
   ).slice(0, 3)
 
   return (
-    <div className='mx-auto w-full max-w-6xl px-4 sm:px-6'>
-      <section className='grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]'>
-        <div>
-          <p className='inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-text-muted'>
-            <span
-              aria-hidden='true'
-              className='h-1.5 w-1.5 rounded-full bg-success'
-            />
-            Realtime kanban boards
-          </p>
-          <h1 className='mt-5 text-4xl font-semibold leading-[1.1] tracking-tight text-text sm:text-5xl'>
-            Move work forward, together.
-          </h1>
-          <p className='mt-5 max-w-xl text-base leading-7 text-text-muted'>
-            Pipeline is a focused kanban board with live updates, drag and drop
-            columns and simple board sharing. Open the demo to try a seeded
-            board right away.
-          </p>
-
-          <div className='mt-7 flex flex-wrap items-center gap-3'>
-            {isReady && user ? (
-              <Link
-                to='/workspaces'
-                className='inline-flex h-11 items-center justify-center rounded-lg bg-accent px-5 text-sm font-semibold text-white transition hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30 dark:text-canvas'
-              >
-                Open your workspaces
-              </Link>
-            ) : (
-              <>
-                <Button
-                  size='md'
-                  onClick={handleDemoLogin}
-                  loading={demoPending}
-                  disabled={!isReady || demoPending}
-                  className='h-11 px-5'
-                >
-                  Try the demo account
-                </Button>
-                <Link
-                  to='/register'
-                  className='inline-flex h-11 items-center justify-center rounded-lg border border-border bg-surface px-5 text-sm font-semibold text-text transition hover:border-border-strong hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30'
-                >
-                  Create an account
-                </Link>
-              </>
-            )}
-            <Link
-              to='/templates'
-              className='inline-flex h-11 items-center justify-center rounded-lg px-3 text-sm font-semibold text-text-muted transition hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30'
-            >
-              Browse templates →
-            </Link>
-          </div>
-
-          {demoError ? (
-            <Callout tone='danger' className='mt-4 max-w-lg'>
-              {demoError}
-            </Callout>
-          ) : null}
-          <p className='mt-3 text-xs text-text-muted'>
-            Demo credentials: alice / password123 — no sign-up required.
-          </p>
-        </div>
-
-        <figure className='rounded-2xl border border-border bg-surface p-4 shadow-[0_24px_60px_rgba(20,20,18,0.10)] sm:p-5'>
-          <figcaption className='sr-only'>
-            Preview of a Pipeline board with three columns
-          </figcaption>
-          <div
-            aria-hidden='true'
-            className='mb-4 flex items-center justify-between gap-3'
-          >
-            <div className='flex items-center gap-2'>
-              <span className='h-2.5 w-2.5 rounded-full bg-danger/70' />
-              <span className='h-2.5 w-2.5 rounded-full bg-warning/70' />
-              <span className='h-2.5 w-2.5 rounded-full bg-success/70' />
-            </div>
-            <span className='rounded-md border border-border bg-surface-sunken px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-text-muted'>
-              Product launch
+    <div className='bg-white dark:bg-canvas'>
+      <section className='relative'>
+        <div className='mx-auto w-full max-w-6xl px-4 pb-10 pt-12 sm:px-6 sm:pb-14 sm:pt-20'>
+          <div className='hero-rise'>
+            <span className='inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 text-[13px] font-medium text-text-muted'>
+              <span className='live-dot h-1.5 w-1.5 rounded-full bg-accent' />
+              Realtime kanban boards
             </span>
           </div>
-          <div className='grid grid-cols-3 gap-2 sm:gap-3'>
-            {previewColumns.map((column, columnIndex) => (
-              <div
-                key={column.title}
-                className='rounded-xl border border-border bg-surface-sunken/70 p-2 sm:p-3'
-              >
-                <div className='flex items-center justify-between gap-1'>
-                  <p className='truncate text-[11px] font-semibold text-text sm:text-xs'>
-                    {column.title}
-                  </p>
-                  <span className='text-[10px] text-text-muted'>
-                    {column.cards.length}
-                  </span>
-                </div>
-                <div className='mt-2 space-y-2'>
-                  {column.cards.map((card, cardIndex) => (
-                    <div
-                      key={card}
-                      className='rounded-lg border border-border bg-surface p-2 shadow-sm'
-                    >
-                      <span
-                        className={`mb-1.5 block h-1.5 w-8 rounded-full ${
-                          columnIndex === 1
-                            ? 'bg-accent/60'
-                            : columnIndex === 2
-                              ? 'bg-success/60'
-                              : 'bg-border-strong'
-                        }`}
-                      />
-                      <p className='text-[10px] leading-4 text-text sm:text-[11px]'>
-                        {card}
-                      </p>
-                      <div className='mt-2 flex items-center justify-between'>
-                        <span className='h-3 w-3 rounded-full bg-accent-soft' />
-                        <span className='text-[9px] text-text-muted'>
-                          {cardIndex + 1}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </figure>
-      </section>
 
-      <section aria-labelledby='features-heading' className='py-10 sm:py-14'>
-        <div className='max-w-2xl'>
-          <p className='text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted'>
-            Features
-          </p>
-          <h2
-            id='features-heading'
-            className='mt-2 text-2xl font-semibold tracking-tight text-text sm:text-3xl'
-          >
-            Everything a small team needs on one board
-          </h2>
-          <p className='mt-2 text-sm leading-6 text-text-muted'>
-            No inflated counters or made-up reviews — just the workflows built
-            into this project.
-          </p>
-        </div>
+          <h1 className='hero-rise hero-rise-1 mt-6 max-w-[13ch] text-[clamp(2.9rem,7vw,4.9rem)] font-semibold leading-[0.98] tracking-[-0.045em] text-text'>
+            Move work forward, together.
+          </h1>
 
-        <div className='mt-7 grid gap-4 sm:grid-cols-2'>
-          {features.map((feature) => (
-            <article
-              key={feature.title}
-              className='rounded-2xl border border-border bg-surface p-5'
-            >
-              <span className='grid h-10 w-10 place-items-center rounded-xl bg-accent-soft text-lg font-bold text-accent'>
-                <span aria-hidden='true'>{feature.icon}</span>
-              </span>
-              <h3 className='mt-4 text-base font-semibold text-text'>
-                {feature.title}
-              </h3>
-              <p className='mt-1.5 text-sm leading-6 text-text-muted'>
-                {feature.description}
+          <div className='hero-rise hero-rise-2 mt-7 grid gap-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end'>
+            <div className='max-w-xl'>
+              <p className='text-lg leading-8 text-text-muted'>
+                Pipeline is a focused kanban board with live updates, drag and
+                drop columns and simple board sharing. Open the demo to try a
+                seeded board right away.
               </p>
-            </article>
-          ))}
+
+              {demoError ? (
+                <Callout tone='danger' className='mt-4'>
+                  {demoError}
+                </Callout>
+              ) : null}
+              {!isReady || !user ? (
+                <p className='mt-3 text-[13px] text-text-muted'>
+                  Demo credentials: alice / password123. No sign-up required.
+                </p>
+              ) : null}
+            </div>
+
+            <div className='flex flex-wrap items-center gap-3 lg:justify-end'>
+              {isReady && user ? (
+                <Link
+                  to='/workspaces'
+                  className='inline-flex h-11 items-center justify-center rounded-[10px] bg-accent px-5 text-sm font-medium text-white shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-offset-2 dark:text-[#07172b]'
+                >
+                  Open your workspaces
+                </Link>
+              ) : (
+                <>
+                  <Button
+                    onClick={handleDemoLogin}
+                    loading={demoPending}
+                    disabled={!isReady || demoPending}
+                    className='h-11 px-5 text-sm'
+                  >
+                    Try the demo account
+                  </Button>
+                  <Link
+                    to='/register'
+                    className='inline-flex h-11 items-center justify-center rounded-[10px] border border-border bg-surface px-5 text-sm font-medium text-text shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40'
+                  >
+                    Create an account
+                  </Link>
+                </>
+              )}
+              <Link
+                to='/templates'
+                className='inline-flex h-11 items-center justify-center px-2 text-sm font-medium text-accent underline-offset-4 transition hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40'
+              >
+                Browse templates
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        <div className='mx-auto w-full max-w-[1280px] px-4 sm:px-6'>
+          <figure className='hero-rise hero-rise-3'>
+            <figcaption className='sr-only'>
+              Preview of a Pipeline board with Backlog, In progress and Done
+              columns, priority labels and live collaborator cursor
+            </figcaption>
+            <HeroBoard />
+          </figure>
         </div>
       </section>
 
-      <section aria-labelledby='templates-heading' className='py-10 sm:py-14'>
+      <section
+        aria-labelledby='features-heading'
+        className='mt-16 border-y border-border bg-surface-sunken py-16 sm:mt-24 sm:py-20'
+      >
+        <div className='mx-auto w-full max-w-6xl px-4 sm:px-6'>
+          <div className='grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-end'>
+            <h2
+              id='features-heading'
+              className='max-w-[17ch] text-[clamp(1.9rem,3.6vw,2.75rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-text'
+            >
+              Everything a small team needs on one board
+            </h2>
+            <p className='max-w-md text-base leading-7 text-text-muted lg:justify-self-end'>
+              No inflated counters or made-up reviews. Just the workflows built
+              into this project, ready to use.
+            </p>
+          </div>
+
+          <div className='mt-11 grid gap-x-10 gap-y-8 sm:grid-cols-2'>
+            {features.map((feature) => {
+              const FeatureIcon = feature.icon
+
+              return (
+                <article key={feature.title} className='flex gap-3.5'>
+                  <span className='grid h-10 w-10 shrink-0 place-items-center rounded-[10px] border border-border bg-surface text-accent shadow-[0_1px_2px_rgba(0,0,0,0.04)]'>
+                    <FeatureIcon className='h-[18px] w-[18px]' />
+                  </span>
+                  <div>
+                    <h3 className='text-base font-medium tracking-[-0.01em] text-text'>
+                      {feature.title}
+                    </h3>
+                    <p className='mt-1 max-w-md text-sm leading-6 text-text-muted'>
+                      {feature.description}
+                    </p>
+                  </div>
+                </article>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby='templates-heading'
+        className='mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20'
+      >
         <div className='flex flex-col justify-between gap-4 sm:flex-row sm:items-end'>
           <div className='max-w-2xl'>
-            <p className='text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted'>
-              Templates
-            </p>
             <h2
               id='templates-heading'
-              className='mt-2 text-2xl font-semibold tracking-tight text-text sm:text-3xl'
+              className='text-[clamp(1.9rem,3.6vw,2.75rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-text'
             >
               Start with a board that is already shaped
             </h2>
-            <p className='mt-2 text-sm leading-6 text-text-muted'>
+            <p className='mt-3 max-w-xl text-base leading-7 text-text-muted'>
               Pick a template, name it and Pipeline creates the columns and
               starter cards for you.
             </p>
           </div>
           <Link
             to='/templates'
-            className='text-sm font-semibold text-accent underline-offset-2 hover:underline'
+            className='shrink-0 text-sm font-medium text-accent underline-offset-4 hover:underline'
           >
             Browse all templates
           </Link>
         </div>
 
-        <div className='mt-7 grid gap-4 md:grid-cols-3'>
+        <div className='mt-9 grid gap-4 md:grid-cols-3'>
           {featuredTemplates.map((template) => (
             <Link
               key={template.slug}
               to={`/templates/${template.slug}`}
-              className='group rounded-2xl border border-border bg-surface p-5 transition hover:-translate-y-0.5 hover:border-border-strong hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30'
+              className='group flex flex-col rounded-[16px] border border-border bg-surface p-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-14px_rgba(0,0,0,0.22)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40'
             >
-              <Badge tone='accent'>{template.category}</Badge>
-              <h3 className='mt-3 text-base font-semibold text-text group-hover:text-accent'>
-                {template.name}
-              </h3>
-              <p className='mt-1.5 text-sm leading-6 text-text-muted'>
-                {template.description}
-              </p>
-              <p className='mt-4 text-xs text-text-muted'>
-                {template.columns.length} columns ·{' '}
-                {templateCardCount(template)} cards
-              </p>
+              <div className='rounded-[12px] bg-surface-sunken p-3'>
+                <div className='mb-2 flex items-center justify-between px-0.5'>
+                  <span className='h-1.5 w-10 rounded-full bg-border-strong' />
+                  <span className='flex gap-1'>
+                    <span className='h-1.5 w-1.5 rounded-full bg-border-strong' />
+                    <span className='h-1.5 w-1.5 rounded-full bg-border-strong' />
+                  </span>
+                </div>
+                <div className='grid grid-cols-3 gap-2'>
+                  {previewColumns.map(([columnTitle, dots]) => (
+                    <div
+                      key={columnTitle}
+                      className='rounded-[10px] bg-surface p-2 shadow-[0_1px_1px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.03] dark:ring-white/[0.06]'
+                    >
+                      <p className='truncate text-[9px] font-medium text-text-muted'>
+                        {columnTitle}
+                      </p>
+                      <div className='mt-1.5 space-y-1.5'>
+                        {dots.map((dot) => (
+                          <div
+                            key={dot}
+                            className='rounded-md border border-border p-1.5'
+                          >
+                            <span
+                              className={`block h-1.5 w-6 rounded-full ${dot}`}
+                            />
+                            <span className='mt-1 block h-1 w-full rounded-full bg-surface-sunken' />
+                            <span className='mt-0.5 block h-1 w-2/3 rounded-full bg-surface-sunken' />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className='flex flex-1 flex-col px-3 pb-3 pt-4'>
+                <Badge tone='accent' className='self-start'>
+                  {template.category}
+                </Badge>
+                <h3 className='mt-2.5 text-lg font-medium tracking-[-0.015em] text-text group-hover:text-accent'>
+                  {template.name}
+                </h3>
+                <p className='mt-1 flex-1 text-sm leading-6 text-text-muted'>
+                  {template.description}
+                </p>
+                <p className='mt-4 text-xs font-medium text-text-muted'>
+                  {template.columns.length} columns ·{' '}
+                  {templateCardCount(template)} cards
+                </p>
+              </div>
             </Link>
           ))}
         </div>
       </section>
 
-      <section className='my-10 rounded-2xl border border-border bg-surface p-6 sm:my-14 sm:p-8'>
-        <div className='flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center'>
-          <div>
-            <h2 className='text-xl font-semibold tracking-tight text-text sm:text-2xl'>
-              Ready to open a board?
-            </h2>
-            <p className='mt-1 text-sm leading-6 text-text-muted'>
-              Try the demo account, or create an account and start from a blank
-              board or template.
-            </p>
-          </div>
-          <div className='flex flex-wrap gap-2'>
-            {user ? (
-              <Link
-                to='/workspaces'
-                className='inline-flex h-10 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-white dark:text-canvas'
-              >
-                Open workspaces
-              </Link>
-            ) : (
-              <>
+      <section className='mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 sm:pb-20'>
+        <div className='relative overflow-hidden rounded-[24px] bg-[#0083FF] px-6 py-11 text-white sm:px-10 sm:py-14'>
+          <div
+            aria-hidden='true'
+            className='pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full border-[26px] border-white/15'
+          />
+          <div
+            aria-hidden='true'
+            className='pointer-events-none absolute -bottom-24 left-[8%] h-48 w-48 rounded-full bg-white/10'
+          />
+          <div className='relative flex flex-col items-start justify-between gap-7 lg:flex-row lg:items-center'>
+            <div className='max-w-2xl'>
+              <h2 className='text-[clamp(1.9rem,3.6vw,2.75rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-white'>
+                Ready to open a board?
+              </h2>
+              <p className='mt-3 max-w-lg text-base leading-7 text-white/85'>
+                Try the demo account, or create an account and start from a
+                blank board or template.
+              </p>
+            </div>
+            <div className='flex flex-wrap gap-2.5'>
+              {user ? (
                 <Link
-                  to='/register'
-                  className='inline-flex h-10 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-white transition hover:bg-accent-hover dark:text-canvas'
+                  to='/workspaces'
+                  className='inline-flex h-11 items-center justify-center rounded-[10px] bg-white px-5 text-sm font-medium text-[#0a0a0a] shadow-[0_1px_2px_rgba(0,0,0,0.08)] transition hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60'
                 >
-                  Create an account
+                  Open workspaces
                 </Link>
-                <Link
-                  to='/login'
-                  className='inline-flex h-10 items-center justify-center rounded-lg border border-border bg-surface px-4 text-sm font-semibold text-text transition hover:bg-surface-sunken'
-                >
-                  Sign in
-                </Link>
-              </>
-            )}
+              ) : (
+                <>
+                  <Link
+                    to='/register'
+                    className='inline-flex h-11 items-center justify-center rounded-[10px] bg-white px-5 text-sm font-medium text-[#0a0a0a] shadow-[0_1px_2px_rgba(0,0,0,0.08)] transition hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60'
+                  >
+                    Create an account
+                  </Link>
+                  <Link
+                    to='/login'
+                    className='inline-flex h-11 items-center justify-center rounded-[10px] border border-white/45 px-5 text-sm font-medium text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60'
+                  >
+                    Sign in
+                  </Link>
+                </>
+              )}
+            </div>
           </div>
         </div>
       </section>

@@ -1,6 +1,8 @@
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Callout } from '@/components/ui/callout'
+import { MoonIcon, SunIcon } from '@/components/ui/icons'
+import type { ComponentType, SVGProps } from 'react'
 import { useTheme } from '@/hooks/useTheme'
 import type { Theme } from '@/lib/theme'
 import { useAuth } from '@/providers/AuthProvider'
@@ -9,19 +11,19 @@ const themeOptions: Array<{
   value: Theme
   label: string
   description: string
-  icon: string
+  icon: ComponentType<SVGProps<SVGSVGElement>>
 }> = [
   {
     value: 'light',
     label: 'Light',
     description: 'Bright surface with dark text.',
-    icon: '☀',
+    icon: SunIcon,
   },
   {
     value: 'dark',
     label: 'Dark',
     description: 'Low-light surface with light text.',
-    icon: '☾',
+    icon: MoonIcon,
   },
 ]
 
@@ -41,17 +43,15 @@ export function AccountPage() {
 
   return (
     <div className='mx-auto w-full max-w-3xl px-4 py-8 sm:px-6'>
-      <p className='text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted'>
-        Settings
-      </p>
-      <h1 className='mt-1 text-2xl font-semibold tracking-tight text-text'>
+      <p className='text-sm font-semibold text-text-muted'>Settings</p>
+      <h1 className='mt-1.5 text-[28px] font-medium leading-8 tracking-[-0.025em] text-text'>
         Account
       </h1>
       <p className='mt-1 text-sm leading-6 text-text-muted'>
         Manage your sign-in identity, appearance and session.
       </p>
 
-      <section className='mt-6 rounded-2xl border border-border bg-surface p-5 sm:p-6'>
+      <section className='mt-6 rounded-[16px] border border-border bg-surface p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-6'>
         <h2 className='text-base font-semibold text-text'>Account details</h2>
         <p className='mt-1 text-sm text-text-muted'>
           Your account uses a username to sign in. Email addresses are not
@@ -60,15 +60,11 @@ export function AccountPage() {
 
         <dl className='mt-4 grid gap-4 text-sm sm:grid-cols-2'>
           <div>
-            <dt className='text-[10px] font-bold uppercase tracking-[0.14em] text-text-muted'>
-              Username
-            </dt>
+            <dt className='text-sm font-semibold text-text-muted'>Username</dt>
             <dd className='mt-1 font-medium text-text'>@{user.username}</dd>
           </div>
           <div>
-            <dt className='text-[10px] font-bold uppercase tracking-[0.14em] text-text-muted'>
-              Full name
-            </dt>
+            <dt className='text-sm font-semibold text-text-muted'>Full name</dt>
             <dd className='mt-1 font-medium text-text'>{user.fullName}</dd>
           </div>
         </dl>
@@ -89,7 +85,7 @@ export function AccountPage() {
         </div>
       </section>
 
-      <section className='mt-5 rounded-2xl border border-border bg-surface p-5 sm:p-6'>
+      <section className='mt-5 rounded-[16px] border border-border bg-surface p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-6'>
         <h2 className='text-base font-semibold text-text'>Appearance</h2>
         <p className='mt-1 text-sm text-text-muted'>
           Choose how Pipeline looks on this device.
@@ -102,6 +98,7 @@ export function AccountPage() {
         >
           {themeOptions.map((option) => {
             const selected = theme === option.value
+            const OptionIcon = option.icon
 
             return (
               <button
@@ -117,19 +114,19 @@ export function AccountPage() {
               >
                 <span
                   aria-hidden='true'
-                  className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg text-base ${
+                  className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${
                     selected
                       ? 'bg-surface text-accent'
                       : 'bg-surface-sunken text-text-muted'
                   }`}
                 >
-                  {option.icon}
+                  <OptionIcon className='h-4 w-4' />
                 </span>
                 <span className='min-w-0'>
                   <span className='flex items-center gap-2 text-sm font-semibold text-text'>
                     {option.label}
                     {selected ? (
-                      <span className='text-[10px] font-bold uppercase tracking-wider text-accent'>
+                      <span className='text-xs font-medium text-accent'>
                         Active
                       </span>
                     ) : null}

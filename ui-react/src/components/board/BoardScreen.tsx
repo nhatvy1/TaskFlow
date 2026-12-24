@@ -1,12 +1,27 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import type { DragEndEvent, DragOverEvent } from '@dnd-kit/react'
 import { api } from '@/lib/api'
-import { AppHeader } from '@/components/layout/app-header'
+import { AppSidebar } from '@/components/layout/app-sidebar'
+import { AvatarGroup } from '@/components/ui/avatar'
+import { ThemeToggle } from '@/components/theme/theme-toggle'
+import {
+  BellIcon,
+  CheckIcon,
+  ChevronRightIcon,
+  KanbanIcon,
+  LayoutGridIcon,
+  MenuIcon,
+  MoreHorizontalIcon,
+  PanelLeftIcon,
+  ShareIcon,
+  XIcon,
+} from '@/components/ui/icons'
+import { Menu } from '@/components/ui/menu'
+import { cn } from '@/lib/cn'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { PromptDialog } from '@/components/ui/prompt-dialog'
 import { Toast } from '@/components/ui/toast'
 import { BoardCanvas } from './board-canvas'
 import { ShareDialog } from './share-dialog'
@@ -41,9 +56,7 @@ type TaskDialogState =
   { mode: 'create'; columnId: number } | { mode: 'edit'; task: BoardTask }
 
 type BoardDialog =
-  | { type: 'rename-board' }
   | { type: 'delete-board' }
-  | { type: 'rename-column'; column: BoardColumnType }
   | { type: 'delete-column'; column: BoardColumnType }
   | { type: 'delete-task'; task: BoardTask }
   | { type: 'remove-member'; member: BoardMember }
@@ -65,6 +78,10 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
   const [taskDialog, setTaskDialog] = useState<TaskDialogState | null>(null)
   const [taskError, setTaskError] = useState<string | null>(null)
   const [toast, setToast] = useState<string | null>(null)
+  const [sidebarOpen, setSidebarOpen] = useState(true)
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const [editingBoardName, setEditingBoardName] = useState(false)
+  const [boardNameDraft, setBoardNameDraft] = useState('')
   const dragSnapshot = useRef<BoardDetail | null>(null)
 
   useEffect(() => {
@@ -209,8 +226,6 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
       setError(null)
       patchBoard((current) => applyColumnUpsert(current, column))
     },
-    onError: (err) =>
-      setError(getErrorMessage(err, 'Could not rename the column.')),
   })
 
   const deleteColumn = useMutation({
@@ -248,7 +263,6 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
       setTaskError(null)
       patchBoard((current) => applyTaskUpsert(current, task))
     },
-    onError: (err) => setTaskError(getErrorMessage(err, 'Could not add task.')),
   })
 
   const updateTask = useMutation({
@@ -469,8 +483,48 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
     }
   }
 
+  function startEditingBoardName() {
+    setBoardNameDraft(board?.name ?? '')
+    setEditingBoardName(true)
+    setError(null)
+  }
+
+  function cancelEditingBoardName() {
+    setEditingBoardName(false)
+    setBoardNameDraft('')
+    setError(null)
+  }
+
   function handleRenameBoard() {
-    setDialog({ type: 'rename-board' })
+    startEditingBoardName()
+  }
+
+  function handleBoardNameSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const name = boardNameDraft.trim()
+
+    if (!name) {
+      setError('Give your board a name first.')
+      return
+    }
+
+    if (name.length > 80) {
+      setError('Board name must be at most 80 characters.')
+      return
+    }
+
+    if (name === board?.name) {
+      setEditingBoardName(false)
+      setError(null)
+      return
+    }
+
+    setError(null)
+    renameBoard.mutate(name, {
+      onSuccess: () => {
+        setEditingBoardName(false)
+      },
+    })
   }
 
   function handleDeleteBoard() {
@@ -486,8 +540,18 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
     setDialog({ type: 'remove-member', member })
   }
 
-  function handleRenameColumn(column: BoardColumnType) {
-    setDialog({ type: 'rename-column', column })
+  async function handleRenameColumn(
+    column: BoardColumnType,
+    title: string,
+  ): Promise<boolean> {
+    try {
+      await renameColumn.mutateAsync({ columnId: column.id, title })
+      setError(null)
+      return true
+    } catch (err) {
+      setError(getErrorMessage(err, 'Could not rename the column.'))
+      return false
+    }
   }
 
   function handleDeleteColumn(column: BoardColumnType) {
@@ -559,6 +623,22 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
     }
   }
 
+  async function handleQuickAddTask(columnId: number, title: string) {
+    try {
+      await createTask.mutateAsync({
+        columnId,
+        title,
+        description: '',
+      })
+      return { ok: true }
+    } catch (err) {
+      return {
+        ok: false,
+        error: getErrorMessage(err, 'Could not add task.'),
+      }
+    }
+  }
+
   function handleLogout() {
     logout()
     navigate('/login', { replace: true })
@@ -583,8 +663,8 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
   if (boardQuery.isError || !board) {
     return (
       <main className='flex min-h-screen items-center justify-center bg-canvas px-4'>
-        <div className='max-w-md rounded-2xl border border-border bg-surface p-7 text-center shadow-sm'>
-          <p className='text-xs font-semibold uppercase tracking-[0.2em] text-text-muted'>
+        <div className='w-full max-w-md rounded-[16px] border border-border bg-surface p-7 text-center shadow-[0_1px_2px_rgba(0,0,0,0.04)]'>
+          <p className='font-display text-2xl font-semibold tracking-tight text-text'>
             Board unavailable
           </p>
           <h1 className='mt-2 text-xl font-semibold text-text'>
@@ -608,75 +688,299 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
   }
 
   const canManage = board.role === 'owner'
+  const totalTasks = board.columns.reduce(
+    (sum, column) => sum + column.tasks.length,
+    0,
+  )
+  const userInitial = (user.fullName ?? user.username ?? 'U')
+    .charAt(0)
+    .toUpperCase()
+
+  const menuItems = [
+    ...(canManage
+      ? [
+          {
+            id: 'rename',
+            label: 'Rename board',
+            onSelect: handleRenameBoard,
+          },
+          {
+            id: 'delete',
+            label: 'Delete board',
+            tone: 'danger' as const,
+            onSelect: handleDeleteBoard,
+          },
+        ]
+      : []),
+    { id: 'sign-out', label: 'Sign out', onSelect: handleLogout },
+  ]
 
   return (
-    <div className='flex h-dvh flex-col overflow-hidden bg-canvas'>
-      <AppHeader
-        workspace='Personal'
-        title={board.name}
-        role={board.role}
-        members={board.members}
-        connectionStatus={connectionStatus}
-        onShare={() => setShareOpen(true)}
-        menuItems={[
-          ...(canManage
-            ? [
-                {
-                  id: 'rename',
-                  label: 'Rename board',
-                  onSelect: handleRenameBoard,
-                },
-                {
-                  id: 'delete',
-                  label: 'Delete board',
-                  tone: 'danger' as const,
-                  onSelect: handleDeleteBoard,
-                },
-              ]
-            : []),
-          { id: 'sign-out', label: 'Sign out', onSelect: handleLogout },
-        ]}
-      />
+    <div className='flex h-dvh overflow-hidden bg-canvas'>
+      {sidebarOpen ? (
+        <aside className='fixed inset-y-3 left-3 z-30 hidden w-[260px] lg:block'>
+          <AppSidebar onCollapse={() => setSidebarOpen(false)} />
+        </aside>
+      ) : null}
 
-      {error ? (
-        <div className='mx-auto flex w-full max-w-[1600px] items-center justify-between gap-3 px-4 pt-3 sm:px-6'>
-          <p className='flex-1 rounded-lg border border-danger/30 bg-danger-soft px-3 py-2 text-sm text-danger'>
-            {error}
-          </p>
-          <Button variant='secondary' size='sm' onClick={() => setError(null)}>
-            Dismiss
-          </Button>
+      {mobileOpen ? (
+        <div className='fixed inset-0 z-40 lg:hidden'>
+          <button
+            type='button'
+            aria-label='Close navigation menu'
+            className='absolute inset-0 bg-black/30 backdrop-blur-[2px]'
+            onClick={() => setMobileOpen(false)}
+          />
+          <aside
+            id='mobile-board-sidebar'
+            className='absolute bottom-3 left-3 top-3'
+          >
+            <AppSidebar onNavigate={() => setMobileOpen(false)} />
+          </aside>
         </div>
       ) : null}
 
-      <BoardCanvas
-        columns={board.columns}
-        onDragStart={handleDragStart}
-        onDragOver={handleDragOver}
-        onDragEnd={handleDragEnd}
-        onAddTask={(columnId) => {
-          setTaskError(null)
-          setTaskDialog({ mode: 'create', columnId })
-        }}
-        onEditTask={(task) => {
-          setTaskError(null)
-          setTaskDialog({ mode: 'edit', task })
-        }}
-        onDeleteTask={handleDeleteTask}
-        onRenameColumn={handleRenameColumn}
-        onDeleteColumn={handleDeleteColumn}
-        onMoveColumn={handleMoveColumn}
-        addingColumn={addingColumn}
-        columnTitle={columnTitle}
-        onColumnTitleChange={setColumnTitle}
-        onStartAddColumn={() => setAddingColumn(true)}
-        onCancelAddColumn={() => {
-          setAddingColumn(false)
-          setColumnTitle('')
-        }}
-        onCreateColumn={handleCreateColumn}
-        createPending={createColumn.isPending}
-      />
+      <div
+        className={cn(
+          'flex min-h-0 min-w-0 flex-1 flex-col transition-[padding] duration-200',
+          sidebarOpen && 'lg:pl-[272px]',
+        )}
+      >
+        <div className='flex flex-col gap-2 px-4 pt-3 sm:px-6 lg:pe-7 lg:ps-6 lg:pt-4'>
+          <div className='flex min-w-0 items-center gap-2'>
+            <button
+              type='button'
+              aria-label='Open navigation menu'
+              aria-expanded={mobileOpen}
+              aria-controls='mobile-board-sidebar'
+              onClick={() => setMobileOpen(true)}
+              className='grid h-9 w-9 shrink-0 place-items-center rounded-[10px] border border-border bg-surface text-text-muted shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:bg-surface-sunken hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 lg:hidden'
+            >
+              <MenuIcon className='h-4 w-4' />
+            </button>
+            {!sidebarOpen ? (
+              <button
+                type='button'
+                aria-label='Open sidebar'
+                onClick={() => setSidebarOpen(true)}
+                className='hidden h-9 w-9 shrink-0 place-items-center rounded-[10px] border border-border bg-surface text-text-muted shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:bg-surface-sunken hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 lg:grid'
+              >
+                <PanelLeftIcon className='h-4 w-4' />
+              </button>
+            ) : null}
+
+            <nav
+              aria-label='Breadcrumb'
+              className='flex min-w-0 items-center gap-1.5 overflow-hidden text-[13px] font-medium text-text'
+            >
+              <Link
+                to='/workspaces'
+                className='hidden shrink-0 items-center gap-1.5 rounded-lg transition hover:text-accent sm:flex'
+              >
+                <span className='grid h-5 w-5 place-items-center rounded-full bg-accent-soft text-accent'>
+                  <LayoutGridIcon className='h-3 w-3' />
+                </span>
+                Workspaces
+              </Link>
+              <ChevronRightIcon className='hidden h-3.5 w-3.5 shrink-0 text-border-strong sm:block' />
+              <Link
+                to='/workspace/personal'
+                className='flex shrink-0 items-center gap-1.5 rounded-lg transition hover:text-accent'
+              >
+                <span className='grid h-5 w-5 place-items-center rounded-full bg-accent-soft text-[10px] font-semibold text-accent'>
+                  {userInitial}
+                </span>
+                <span className='hidden sm:inline'>Personal workspace</span>
+                <span className='sm:hidden'>Workspace</span>
+              </Link>
+              <ChevronRightIcon className='h-3.5 w-3.5 shrink-0 text-border-strong' />
+              <span className='flex min-w-0 items-center gap-1.5'>
+                <span className='grid h-5 w-5 shrink-0 place-items-center rounded-full bg-surface-sunken text-text-muted'>
+                  <KanbanIcon className='h-3 w-3' />
+                </span>
+                <span className='truncate'>{board.name}</span>
+              </span>
+            </nav>
+          </div>
+
+          <div className='flex flex-wrap items-center gap-x-3 gap-y-2'>
+            <div className='flex min-w-0 flex-1 basis-52 items-center gap-2 pl-0.5'>
+              {editingBoardName ? (
+                <form
+                  onSubmit={handleBoardNameSubmit}
+                  className='flex min-w-0 flex-1 flex-wrap items-center gap-1.5'
+                >
+                  <div className='relative inline-grid min-w-[9rem] max-w-[min(100%,32rem)] items-center'>
+                    <span
+                      aria-hidden='true'
+                      className='invisible col-start-1 row-start-1 overflow-hidden whitespace-pre px-2.5 text-xl font-medium tracking-[-0.02em]'
+                    >
+                      {boardNameDraft || 'Board name'}
+                    </span>
+                    <input
+                      value={boardNameDraft}
+                      onChange={(event) => {
+                        setBoardNameDraft(event.target.value)
+                        if (error) {
+                          setError(null)
+                        }
+                      }}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Escape') {
+                          event.preventDefault()
+                          cancelEditingBoardName()
+                        }
+                      }}
+                      autoFocus
+                      size={1}
+                      maxLength={80}
+                      aria-label='Board name'
+                      className='col-start-1 row-start-1 h-9 w-full min-w-0 rounded-[10px] border border-accent bg-surface px-2.5 text-xl font-medium tracking-[-0.02em] text-text outline-none ring-4 ring-accent/15'
+                    />
+                  </div>
+                  <button
+                    type='submit'
+                    aria-label='Save rename'
+                    disabled={renameBoard.isPending}
+                    className='grid h-8 w-8 shrink-0 place-items-center rounded-[8px] bg-accent text-white shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:opacity-50 dark:text-[#07172b]'
+                  >
+                    {renameBoard.isPending ? (
+                      <span
+                        aria-hidden='true'
+                        className='h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent'
+                      />
+                    ) : (
+                      <CheckIcon className='h-4 w-4' />
+                    )}
+                  </button>
+                  <button
+                    type='button'
+                    aria-label='Cancel rename'
+                    onClick={cancelEditingBoardName}
+                    disabled={renameBoard.isPending}
+                    className='grid h-8 w-8 shrink-0 place-items-center rounded-[8px] border border-border bg-surface text-text-muted transition hover:bg-surface-sunken hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:opacity-50'
+                  >
+                    <XIcon className='h-4 w-4' />
+                  </button>
+                </form>
+              ) : (
+                <>
+                  <h1 className='min-w-0 truncate text-xl font-medium tracking-[-0.02em] text-text'>
+                    <button
+                      type='button'
+                      onClick={handleRenameBoard}
+                      title='Click to rename board'
+                      className='max-w-full cursor-text truncate rounded-md text-left transition hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40'
+                    >
+                      {board.name}
+                    </button>
+                  </h1>
+                  <span className='shrink-0 rounded-md bg-surface-sunken px-1.5 py-0.5 text-xs font-medium text-text-muted'>
+                    {totalTasks}
+                  </span>
+                  {board.role ? (
+                    <span className='hidden shrink-0 rounded-md border border-border px-1.5 py-0.5 text-xs font-medium capitalize text-text-muted md:inline'>
+                      {board.role}
+                    </span>
+                  ) : null}
+                  {connectionStatus ? (
+                    <span className='hidden shrink-0 items-center gap-1.5 rounded-full border border-border bg-surface px-2 py-0.5 text-xs font-medium text-text-muted sm:inline-flex'>
+                      <span
+                        className={cn(
+                          'h-1.5 w-1.5 rounded-full',
+                          connectionStatus === 'connected'
+                            ? 'bg-[#22c55e]'
+                            : connectionStatus === 'connecting'
+                              ? 'bg-warning'
+                              : 'bg-danger',
+                        )}
+                      />
+                      {connectionStatus === 'connected'
+                        ? 'Live'
+                        : connectionStatus === 'connecting'
+                          ? 'Connecting'
+                          : 'Offline'}
+                    </span>
+                  ) : null}
+                </>
+              )}
+            </div>
+
+            <div className='flex shrink-0 items-center gap-2'>
+              {board.members.length > 0 ? (
+                <div className='hidden items-center sm:flex'>
+                  <AvatarGroup members={board.members} />
+                </div>
+              ) : null}
+              <Link
+                to='/notifications'
+                aria-label='Notifications'
+                className='grid h-9 w-9 place-items-center rounded-[10px] border border-border bg-surface text-text-muted shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:bg-surface-sunken hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40'
+              >
+                <BellIcon className='h-4 w-4' />
+              </Link>
+              <ThemeToggle />
+              <Button
+                size='sm'
+                onClick={() => setShareOpen(true)}
+                aria-label='Share board'
+                className='h-9 px-3.5'
+              >
+                <ShareIcon className='h-4 w-4' />
+                Share
+              </Button>
+              <Menu
+                label='Account and board actions'
+                className='h-9 w-9 border border-border bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:bg-surface-sunken'
+                trigger={<MoreHorizontalIcon className='h-4 w-4' />}
+                items={menuItems}
+              />
+            </div>
+          </div>
+        </div>
+
+        {error ? (
+          <div className='flex items-center justify-between gap-3 px-4 pt-3 sm:px-6 lg:ps-6 lg:pe-7'>
+            <p className='flex-1 rounded-[10px] border border-danger/25 bg-danger-soft px-3.5 py-2 text-sm text-danger'>
+              {error}
+            </p>
+            <Button
+              variant='secondary'
+              size='sm'
+              onClick={() => setError(null)}
+            >
+              Dismiss
+            </Button>
+          </div>
+        ) : null}
+
+        <BoardCanvas
+          boardName={board.name}
+          columns={board.columns}
+          onDragStart={handleDragStart}
+          onDragOver={handleDragOver}
+          onDragEnd={handleDragEnd}
+          onQuickAddTask={handleQuickAddTask}
+          onEditTask={(task) => {
+            setTaskError(null)
+            setTaskDialog({ mode: 'edit', task })
+          }}
+          onDeleteTask={handleDeleteTask}
+          onRenameColumn={handleRenameColumn}
+          onDeleteColumn={handleDeleteColumn}
+          onMoveColumn={handleMoveColumn}
+          addingColumn={addingColumn}
+          columnTitle={columnTitle}
+          onColumnTitleChange={setColumnTitle}
+          onStartAddColumn={() => setAddingColumn(true)}
+          onCancelAddColumn={() => {
+            setAddingColumn(false)
+            setColumnTitle('')
+          }}
+          onCreateColumn={handleCreateColumn}
+          createPending={createColumn.isPending}
+        />
+      </div>
 
       <ShareDialog
         open={shareOpen}
@@ -691,26 +995,6 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
         onRemove={handleRemoveMember}
       />
 
-      {dialog?.type === 'rename-board' ? (
-        <PromptDialog
-          open
-          onOpenChange={(open) => {
-            if (!open) {
-              setDialog(null)
-            }
-          }}
-          title='Rename board'
-          label='Board name'
-          initialValue={board.name}
-          pending={renameBoard.isPending}
-          onSubmit={(name) => {
-            renameBoard.mutate(name, {
-              onSuccess: () => setDialog(null),
-            })
-          }}
-        />
-      ) : null}
-
       {dialog?.type === 'delete-board' ? (
         <ConfirmDialog
           open
@@ -723,27 +1007,6 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
           description={`Delete "${board.name}" and all of its cards? This cannot be undone.`}
           pending={deleteBoard.isPending}
           onConfirm={() => deleteBoard.mutate()}
-        />
-      ) : null}
-
-      {dialog?.type === 'rename-column' ? (
-        <PromptDialog
-          open
-          onOpenChange={(open) => {
-            if (!open) {
-              setDialog(null)
-            }
-          }}
-          title='Rename column'
-          label='Column title'
-          initialValue={dialog.column.title}
-          pending={renameColumn.isPending}
-          onSubmit={(title) => {
-            renameColumn.mutate(
-              { columnId: dialog.column.id, title },
-              { onSuccess: () => setDialog(null) },
-            )
-          }}
         />
       ) : null}
 
