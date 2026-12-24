@@ -7,7 +7,7 @@ export function ResetPasswordPage() {
 
   return (
     <div>
-      <h1 className='text-lg font-semibold tracking-tight text-text'>
+      <h1 className='font-display text-[1.5rem] font-semibold leading-tight tracking-[-0.025em] text-text'>
         Choose a new password
       </h1>
       <p className='mt-1 text-sm leading-6 text-text-muted'>
@@ -32,13 +32,13 @@ export function ResetPasswordPage() {
       <div className='mt-6 flex flex-col gap-2'>
         <Link
           to='/login'
-          className='inline-flex h-10 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-white transition hover:bg-accent-hover dark:text-canvas'
+          className='inline-flex h-10 items-center justify-center rounded-xl bg-accent px-4 text-sm font-semibold text-white transition hover:bg-accent-hover dark:text-canvas'
         >
           Back to sign in
         </Link>
         <Link
           to='/forgot-password'
-          className='inline-flex h-10 items-center justify-center rounded-lg border border-border bg-surface px-4 text-sm font-semibold text-text transition hover:bg-surface-sunken'
+          className='inline-flex h-10 items-center justify-center rounded-xl border border-border bg-surface px-4 text-sm font-semibold text-text transition hover:bg-surface-sunken'
         >
           Forgot password
         </Link>

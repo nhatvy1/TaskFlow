@@ -25,7 +25,7 @@ export function Menu({
       <Dropdown.Trigger
         aria-label={label}
         className={cn(
-          'grid h-8 w-8 place-items-center rounded-lg border border-border bg-surface text-text-muted outline-none transition hover:border-border-strong hover:bg-surface-sunken hover:text-text focus-visible:ring-2 focus-visible:ring-accent/30',
+          'grid h-8 w-8 place-items-center rounded-[10px] text-text-muted outline-none transition hover:bg-surface-sunken hover:text-text focus-visible:ring-2 focus-visible:ring-accent/40',
           className,
         )}
       >

@@ -12,18 +12,20 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30 disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex items-center justify-center gap-1.5 rounded-[10px] font-medium transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0'
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-accent text-white hover:bg-accent-hover dark:text-canvas',
+  primary:
+    'bg-accent text-white shadow-[0_1px_2px_rgba(0,0,0,0.05),inset_0_1px_0_rgba(255,255,255,0.18)] hover:bg-accent-hover dark:text-[#07172b]',
   secondary:
-    'border border-border bg-surface text-text hover:border-border-strong hover:bg-surface-sunken',
+    'border border-border bg-surface text-text shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:bg-surface-sunken',
   ghost: 'text-text-muted hover:bg-surface-sunken hover:text-text',
-  danger: 'bg-danger text-white hover:opacity-90',
+  danger:
+    'bg-danger text-white shadow-[0_1px_2px_rgba(0,0,0,0.05)] hover:bg-danger/90 dark:text-canvas',
 }
 
 const sizes: Record<Size, string> = {
-  sm: 'h-8 px-3 text-xs',
+  sm: 'h-9 px-3.5 text-[13px]',
   md: 'h-10 px-4 text-sm',
 }
 

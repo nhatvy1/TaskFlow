@@ -31,7 +31,7 @@ export function Avatar({
     <span
       title={name}
       className={cn(
-        'grid place-items-center rounded-full border-2 border-surface bg-accent-soft font-bold text-accent',
+        'grid place-items-center rounded-full border-2 border-surface bg-accent-soft font-semibold text-accent',
         sizes[size],
         className,
       )}
@@ -61,7 +61,7 @@ export function AvatarGroup({
         />
       ))}
       {extra > 0 ? (
-        <span className='-ml-1.5 grid h-7 w-7 place-items-center rounded-full border-2 border-surface bg-surface-sunken text-[10px] font-bold text-text-muted'>
+        <span className='-ml-1.5 grid h-7 w-7 place-items-center rounded-full border-2 border-surface bg-surface-sunken text-[10px] font-medium text-text-muted'>
           +{extra}
         </span>
       ) : null}

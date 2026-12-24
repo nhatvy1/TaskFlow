@@ -2,7 +2,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { BoardCard } from '@/components/boards/board-card'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Callout } from '@/components/ui/callout'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -22,6 +21,7 @@ import { getErrorMessage } from '@/lib/errors'
 import { relativeTime } from '@/lib/relative-time'
 import type { BoardSummary } from '@/lib/types'
 import { useAuth } from '@/providers/AuthProvider'
+import { SearchIcon, PlusIcon } from '@/components/ui/icons'
 
 type SortOption = 'updated-desc' | 'name-asc' | 'starred-first'
 
@@ -89,13 +89,13 @@ export function WorkspacePage() {
     return (
       <div className='mx-auto w-full max-w-3xl px-4 py-8 sm:px-6'>
         <EmptyState
-          icon='?'
+          icon={<SearchIcon className='h-5 w-5' />}
           title='Workspace not found'
           description='This demo only includes the personal workspace. Choose it from your workspace list to continue.'
           action={
             <Link
               to='/workspaces'
-              className='inline-flex h-10 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-white transition hover:bg-accent-hover dark:text-canvas'
+              className='inline-flex h-9 items-center justify-center rounded-[10px] bg-accent px-3.5 text-[13px] font-medium text-white transition hover:bg-accent-hover dark:text-[#07172b]'
             >
               Back to workspaces
             </Link>
@@ -152,16 +152,17 @@ export function WorkspacePage() {
     .slice(0, 5)
 
   return (
-    <div className='mx-auto w-full max-w-6xl px-4 py-8 sm:px-6'>
-      <div className='flex flex-col justify-between gap-4 lg:flex-row lg:items-end'>
+    <div className='mx-auto w-full max-w-6xl px-4 pb-10 pt-5 sm:px-6 lg:px-7'>
+      <div className='flex flex-col justify-between gap-5 lg:flex-row lg:items-end'>
         <div>
-          <p className='text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted'>
+          <span className='inline-flex items-center gap-2 text-[13px] font-medium text-text-muted'>
+            <span className='h-1.5 w-1.5 rounded-full bg-accent' />
             Workspace
-          </p>
-          <h1 className='mt-1 text-2xl font-semibold tracking-tight text-text'>
+          </span>
+          <h1 className='mt-1.5 text-[28px] font-medium leading-8 tracking-[-0.025em] text-text sm:text-[32px] sm:leading-10'>
             {PERSONAL_WORKSPACE.name}
           </h1>
-          <p className='mt-1 max-w-2xl text-sm leading-6 text-text-muted'>
+          <p className='mt-2 max-w-2xl text-sm leading-6 text-text-muted'>
             {PERSONAL_WORKSPACE.description}
           </p>
         </div>
@@ -169,13 +170,13 @@ export function WorkspacePage() {
         <div className='flex flex-wrap items-center gap-2'>
           <Link
             to={`/workspace/${PERSONAL_WORKSPACE.slug}/members`}
-            className='inline-flex h-10 items-center justify-center rounded-lg border border-border bg-surface px-4 text-sm font-semibold text-text transition hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30'
+            className='inline-flex h-9 items-center justify-center rounded-[10px] border border-border bg-surface px-3.5 text-[13px] font-medium text-text shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40'
           >
             Members
           </Link>
           <Link
             to={`/workspace/${PERSONAL_WORKSPACE.slug}/settings`}
-            className='inline-flex h-10 items-center justify-center rounded-lg border border-border bg-surface px-4 text-sm font-semibold text-text transition hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30'
+            className='inline-flex h-9 items-center justify-center rounded-[10px] border border-border bg-surface px-3.5 text-[13px] font-medium text-text shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40'
           >
             Settings
           </Link>
@@ -202,11 +203,11 @@ export function WorkspacePage() {
             <div>
               <h2
                 id='boards-heading'
-                className='text-sm font-semibold text-text'
+                className='text-lg font-medium tracking-[-0.015em] text-text'
               >
                 Boards
               </h2>
-              <p className='text-xs text-text-muted'>
+              <p className='mt-0.5 text-sm text-text-muted'>
                 Search, star and sort your boards.
               </p>
             </div>
@@ -218,7 +219,7 @@ export function WorkspacePage() {
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder='Search boards'
-                  className='h-9 w-full rounded-lg border border-border bg-surface px-3 text-sm text-text outline-none transition placeholder:text-text-muted/70 focus:border-accent focus:ring-2 focus:ring-accent/20 sm:w-48'
+                  className='h-9 w-full rounded-[10px] border border-border bg-surface px-3 text-sm text-text outline-none transition placeholder:text-text-muted/60 focus:border-accent focus:ring-4 focus:ring-accent/15 sm:w-48'
                 />
               </label>
               <label className='block'>
@@ -228,7 +229,7 @@ export function WorkspacePage() {
                   onChange={(event) =>
                     setSort(event.target.value as SortOption)
                   }
-                  className='h-9 w-full rounded-lg border border-border bg-surface px-3 text-sm text-text outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20 sm:w-44'
+                  className='h-9 w-full rounded-[10px] border border-border bg-surface px-3 text-sm text-text outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/15 sm:w-44'
                 >
                   <option value='updated-desc'>Recently updated</option>
                   <option value='name-asc'>Name A–Z</option>
@@ -264,7 +265,7 @@ export function WorkspacePage() {
           ) : boards.length === 0 ? (
             <div className='mt-4'>
               <EmptyState
-                icon='+'
+                icon={<PlusIcon className='h-5 w-5' />}
                 title='Create your first board'
                 description='Start with a blank board or pick a template with columns and cards ready to go.'
                 action={
@@ -279,7 +280,7 @@ export function WorkspacePage() {
                     </Button>
                     <Link
                       to='/templates'
-                      className='inline-flex h-10 items-center justify-center rounded-lg border border-border bg-surface px-4 text-sm font-semibold text-text transition hover:bg-surface-sunken'
+                      className='inline-flex h-9 items-center justify-center rounded-[10px] border border-border bg-surface px-3.5 text-[13px] font-medium text-text transition hover:bg-surface-sunken'
                     >
                       Browse templates
                     </Link>
@@ -290,7 +291,7 @@ export function WorkspacePage() {
           ) : filtered.length === 0 ? (
             <div className='mt-4'>
               <EmptyState
-                icon='⌕'
+                icon={<SearchIcon className='h-5 w-5' />}
                 title='No matching boards'
                 description={`No board matches “${search.trim()}”. Try a different search.`}
                 action={
@@ -317,15 +318,20 @@ export function WorkspacePage() {
 
         <aside
           aria-labelledby='recent-heading'
-          className='h-fit rounded-2xl border border-border bg-surface p-4'
+          className='h-fit rounded-[16px] border border-border bg-surface p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]'
         >
           <div className='flex items-center justify-between gap-2'>
-            <h2 id='recent-heading' className='text-sm font-semibold text-text'>
+            <h2
+              id='recent-heading'
+              className='text-base font-medium tracking-[-0.01em] text-text'
+            >
               Recent activity
             </h2>
-            <Badge tone='neutral'>{recent.length}</Badge>
+            <span className='grid h-5 min-w-5 place-items-center rounded-md bg-surface-sunken px-1.5 text-xs font-medium text-text-muted'>
+              {recent.length}
+            </span>
           </div>
-          <p className='mt-1 text-xs leading-5 text-text-muted'>
+          <p className='mt-1 text-[13px] leading-5 text-text-muted'>
             Boards that were updated most recently.
           </p>
 
@@ -335,17 +341,17 @@ export function WorkspacePage() {
             <ul className='mt-3 space-y-3'>
               {recent.map((board) => (
                 <li key={board.id} className='flex items-start gap-2.5'>
-                  <span className='mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-accent-soft text-[11px] font-black text-accent'>
+                  <span className='mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-[8px] bg-accent-soft text-xs font-medium text-accent'>
                     {board.name.charAt(0).toUpperCase()}
                   </span>
                   <div className='min-w-0'>
                     <Link
                       to={`/boards/${board.id}`}
-                      className='block truncate text-sm font-medium text-text hover:text-accent'
+                      className='block truncate text-[13px] font-medium text-text hover:text-accent'
                     >
                       {board.name}
                     </Link>
-                    <p className='text-[11px] text-text-muted'>
+                    <p className='text-xs text-text-muted'>
                       Updated {relativeTime(board.updatedAt)}
                     </p>
                   </div>

@@ -83,10 +83,10 @@ export function LoginPage() {
 
   return (
     <div>
-      <h1 className='text-lg font-semibold tracking-tight text-text'>
+      <h1 className='font-display text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] text-text'>
         Welcome back
       </h1>
-      <p className='mt-1 text-sm leading-6 text-text-muted'>
+      <p className='mt-2 text-sm leading-6 text-text-muted'>
         Sign in to open your team&apos;s boards.
       </p>
 
@@ -133,7 +133,7 @@ export function LoginPage() {
         >
           Try the demo account
         </Button>
-        <p className='mt-2 text-center text-[11px] text-text-muted'>
+        <p className='mt-2 text-center text-xs text-text-muted'>
           Demo credentials: alice / password123
         </p>
       </div>

@@ -18,6 +18,7 @@ import { fetchBoardDetail, fetchBoards } from '@/features/workspace/queries'
 import { api } from '@/lib/api'
 import { getErrorMessage } from '@/lib/errors'
 import type { BoardMember } from '@/lib/types'
+import { SearchIcon, PlusIcon } from '@/components/ui/icons'
 
 export function MembersPage() {
   const { slug } = useParams()
@@ -113,13 +114,13 @@ export function MembersPage() {
     return (
       <div className='mx-auto w-full max-w-3xl px-4 py-8 sm:px-6'>
         <EmptyState
-          icon='?'
+          icon={<SearchIcon className='h-5 w-5' />}
           title='Workspace not found'
           description='Choose the personal workspace to manage its board members.'
           action={
             <Link
               to='/workspaces'
-              className='inline-flex h-10 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-white dark:text-canvas'
+              className='inline-flex h-10 items-center justify-center rounded-xl bg-accent px-4 text-sm font-semibold text-white dark:text-canvas'
             >
               Back to workspaces
             </Link>
@@ -163,10 +164,10 @@ export function MembersPage() {
     <div className='mx-auto w-full max-w-5xl px-4 py-8 sm:px-6'>
       <div className='flex flex-col justify-between gap-4 sm:flex-row sm:items-end'>
         <div>
-          <p className='text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted'>
+          <p className='text-sm font-semibold text-text-muted'>
             {PERSONAL_WORKSPACE.name}
           </p>
-          <h1 className='mt-1 text-2xl font-semibold tracking-tight text-text'>
+          <h1 className='mt-1.5 text-[28px] font-medium leading-8 tracking-[-0.025em] text-text'>
             Members
           </h1>
           <p className='mt-1 max-w-2xl text-sm leading-6 text-text-muted'>
@@ -176,7 +177,7 @@ export function MembersPage() {
         </div>
         <Link
           to={`/workspace/${PERSONAL_WORKSPACE.slug}`}
-          className='inline-flex h-10 items-center justify-center rounded-lg border border-border bg-surface px-4 text-sm font-semibold text-text transition hover:bg-surface-sunken'
+          className='inline-flex h-10 items-center justify-center rounded-xl border border-border bg-surface px-4 text-sm font-semibold text-text transition hover:bg-surface-sunken'
         >
           Back to workspace
         </Link>
@@ -207,13 +208,13 @@ export function MembersPage() {
       ) : boards.length === 0 ? (
         <div className='mt-6'>
           <EmptyState
-            icon='+'
+            icon={<PlusIcon className='h-5 w-5' />}
             title='No boards to manage yet'
             description='Create a board first, then invite teammates from this page or from the board share dialog.'
             action={
               <Link
                 to={`/workspace/${PERSONAL_WORKSPACE.slug}?new=1`}
-                className='inline-flex h-10 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-white dark:text-canvas'
+                className='inline-flex h-10 items-center justify-center rounded-xl bg-accent px-4 text-sm font-semibold text-white dark:text-canvas'
               >
                 Create a board
               </Link>
@@ -223,13 +224,13 @@ export function MembersPage() {
       ) : (
         <div className='mt-6 space-y-4'>
           <label className='block max-w-sm'>
-            <span className='mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-text-muted'>
+            <span className='mb-1.5 block text-[13px] font-semibold text-text'>
               Board
             </span>
             <select
               value={selectedBoard?.id ?? ''}
               onChange={(event) => handleSelectBoard(event.target.value)}
-              className='h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-text outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20'
+              className='h-10 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-text outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/15'
             >
               {boards.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -242,7 +243,7 @@ export function MembersPage() {
           {success ? <Callout tone='success'>{success}</Callout> : null}
           {inviteError ? <Callout tone='danger'>{inviteError}</Callout> : null}
 
-          <div className='rounded-2xl border border-border bg-surface p-4 sm:p-5'>
+          <div className='rounded-[16px] border border-border bg-surface p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-5'>
             {boardQuery.isLoading ? (
               <div className='space-y-3'>
                 {[0, 1, 2].map((item) => (
@@ -288,7 +289,7 @@ export function MembersPage() {
                       Members of {board.name}
                     </caption>
                     <thead>
-                      <tr className='border-b border-border text-[10px] uppercase tracking-[0.14em] text-text-muted'>
+                      <tr className='border-b border-border text-xs font-semibold text-text-muted'>
                         <th scope='col' className='py-2 pr-3 font-semibold'>
                           Member
                         </th>

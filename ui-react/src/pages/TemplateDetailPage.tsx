@@ -17,6 +17,7 @@ import {
 import { getErrorMessage } from '@/lib/errors'
 import type { BoardSummary } from '@/lib/types'
 import { useAuth } from '@/providers/AuthProvider'
+import { ArrowLeftIcon, SearchIcon } from '@/components/ui/icons'
 
 function TemplateDetailContent({ template }: { template: BoardTemplate }) {
   const { user } = useAuth()
@@ -89,24 +90,25 @@ function TemplateDetailContent({ template }: { template: BoardTemplate }) {
   ].slice(0, 3)
 
   return (
-    <div className='mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14'>
+    <div className='mx-auto w-full max-w-6xl px-4 pb-16 pt-8 sm:px-6 lg:px-8'>
       <Link
         to='/templates'
-        className='text-sm font-semibold text-text-muted transition hover:text-text'
+        className='inline-flex items-center gap-2 text-[13px] font-medium text-text-muted transition hover:text-text'
       >
-        ← All templates
+        <ArrowLeftIcon className='h-4 w-4' />
+        All templates
       </Link>
 
       <div className='mt-5 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]'>
         <div>
           <Badge tone='accent'>{template.category}</Badge>
-          <h1 className='mt-3 text-3xl font-semibold tracking-tight text-text sm:text-4xl'>
+          <h1 className='mt-3 max-w-[16ch] text-[clamp(2rem,4.4vw,3rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-text'>
             {template.name}
           </h1>
           <p className='mt-3 max-w-2xl text-base leading-7 text-text-muted'>
             {template.description}
           </p>
-          <p className='mt-2 text-sm text-text-muted'>
+          <p className='mt-2 text-[13px] font-medium text-text-muted'>
             {template.columns.length} columns · {templateCardCount(template)}{' '}
             cards included
           </p>
@@ -114,25 +116,25 @@ function TemplateDetailContent({ template }: { template: BoardTemplate }) {
           <section aria-labelledby='preview-heading' className='mt-9'>
             <h2
               id='preview-heading'
-              className='text-lg font-semibold tracking-tight text-text'
+              className='text-lg font-medium tracking-[-0.015em] text-text'
             >
               Board preview
             </h2>
-            <p className='mt-1 text-sm text-text-muted'>
+            <p className='mt-1 text-[13px] text-text-muted'>
               This is exactly what will be created in your workspace.
             </p>
 
-            <div className='mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4'>
+            <div className='mt-4 grid gap-3 sm:grid-cols-2'>
               {template.columns.map((column) => (
                 <div
                   key={column.title}
-                  className='rounded-xl border border-border bg-surface-sunken/60 p-3'
+                  className='rounded-[16px] bg-surface-sunken p-2.5 pt-3'
                 >
-                  <div className='flex items-center justify-between gap-2'>
-                    <h3 className='text-sm font-semibold text-text'>
+                  <div className='flex items-center justify-between gap-2 px-1'>
+                    <h3 className='truncate text-sm font-medium text-text'>
                       {column.title}
                     </h3>
-                    <span className='text-[11px] text-text-muted'>
+                    <span className='text-xs font-medium text-text-muted'>
                       {column.tasks.length}
                     </span>
                   </div>
@@ -140,13 +142,13 @@ function TemplateDetailContent({ template }: { template: BoardTemplate }) {
                     {column.tasks.map((task) => (
                       <li
                         key={task.title}
-                        className='rounded-lg border border-border bg-surface p-3 shadow-sm'
+                        className='rounded-[10px] border border-border bg-surface p-3 shadow-[0_1px_1px_rgba(0,0,0,0.04)]'
                       >
-                        <p className='text-xs font-semibold leading-5 text-text'>
+                        <p className='text-[13px] font-medium leading-[18px] text-text'>
                           {task.title}
                         </p>
                         {task.description ? (
-                          <p className='mt-1 text-[11px] leading-4 text-text-muted'>
+                          <p className='mt-1 text-xs leading-5 text-text-muted'>
                             {task.description}
                           </p>
                         ) : null}
@@ -159,27 +161,27 @@ function TemplateDetailContent({ template }: { template: BoardTemplate }) {
           </section>
         </div>
 
-        <aside className='h-fit rounded-2xl border border-border bg-surface p-5 shadow-sm lg:sticky lg:top-24'>
-          <h2 className='text-base font-semibold text-text'>
+        <aside className='h-fit rounded-[16px] border border-border bg-surface p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] lg:sticky lg:top-20'>
+          <h2 className='text-lg font-medium tracking-[-0.015em] text-text'>
             Use this template
           </h2>
-          <p className='mt-1 text-sm leading-6 text-text-muted'>
+          <p className='mt-2 text-sm leading-6 text-text-muted'>
             Pipeline will create a new board in your personal workspace with{' '}
             {template.columns.length} columns and {templateCardCount(template)}{' '}
             cards.
           </p>
           {user ? (
-            <p className='mt-3 text-xs text-text-muted'>
+            <p className='mt-3 text-xs leading-5 text-text-muted'>
               Signed in as @{user.username}. You can rename or rearrange cards
               after creating it.
             </p>
           ) : (
-            <p className='mt-3 text-xs text-text-muted'>
+            <p className='mt-3 text-xs leading-5 text-text-muted'>
               You will be asked to sign in first, then brought back to this
               template.
             </p>
           )}
-          <Button fullWidth className='mt-4' onClick={handleUseTemplate}>
+          <Button fullWidth className='mt-5' onClick={handleUseTemplate}>
             {user ? 'Use this template' : 'Sign in to use this template'}
           </Button>
           {serverError && !dialogOpen ? (
@@ -194,7 +196,7 @@ function TemplateDetailContent({ template }: { template: BoardTemplate }) {
         <section aria-labelledby='related-heading' className='mt-14'>
           <h2
             id='related-heading'
-            className='text-lg font-semibold tracking-tight text-text'
+            className='text-lg font-medium tracking-[-0.015em] text-text'
           >
             Related templates
           </h2>
@@ -203,15 +205,25 @@ function TemplateDetailContent({ template }: { template: BoardTemplate }) {
               <Link
                 key={item.slug}
                 to={`/templates/${item.slug}`}
-                className='group rounded-2xl border border-border bg-surface p-4 transition hover:-translate-y-0.5 hover:border-border-strong hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30'
+                className='group rounded-[16px] border border-border bg-surface p-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-14px_rgba(0,0,0,0.22)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40'
               >
-                <Badge tone='accent'>{item.category}</Badge>
-                <h3 className='mt-2 text-sm font-semibold text-text group-hover:text-accent'>
-                  {item.name}
-                </h3>
-                <p className='mt-1 text-xs leading-5 text-text-muted'>
-                  {item.description}
-                </p>
+                <div
+                  aria-hidden='true'
+                  className='flex h-20 items-end gap-1.5 rounded-[10px] bg-surface-sunken p-3'
+                >
+                  <span className='h-10 flex-1 rounded-md border border-border bg-surface' />
+                  <span className='h-7 flex-1 rounded-md border border-border bg-surface' />
+                  <span className='h-12 flex-1 rounded-md border border-border bg-surface' />
+                </div>
+                <div className='px-2.5 pb-2.5 pt-3.5'>
+                  <Badge tone='accent'>{item.category}</Badge>
+                  <h3 className='mt-2 text-[15px] font-medium tracking-[-0.01em] text-text group-hover:text-accent'>
+                    {item.name}
+                  </h3>
+                  <p className='mt-1 text-xs leading-5 text-text-muted'>
+                    {item.description}
+                  </p>
+                </div>
               </Link>
             ))}
           </div>
@@ -263,16 +275,16 @@ function TemplateDetailContent({ template }: { template: BoardTemplate }) {
           />
 
           <label className='block'>
-            <span className='mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-text-muted'>
+            <span className='mb-1.5 block text-[13px] font-medium text-text'>
               Workspace
             </span>
             <select
               defaultValue='personal'
-              className='h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-text outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20'
+              className='h-10 w-full rounded-[10px] border border-border bg-surface px-3 text-sm text-text outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/15'
             >
               <option value='personal'>Personal workspace</option>
             </select>
-            <span className='mt-1 block text-xs text-text-muted'>
+            <span className='mt-1.5 block text-xs text-text-muted'>
               Boards are created in your personal workspace in this version.
             </span>
           </label>
@@ -290,15 +302,15 @@ export function TemplateDetailPage() {
 
   if (!template) {
     return (
-      <div className='mx-auto w-full max-w-3xl px-4 py-14 sm:px-6'>
+      <div className='mx-auto w-full max-w-3xl px-4 py-16 sm:px-6'>
         <EmptyState
-          icon='?'
+          icon={<SearchIcon className='h-5 w-5' />}
           title='Template not found'
           description='This template may have been renamed or removed. Browse the full gallery to pick another one.'
           action={
             <Link
               to='/templates'
-              className='inline-flex h-10 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-white dark:text-canvas'
+              className='inline-flex h-9 items-center justify-center rounded-[10px] bg-accent px-3.5 text-[13px] font-medium text-white dark:text-[#07172b]'
             >
               Back to templates
             </Link>
