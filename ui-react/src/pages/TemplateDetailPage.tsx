@@ -1,0 +1,312 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useState, type FormEvent } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Callout } from '@/components/ui/callout'
+import { Dialog } from '@/components/ui/dialog'
+import { EmptyState } from '@/components/ui/empty-state'
+import { Input } from '@/components/ui/input'
+import { createBoardFromTemplate } from '@/features/templates/apply-template'
+import {
+  TEMPLATES,
+  findTemplate,
+  templateCardCount,
+  type BoardTemplate,
+} from '@/features/templates/catalog'
+import { getErrorMessage } from '@/lib/errors'
+import type { BoardSummary } from '@/lib/types'
+import { useAuth } from '@/providers/AuthProvider'
+
+function TemplateDetailContent({ template }: { template: BoardTemplate }) {
+  const { user } = useAuth()
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const [boardName, setBoardName] = useState(template.name)
+  const [fieldError, setFieldError] = useState<string | null>(null)
+  const [serverError, setServerError] = useState<string | null>(null)
+
+  const createBoard = useMutation({
+    mutationFn: (name: string) => createBoardFromTemplate(template, name),
+    onSuccess: (board: BoardSummary) => {
+      setDialogOpen(false)
+      void queryClient.invalidateQueries({ queryKey: ['boards'] })
+      void queryClient.invalidateQueries({ queryKey: ['workspace'] })
+      navigate(`/boards/${board.id}`)
+    },
+    onError: (err) => {
+      setServerError(
+        getErrorMessage(
+          err,
+          'Could not create the board from this template. Please try again.',
+        ),
+      )
+      void queryClient.invalidateQueries({ queryKey: ['boards'] })
+      void queryClient.invalidateQueries({ queryKey: ['workspace'] })
+    },
+  })
+
+  function handleUseTemplate() {
+    if (!user) {
+      navigate(
+        `/login?next=${encodeURIComponent(`/templates/${template.slug}`)}`,
+      )
+      return
+    }
+
+    setBoardName(template.name)
+    setFieldError(null)
+    setServerError(null)
+    setDialogOpen(true)
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const name = boardName.trim()
+
+    if (!name) {
+      setFieldError('Give your board a name first.')
+      return
+    }
+
+    if (name.length > 80) {
+      setFieldError('Board name must be at most 80 characters.')
+      return
+    }
+
+    setFieldError(null)
+    setServerError(null)
+    createBoard.mutate(name)
+  }
+
+  const related = [
+    ...TEMPLATES.filter(
+      (item) => item.category === template.category && item.slug !== template.slug,
+    ),
+    ...TEMPLATES.filter((item) => item.category !== template.category),
+  ].slice(0, 3)
+
+  return (
+    <div className='mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14'>
+      <Link
+        to='/templates'
+        className='text-sm font-semibold text-text-muted transition hover:text-text'
+      >
+        ← All templates
+      </Link>
+
+      <div className='mt-5 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]'>
+        <div>
+          <Badge tone='accent'>{template.category}</Badge>
+          <h1 className='mt-3 text-3xl font-semibold tracking-tight text-text sm:text-4xl'>
+            {template.name}
+          </h1>
+          <p className='mt-3 max-w-2xl text-base leading-7 text-text-muted'>
+            {template.description}
+          </p>
+          <p className='mt-2 text-sm text-text-muted'>
+            {template.columns.length} columns ·{' '}
+            {templateCardCount(template)} cards included
+          </p>
+
+          <section aria-labelledby='preview-heading' className='mt-9'>
+            <h2
+              id='preview-heading'
+              className='text-lg font-semibold tracking-tight text-text'
+            >
+              Board preview
+            </h2>
+            <p className='mt-1 text-sm text-text-muted'>
+              This is exactly what will be created in your workspace.
+            </p>
+
+            <div className='mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4'>
+              {template.columns.map((column) => (
+                <div
+                  key={column.title}
+                  className='rounded-xl border border-border bg-surface-sunken/60 p-3'
+                >
+                  <div className='flex items-center justify-between gap-2'>
+                    <h3 className='text-sm font-semibold text-text'>
+                      {column.title}
+                    </h3>
+                    <span className='text-[11px] text-text-muted'>
+                      {column.tasks.length}
+                    </span>
+                  </div>
+                  <ul className='mt-2 space-y-2'>
+                    {column.tasks.map((task) => (
+                      <li
+                        key={task.title}
+                        className='rounded-lg border border-border bg-surface p-3 shadow-sm'
+                      >
+                        <p className='text-xs font-semibold leading-5 text-text'>
+                          {task.title}
+                        </p>
+                        {task.description ? (
+                          <p className='mt-1 text-[11px] leading-4 text-text-muted'>
+                            {task.description}
+                          </p>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        <aside className='h-fit rounded-2xl border border-border bg-surface p-5 shadow-sm lg:sticky lg:top-24'>
+          <h2 className='text-base font-semibold text-text'>
+            Use this template
+          </h2>
+          <p className='mt-1 text-sm leading-6 text-text-muted'>
+            Pipeline will create a new board in your personal workspace with
+            {" "}
+            {template.columns.length} columns and {templateCardCount(template)}{' '}
+            cards.
+          </p>
+          {user ? (
+            <p className='mt-3 text-xs text-text-muted'>
+              Signed in as @{user.username}. You can rename or rearrange cards
+              after creating it.
+            </p>
+          ) : (
+            <p className='mt-3 text-xs text-text-muted'>
+              You will be asked to sign in first, then brought back to this
+              template.
+            </p>
+          )}
+          <Button fullWidth className='mt-4' onClick={handleUseTemplate}>
+            {user ? 'Use this template' : 'Sign in to use this template'}
+          </Button>
+          {serverError && !dialogOpen ? (
+            <Callout tone='danger' className='mt-3'>
+              {serverError}
+            </Callout>
+          ) : null}
+        </aside>
+      </div>
+
+      {related.length > 0 ? (
+        <section aria-labelledby='related-heading' className='mt-14'>
+          <h2
+            id='related-heading'
+            className='text-lg font-semibold tracking-tight text-text'
+          >
+            Related templates
+          </h2>
+          <div className='mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
+            {related.map((item) => (
+              <Link
+                key={item.slug}
+                to={`/templates/${item.slug}`}
+                className='group rounded-2xl border border-border bg-surface p-4 transition hover:-translate-y-0.5 hover:border-border-strong hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30'
+              >
+                <Badge tone='accent'>{item.category}</Badge>
+                <h3 className='mt-2 text-sm font-semibold text-text group-hover:text-accent'>
+                  {item.name}
+                </h3>
+                <p className='mt-1 text-xs leading-5 text-text-muted'>
+                  {item.description}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      <Dialog
+        open={dialogOpen}
+        onOpenChange={(open) => {
+          setDialogOpen(open)
+          if (!open) {
+            setFieldError(null)
+            setServerError(null)
+          }
+        }}
+        eyebrow='New board'
+        title={`Create from “${template.name}”`}
+        footer={
+          <>
+            <Button
+              variant='secondary'
+              onClick={() => setDialogOpen(false)}
+              disabled={createBoard.isPending}
+            >
+              Cancel
+            </Button>
+            <Button
+              type='submit'
+              form='create-from-template-form'
+              loading={createBoard.isPending}
+            >
+              Create board
+            </Button>
+          </>
+        }
+      >
+        <form
+          id='create-from-template-form'
+          onSubmit={handleSubmit}
+          className='space-y-4'
+        >
+          <Input
+            label='Board name'
+            value={boardName}
+            onChange={(event) => setBoardName(event.target.value)}
+            maxLength={80}
+            autoFocus
+            error={fieldError}
+          />
+
+          <label className='block'>
+            <span className='mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-text-muted'>
+              Workspace
+            </span>
+            <select
+              defaultValue='personal'
+              className='h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-text outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20'
+            >
+              <option value='personal'>Personal workspace</option>
+            </select>
+            <span className='mt-1 block text-xs text-text-muted'>
+              Boards are created in your personal workspace in this version.
+            </span>
+          </label>
+
+          {serverError ? <Callout tone='danger'>{serverError}</Callout> : null}
+        </form>
+      </Dialog>
+    </div>
+  )
+}
+
+export function TemplateDetailPage() {
+  const { slug } = useParams()
+  const template = findTemplate(slug)
+
+  if (!template) {
+    return (
+      <div className='mx-auto w-full max-w-3xl px-4 py-14 sm:px-6'>
+        <EmptyState
+          icon='?'
+          title='Template not found'
+          description='This template may have been renamed or removed. Browse the full gallery to pick another one.'
+          action={
+            <Link
+              to='/templates'
+              className='inline-flex h-10 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-white dark:text-canvas'
+            >
+              Back to templates
+            </Link>
+          }
+        />
+      </div>
+    )
+  }
+
+  return <TemplateDetailContent key={template.slug} template={template} />
+}
