@@ -1,0 +1,48 @@
+name: Run Tests
+
+on:
+  push:
+    branches: ['main']
+  pull_request:
+    branches: ['main']
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: [self-hosted, linux, x64]   # ① thêm label cụ thể
+    timeout-minutes: 30                   # ② chống treo
+
+    strategy:
+      matrix:
+        node-version: [24, 26]        # ③ version thực tế
+      fail-fast: false
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          # ④ bỏ cache: 'npm' hoặc thay bằng actions/cache thủ công có key theo matrix
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+      - name: Verify migrations (fresh database)
+        run: |
+          export DATABASE_PATH="$RUNNER_TEMP/ci-$(date +%s).sqlite"
+          npm run migration:run
+          npm run schema:log | tee "$RUNNER_TEMP/schema-log.txt"
+          grep -q "schema is up to date" "$RUNNER_TEMP/schema-log.txt"
+        timeout-minutes: 10
+
+      - name: Run tests
+        run: npm run test
+        timeout-minutes: 15               # ⑤ chống treo step

@@ -1,0 +1,314 @@
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common'
+import { InjectRepository } from '@nestjs/typeorm'
+import { DataSource, Repository } from 'typeorm'
+import { isUniqueConstraintViolation } from '../database/query-errors'
+import { UserEntity } from '../users/user.entity'
+import { UsersService } from '../users/users.service'
+import { BoardAccessService } from './board-access.service'
+import { BoardColumnEntity } from './board-column.entity'
+import { BoardMemberEntity } from './board-member.entity'
+import { BoardEntity } from './board.entity'
+import type {
+  BoardColumn,
+  BoardDetail,
+  BoardMember,
+  BoardSummary,
+  BoardTask,
+} from './board.types'
+import type { AddBoardMemberDto } from './dto/add-board-member.dto'
+import type { CreateBoardDto } from './dto/create-board.dto'
+import type { UpdateBoardDto } from './dto/update-board.dto'
+import { RealtimeGateway } from './realtime.gateway'
+import { TaskEntity } from './task.entity'
+
+@Injectable()
+export class BoardsService {
+  constructor(
+    @InjectRepository(BoardEntity)
+    private readonly boards: Repository<BoardEntity>,
+    @InjectRepository(BoardMemberEntity)
+    private readonly members: Repository<BoardMemberEntity>,
+    @InjectRepository(BoardColumnEntity)
+    private readonly columns: Repository<BoardColumnEntity>,
+    @InjectRepository(TaskEntity)
+    private readonly tasks: Repository<TaskEntity>,
+    private readonly dataSource: DataSource,
+    private readonly usersService: UsersService,
+    private readonly boardAccess: BoardAccessService,
+    private readonly realtime: RealtimeGateway,
+  ) {}
+
+  async findAllForUser(userId: number): Promise<BoardSummary[]> {
+    return this.summaryQuery()
+      .where('bm.user_id = :userId', { userId })
+      .orderBy('b.updated_at', 'DESC')
+      .addOrderBy('b.id', 'DESC')
+      .getRawMany<BoardSummary>()
+  }
+
+  async findByIdForUser(boardId: number, userId: number): Promise<BoardDetail> {
+    const board = await this.boards.findOne({ where: { id: boardId } })
+
+    if (!board) {
+      throw new NotFoundException('Board not found')
+    }
+
+    const membership = await this.boardAccess.assertMember(boardId, userId)
+
+    return {
+      id: board.id,
+      name: board.name,
+      ownerId: board.ownerId,
+      role: membership.role,
+      columnsVersion: board.columnsVersion,
+      createdAt: board.createdAt,
+      updatedAt: board.updatedAt,
+      members: await this.findMembers(boardId),
+      columns: await this.findColumns(boardId),
+    }
+  }
+
+  async create(userId: number, dto: CreateBoardDto): Promise<BoardSummary> {
+    const now = new Date().toISOString()
+
+    const boardId = await this.dataSource.transaction(async (manager) => {
+      const board = await manager.getRepository(BoardEntity).save(
+        manager.getRepository(BoardEntity).create({
+          name: dto.name,
+          ownerId: userId,
+          columnsVersion: 1,
+          createdAt: now,
+          updatedAt: now,
+        }),
+      )
+
+      await manager.getRepository(BoardMemberEntity).save({
+        boardId: board.id,
+        userId,
+        role: 'owner',
+        joinedAt: now,
+      })
+
+      return board.id
+    })
+
+    const board = await this.findSummary(boardId, userId)
+
+    if (!board) {
+      throw new NotFoundException('Board not found')
+    }
+
+    this.realtime.emitToUser(userId, 'board:created', board)
+
+    return board
+  }
+
+  async rename(
+    boardId: number,
+    userId: number,
+    dto: UpdateBoardDto,
+  ): Promise<BoardSummary> {
+    await this.boardAccess.assertOwner(boardId, userId)
+
+    await this.boards.update(
+      { id: boardId },
+      { name: dto.name, updatedAt: new Date().toISOString() },
+    )
+
+    const board = await this.findSummary(boardId, userId)
+
+    if (!board) {
+      throw new NotFoundException('Board not found')
+    }
+
+    this.realtime.emitToBoard(boardId, 'board:updated', board)
+
+    return board
+  }
+
+  async remove(boardId: number, userId: number): Promise<{ boardId: number }> {
+    await this.boardAccess.assertOwner(boardId, userId)
+
+    const members = await this.members.find({
+      where: { boardId },
+      select: { userId: true },
+    })
+
+    await this.boards.delete(boardId)
+
+    for (const member of members) {
+      this.realtime.emitToUser(member.userId, 'board:deleted', { boardId })
+    }
+
+    return { boardId }
+  }
+
+  async addMember(
+    boardId: number,
+    userId: number,
+    dto: AddBoardMemberDto,
+  ): Promise<BoardMember> {
+    await this.boardAccess.assertOwner(boardId, userId)
+
+    const user = await this.usersService.findByUsername(dto.username)
+
+    if (!user) {
+      throw new NotFoundException('User not found')
+    }
+
+    const existing = await this.boardAccess.findMembership(boardId, user.id)
+
+    if (existing) {
+      throw new ConflictException('User is already a member of this board')
+    }
+
+    const joinedAt = new Date().toISOString()
+
+    try {
+      await this.members.insert({
+        boardId,
+        userId: user.id,
+        role: 'member',
+        joinedAt,
+      })
+    } catch (error) {
+      if (isUniqueConstraintViolation(error)) {
+        throw new ConflictException('User is already a member of this board')
+      }
+
+      throw error
+    }
+
+    await this.touch(boardId)
+
+    const member: BoardMember = {
+      id: user.id,
+      username: user.username,
+      fullName: user.fullName,
+      role: 'member',
+      joinedAt,
+    }
+
+    const summary = await this.findSummary(boardId, user.id)
+
+    if (summary) {
+      this.realtime.emitToUser(user.id, 'board:invited', summary)
+    }
+
+    this.realtime.emitToBoard(boardId, 'member:added', member)
+
+    return member
+  }
+
+  async removeMember(
+    boardId: number,
+    userId: number,
+    memberId: number,
+  ): Promise<{ userId: number }> {
+    await this.boardAccess.assertOwner(boardId, userId)
+
+    if (memberId === userId) {
+      throw new BadRequestException('The board owner cannot be removed')
+    }
+
+    const membership = await this.boardAccess.findMembership(boardId, memberId)
+
+    if (!membership) {
+      throw new NotFoundException('Member not found')
+    }
+
+    await this.members.delete({ boardId, userId: memberId })
+
+    await this.touch(boardId)
+    this.realtime.emitToUser(memberId, 'board:removed', { boardId })
+    this.realtime.emitToBoard(boardId, 'member:removed', { userId: memberId })
+
+    return { userId: memberId }
+  }
+
+  private summaryQuery() {
+    return this.boards
+      .createQueryBuilder('b')
+      .select('b.id', 'id')
+      .addSelect('b.name', 'name')
+      .addSelect('b.owner_id', 'ownerId')
+      .addSelect('bm.role', 'role')
+      .addSelect(
+        '(SELECT COUNT(*) FROM board_members m WHERE m.board_id = b.id)',
+        'memberCount',
+      )
+      .addSelect('b.created_at', 'createdAt')
+      .addSelect('b.updated_at', 'updatedAt')
+      .innerJoin(BoardMemberEntity, 'bm', 'bm.board_id = b.id')
+  }
+
+  private async findSummary(
+    boardId: number,
+    userId: number,
+  ): Promise<BoardSummary | undefined> {
+    const summary = await this.summaryQuery()
+      .where('b.id = :boardId', { boardId })
+      .andWhere('bm.user_id = :userId', { userId })
+      .getRawOne<BoardSummary>()
+
+    return summary ?? undefined
+  }
+
+  private async findMembers(boardId: number): Promise<BoardMember[]> {
+    return this.members
+      .createQueryBuilder('bm')
+      .innerJoin(UserEntity, 'u', 'u.id = bm.user_id')
+      .select('u.id', 'id')
+      .addSelect('u.username', 'username')
+      .addSelect('u.full_name', 'fullName')
+      .addSelect('bm.role', 'role')
+      .addSelect('bm.joined_at', 'joinedAt')
+      .where('bm.board_id = :boardId', { boardId })
+      .orderBy("CASE bm.role WHEN 'owner' THEN 0 ELSE 1 END", 'ASC')
+      .addOrderBy('u.username', 'ASC')
+      .getRawMany<BoardMember>()
+  }
+
+  private async findColumns(boardId: number): Promise<BoardColumn[]> {
+    const columns = await this.columns.find({
+      where: { boardId },
+      order: { position: 'ASC', id: 'ASC' },
+    })
+
+    const tasks = await this.tasks
+      .createQueryBuilder('t')
+      .innerJoin(BoardColumnEntity, 'c', 'c.id = t.column_id')
+      .where('c.board_id = :boardId', { boardId })
+      .orderBy('t.position', 'ASC')
+      .addOrderBy('t.id', 'ASC')
+      .getMany()
+
+    const tasksByColumn = new Map<number, BoardTask[]>()
+
+    for (const task of tasks) {
+      const current = tasksByColumn.get(task.columnId) ?? []
+      current.push(task)
+      tasksByColumn.set(task.columnId, current)
+    }
+
+    return columns.map((column) => ({
+      id: column.id,
+      boardId: column.boardId,
+      title: column.title,
+      position: column.position,
+      tasks: tasksByColumn.get(column.id) ?? [],
+    }))
+  }
+
+  private async touch(boardId: number): Promise<void> {
+    await this.boards.update(
+      { id: boardId },
+      { updatedAt: new Date().toISOString() },
+    )
+  }
+}

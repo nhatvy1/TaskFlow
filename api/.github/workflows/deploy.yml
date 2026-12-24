@@ -1,0 +1,59 @@
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: ['Run Tests'] # The name of your current test workflow
+
+    types:
+      - completed
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, linux, x64]
+    # Only run when "Run Tests" is successful and triggered from the main branch
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' }}
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22 # Hoặc version Node.js bạn đang dùng trên production
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build project
+        run: npm run build # Thay bằng lệnh build của dự án (ví dụ: nest build, next build...)
+
+      - name: Backup database
+        run: |
+          mkdir -p data/backups
+          if [ -f data/prod/app.sqlite ]; then
+            node -e "const Database = require('better-sqlite3'); const db = new Database('data/prod/app.sqlite'); db.pragma('wal_checkpoint(TRUNCATE)'); db.close();"
+            cp data/prod/app.sqlite "data/backups/app-$(date +%Y%m%d-%H%M%S).sqlite"
+          else
+            echo "No existing database found; skipping backup."
+          fi
+
+      - name: Run database migrations
+        env:
+          NODE_ENV: production
+        run: |
+          npm run migration:show
+          npm run migration:run
+
+      - name: Restart/Reload PM2 application
+        run: |
+          # Kiểm tra xem app đã tồn tại trong pm2 chưa để reload không downtime, nếu chưa thì start mới
+          if pm2 describe "api-kanban" > /dev/null 2>&1; then
+            pm2 reload api-kanban --update-env
+          else
+            pm2 start ecosystem.config.js --env production
+          fi
+
+          # Lưu trạng thái PM2 hiện tại
+          pm2 save
