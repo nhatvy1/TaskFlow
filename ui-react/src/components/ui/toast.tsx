@@ -5,16 +5,18 @@ export function Toast({
   title,
   children,
   onDismiss,
+  testId,
 }: {
   title: string
   children: ReactNode
   onDismiss: () => void
+  testId?: string
 }) {
   return (
     <div
       role='status'
       aria-live='polite'
-      data-testid='board-conflict-toast'
+      data-testid={testId}
       className='fixed bottom-5 right-5 z-[60] w-full max-w-sm rounded-xl border border-border border-l-4 border-l-warning bg-surface p-4 text-text shadow-xl'
     >
       <div className='flex items-start gap-3'>

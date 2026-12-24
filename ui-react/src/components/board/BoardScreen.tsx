@@ -825,7 +825,11 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
       ) : null}
 
       {toast ? (
-        <Toast title='Board changed' onDismiss={() => setToast(null)}>
+        <Toast
+          title='Board changed'
+          testId='board-conflict-toast'
+          onDismiss={() => setToast(null)}
+        >
           {toast}
         </Toast>
       ) : null}
