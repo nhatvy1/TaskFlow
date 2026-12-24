@@ -11,10 +11,6 @@ export class HealthCheckEntity {
   @Column({ type: 'text', default: 'unknown' })
   environment!: string
 
-  @Column({
-    type: 'text',
-    name: 'checked_at',
-    default: () => "datetime('now')",
-  })
+  @Column({ type: 'text', name: 'checked_at' })
   checkedAt!: string
 }

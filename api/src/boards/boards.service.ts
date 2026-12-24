@@ -5,11 +5,12 @@ import {
   NotFoundException,
 } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
-import { DataSource, Repository } from 'typeorm'
+import { DataSource, EntityManager, Repository } from 'typeorm'
 import { isUniqueConstraintViolation } from '../database/query-errors'
 import { UserEntity } from '../users/user.entity'
 import { UsersService } from '../users/users.service'
 import { BoardAccessService } from './board-access.service'
+import { lockBoard } from './board-lock'
 import { BoardColumnEntity } from './board-column.entity'
 import { BoardMemberEntity } from './board-member.entity'
 import { BoardEntity } from './board.entity'
@@ -115,10 +116,15 @@ export class BoardsService {
   ): Promise<BoardSummary> {
     await this.boardAccess.assertOwner(boardId, userId)
 
-    await this.boards.update(
-      { id: boardId },
-      { name: dto.name, updatedAt: new Date().toISOString() },
-    )
+    await this.dataSource.transaction(async (manager) => {
+      await lockBoard(manager, boardId)
+      await manager
+        .getRepository(BoardEntity)
+        .update(
+          { id: boardId },
+          { name: dto.name, updatedAt: new Date().toISOString() },
+        )
+    })
 
     const board = await this.findSummary(boardId, userId)
 
@@ -134,15 +140,21 @@ export class BoardsService {
   async remove(boardId: number, userId: number): Promise<{ boardId: number }> {
     await this.boardAccess.assertOwner(boardId, userId)
 
-    const members = await this.members.find({
-      where: { boardId },
-      select: { userId: true },
+    const memberIds = await this.dataSource.transaction(async (manager) => {
+      await lockBoard(manager, boardId)
+
+      const members = await manager.getRepository(BoardMemberEntity).find({
+        where: { boardId },
+        select: { userId: true },
+      })
+
+      await manager.getRepository(BoardEntity).delete(boardId)
+
+      return members.map((member) => member.userId)
     })
 
-    await this.boards.delete(boardId)
-
-    for (const member of members) {
-      this.realtime.emitToUser(member.userId, 'board:deleted', { boardId })
+    for (const memberId of memberIds) {
+      this.realtime.emitToUser(memberId, 'board:deleted', { boardId })
     }
 
     return { boardId }
@@ -161,20 +173,29 @@ export class BoardsService {
       throw new NotFoundException('User not found')
     }
 
-    const existing = await this.boardAccess.findMembership(boardId, user.id)
-
-    if (existing) {
-      throw new ConflictException('User is already a member of this board')
-    }
-
     const joinedAt = new Date().toISOString()
 
     try {
-      await this.members.insert({
-        boardId,
-        userId: user.id,
-        role: 'member',
-        joinedAt,
+      await this.dataSource.transaction(async (manager) => {
+        await lockBoard(manager, boardId)
+
+        const members = manager.getRepository(BoardMemberEntity)
+        const existing = await members.findOne({
+          where: { boardId, userId: user.id },
+        })
+
+        if (existing) {
+          throw new ConflictException('User is already a member of this board')
+        }
+
+        await members.insert({
+          boardId,
+          userId: user.id,
+          role: 'member',
+          joinedAt,
+        })
+
+        await this.touch(boardId, manager)
       })
     } catch (error) {
       if (isUniqueConstraintViolation(error)) {
@@ -183,8 +204,6 @@ export class BoardsService {
 
       throw error
     }
-
-    await this.touch(boardId)
 
     const member: BoardMember = {
       id: user.id,
@@ -216,15 +235,22 @@ export class BoardsService {
       throw new BadRequestException('The board owner cannot be removed')
     }
 
-    const membership = await this.boardAccess.findMembership(boardId, memberId)
+    await this.dataSource.transaction(async (manager) => {
+      await lockBoard(manager, boardId)
 
-    if (!membership) {
-      throw new NotFoundException('Member not found')
-    }
+      const members = manager.getRepository(BoardMemberEntity)
+      const membership = await members.findOne({
+        where: { boardId, userId: memberId },
+      })
 
-    await this.members.delete({ boardId, userId: memberId })
+      if (!membership) {
+        throw new NotFoundException('Member not found')
+      }
 
-    await this.touch(boardId)
+      await members.delete({ boardId, userId: memberId })
+      await this.touch(boardId, manager)
+    })
+
     this.realtime.emitToUser(memberId, 'board:removed', { boardId })
     this.realtime.emitToBoard(boardId, 'member:removed', { userId: memberId })
 
@@ -239,7 +265,7 @@ export class BoardsService {
       .addSelect('b.owner_id', 'ownerId')
       .addSelect('bm.role', 'role')
       .addSelect(
-        '(SELECT COUNT(*) FROM board_members m WHERE m.board_id = b.id)',
+        '(SELECT COUNT(*)::int FROM board_members m WHERE m.board_id = b.id)',
         'memberCount',
       )
       .addSelect('b.created_at', 'createdAt')
@@ -305,10 +331,12 @@ export class BoardsService {
     }))
   }
 
-  private async touch(boardId: number): Promise<void> {
-    await this.boards.update(
-      { id: boardId },
-      { updatedAt: new Date().toISOString() },
-    )
+  private async touch(
+    boardId: number,
+    manager: EntityManager = this.dataSource.manager,
+  ): Promise<void> {
+    await manager
+      .getRepository(BoardEntity)
+      .update({ id: boardId }, { updatedAt: new Date().toISOString() })
   }
 }

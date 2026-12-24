@@ -33,48 +33,75 @@ $ npm install
 
 ## Database & migrations
 
-The app uses TypeORM with the `better-sqlite3` driver. Development and
-production use separate database files (configured via `DATABASE_PATH`):
+The app uses TypeORM with PostgreSQL (`pg`). Connection is configured via
+`DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME`, plus optional
+`DB_SSL`, `DB_POOL_MAX` (default 10), `DB_LOGGING` and `REDIS_URL`:
 
-| Environment | `.env` file        | Database               |
-| ----------- | ------------------ | ---------------------- |
-| development | `.env.development` | `data/dev/app.sqlite`  |
-| production  | `.env.production`  | `data/prod/app.sqlite` |
+| Environment | `.env` file        | Database                 |
+| ----------- | ------------------ | ------------------------ |
+| development | `.env.development` | `taskflow_dev`           |
+| test / CI   | `.env.test`        | `taskflow_test` (`*_test`) |
+| production  | `.env.production`  | `taskflow_prod` (secrets via server/CI, never committed) |
 
-CI always uses a throwaway database in `$RUNNER_TEMP`, so it never touches
-either file. Migration files are **not** recreated or dropped by migrations.
+For local development a PostgreSQL container is provided:
+
+```bash
+docker compose up -d
+```
+
+Migration files are **not** recreated or dropped by migrations. Never enable
+`synchronize`; every schema change goes through a migration.
 
 ```bash
 # inspect / apply migrations (uses NODE_ENV, defaults to development)
-$ npm run migration:show
-$ npm run migration:run
+npm run migration:show
+npm run migration:run
 
 # target a specific environment explicitly
-$ npm run migration:show:dev
-$ npm run migration:run:dev
-$ npm run migration:show:prod
-$ npm run migration:run:prod
+npm run migration:show:dev
+npm run migration:run:dev
+npm run migration:show:prod
+npm run migration:run:prod
 
 # create a new migration after changing an entity
-$ npm run migration:generate -- src/database/migrations/DescriptiveName
+npm run migration:generate -- src/database/migrations/DescriptiveName
 
-# revert the last migration (dev only)
-$ npm run migration:revert
+# revert the last migration (dev only; baseline down() is a no-op)
+npm run migration:revert
 
 # check entity/schema drift on a database built from migrations
-$ npm run schema:log
-$ npm run schema:log:dev
-$ npm run schema:log:prod
+npm run schema:log
+npm run schema:log:dev
+npm run schema:log:prod
+
+# seed demo data (idempotent)
+npm run seed
+```
+
+### SQLite → PostgreSQL data copy
+
+SQLite files are kept read-only as fallback/archive until cutover is stable.
+Use the copy/verify script (single transaction, keeps IDs, normalizes
+timestamps to ISO UTC, skips `health_checks`, resets sequences, verifies
+counts/checksum/FK/sequence/case-insensitive username):
+
+```bash
+npm run db:copy-sqlite -- --source /path/to/app.sqlite
+npm run db:verify-migration -- --source /path/to/app.sqlite
+
+# production copy requires explicit confirmation
+NODE_ENV=production npm run db:copy-sqlite -- --source /path/to/backup.sqlite --confirm-production
 ```
 
 Rules:
 
-- Test every new migration on the dev database before running it on production.
-- Never delete `data/prod/app.sqlite`; back it up before deploying.
-- Never enable `synchronize`; all schema changes go through migrations.
-- Read the migration/rollback runbook before deploying:
+- Never delete `data/prod/app.sqlite`, `data/dev/app.sqlite` or backups until the
+  PostgreSQL cutover has been stable for the retention period.
+- Back up SQLite before touching data; take `pg_dump` backups for PostgreSQL.
+- Read the cutover/rollback runbook before deploying:
   `docs/runbooks/database-migration.md`.
-- Design docs: `docs/specs/001-typeorm-migration/`, decisions in `docs/adr/`.
+- Design docs: `docs/specs/001-typeorm-migration/`, decisions in `docs/adr/`
+  (PostgreSQL migration in `docs/adr/0004-postgresql-migration.md`).
 
 ## Compile and run the project
 
@@ -95,7 +122,7 @@ $ npm run start:prod
 # unit tests
 $ npm run test
 
-# e2e tests
+# e2e tests (requires PostgreSQL test DB + Redis, see `.env.test`)
 $ npm run test:e2e
 
 # test coverage
