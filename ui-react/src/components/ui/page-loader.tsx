@@ -1,4 +1,8 @@
-export function PageLoader({ label = 'Loading' }: { label?: string }) {
+import { useTranslation } from 'react-i18next'
+
+export function PageLoader({ label }: { label?: string }) {
+  const { t } = useTranslation()
+
   return (
     <div
       role='status'
@@ -9,7 +13,7 @@ export function PageLoader({ label = 'Loading' }: { label?: string }) {
         aria-hidden='true'
         className='h-5 w-5 animate-spin rounded-full border-2 border-border border-t-accent'
       />
-      {label}
+      {label ?? t('labels.loading')}
     </div>
   )
 }

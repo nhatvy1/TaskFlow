@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, Outlet, useNavigate } from 'react-router-dom'
+import { LanguageToggle } from '@/components/layout/language-toggle'
 import { ThemeToggle } from '@/components/theme/theme-toggle'
 import { AppSidebar } from '@/components/layout/app-sidebar'
 import { TaskFlowLogo } from '@/components/ui/brand-mark'
@@ -9,6 +11,7 @@ import { cn } from '@/lib/cn'
 import { useAuth } from '@/providers/AuthProvider'
 
 export function AppShell() {
+  const { t } = useTranslation('layout')
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -26,7 +29,7 @@ export function AppShell() {
         href='#app-content'
         className='sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-[10px] focus:bg-surface focus:px-3 focus:py-2 focus:text-sm focus:text-text'
       >
-        Skip to content
+        {t('a11y.skipToContent')}
       </a>
 
       {sidebarOpen ? (
@@ -39,7 +42,7 @@ export function AppShell() {
         <div className='fixed inset-0 z-40 lg:hidden'>
           <button
             type='button'
-            aria-label='Close navigation menu'
+            aria-label={t('appShell.closeNavigationMenu')}
             className='absolute inset-0 bg-black/30 backdrop-blur-[2px]'
             onClick={() => setMobileOpen(false)}
           />
@@ -61,7 +64,7 @@ export function AppShell() {
         <header className='sticky top-0 z-20 flex h-14 items-center gap-2 bg-canvas/90 px-4 backdrop-blur sm:px-6 lg:px-7'>
           <button
             type='button'
-            aria-label='Open navigation menu'
+            aria-label={t('appShell.openNavigationMenu')}
             aria-expanded={mobileOpen}
             aria-controls='mobile-app-sidebar'
             onClick={() => setMobileOpen(true)}
@@ -73,7 +76,7 @@ export function AppShell() {
           {!sidebarOpen ? (
             <button
               type='button'
-              aria-label='Open sidebar'
+              aria-label={t('appShell.openSidebar')}
               onClick={() => setSidebarOpen(true)}
               className='hidden h-9 w-9 place-items-center rounded-[10px] border border-border bg-surface text-text-muted shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:bg-surface-sunken hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 lg:grid'
             >
@@ -91,14 +94,15 @@ export function AppShell() {
           <div className='ml-auto flex items-center gap-1.5'>
             <Link
               to='/notifications'
-              aria-label='Notifications'
+              aria-label={t('nav.notifications')}
               className='grid h-9 w-9 place-items-center rounded-[10px] border border-border bg-surface text-text-muted shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:bg-surface-sunken hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40'
             >
               <BellIcon className='h-4 w-4' />
             </Link>
             <ThemeToggle />
+            <LanguageToggle />
             <Menu
-              label='Account menu'
+              label={t('appShell.accountMenu')}
               className='h-9 w-9 border border-border bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:bg-surface-sunken'
               trigger={
                 <span
@@ -113,22 +117,22 @@ export function AppShell() {
               items={[
                 {
                   id: 'workspaces',
-                  label: 'Workspaces',
+                  label: t('nav.workspaces'),
                   onSelect: () => navigate('/workspaces'),
                 },
                 {
                   id: 'profile',
-                  label: 'Profile',
+                  label: t('nav.profile'),
                   onSelect: () => navigate('/settings/profile'),
                 },
                 {
                   id: 'account',
-                  label: 'Account',
+                  label: t('nav.account'),
                   onSelect: () => navigate('/settings/account'),
                 },
                 {
                   id: 'sign-out',
-                  label: 'Sign out',
+                  label: t('actions.signOut'),
                   tone: 'danger',
                   onSelect: handleLogout,
                 },

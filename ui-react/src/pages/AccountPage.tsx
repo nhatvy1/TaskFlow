@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Callout } from '@/components/ui/callout'
 import { MoonIcon, SunIcon } from '@/components/ui/icons'
@@ -9,25 +10,20 @@ import { useAuth } from '@/providers/AuthProvider'
 
 const themeOptions: Array<{
   value: Theme
-  label: string
-  description: string
   icon: ComponentType<SVGProps<SVGSVGElement>>
 }> = [
   {
     value: 'light',
-    label: 'Light',
-    description: 'Bright surface with dark text.',
     icon: SunIcon,
   },
   {
     value: 'dark',
-    label: 'Dark',
-    description: 'Low-light surface with light text.',
     icon: MoonIcon,
   },
 ]
 
 export function AccountPage() {
+  const { t } = useTranslation('settings')
   const { user, logout } = useAuth()
   const { theme, setTheme } = useTheme()
   const navigate = useNavigate()
@@ -43,57 +39,66 @@ export function AccountPage() {
 
   return (
     <div className='mx-auto w-full max-w-3xl px-4 py-8 sm:px-6'>
-      <p className='text-sm font-semibold text-text-muted'>Settings</p>
+      <p className='text-sm font-semibold text-text-muted'>
+        {t('nav.settings')}
+      </p>
       <h1 className='mt-1.5 text-[28px] font-medium leading-8 tracking-[-0.025em] text-text'>
-        Account
+        {t('nav.account')}
       </h1>
       <p className='mt-1 text-sm leading-6 text-text-muted'>
-        Manage your sign-in identity, appearance and session.
+        {t('accountPage.description')}
       </p>
 
       <section className='mt-6 rounded-[16px] border border-border bg-surface p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-6'>
-        <h2 className='text-base font-semibold text-text'>Account details</h2>
+        <h2 className='text-base font-semibold text-text'>
+          {t('accountPage.detailsTitle')}
+        </h2>
         <p className='mt-1 text-sm text-text-muted'>
-          Your account uses a username to sign in. Email addresses are not
-          stored by the current backend.
+          {t('accountPage.detailsDescription')}
         </p>
 
         <dl className='mt-4 grid gap-4 text-sm sm:grid-cols-2'>
           <div>
-            <dt className='text-sm font-semibold text-text-muted'>Username</dt>
+            <dt className='text-sm font-semibold text-text-muted'>
+              {t('accountPage.username')}
+            </dt>
             <dd className='mt-1 font-medium text-text'>@{user.username}</dd>
           </div>
           <div>
-            <dt className='text-sm font-semibold text-text-muted'>Full name</dt>
+            <dt className='text-sm font-semibold text-text-muted'>
+              {t('accountPage.fullName')}
+            </dt>
             <dd className='mt-1 font-medium text-text'>{user.fullName}</dd>
           </div>
         </dl>
 
         <div className='mt-5 border-t border-border pt-4'>
-          <h3 className='text-sm font-semibold text-text'>Security</h3>
+          <h3 className='text-sm font-semibold text-text'>
+            {t('accountPage.security')}
+          </h3>
           <Callout tone='info' className='mt-2'>
-            Password changes and account deletion are not supported by the
-            current backend, so those controls are hidden. The demo account
-            cannot change its password, email or delete itself.
+            {t('accountPage.securityDescription')}
           </Callout>
         </div>
 
         <div className='mt-5 flex flex-wrap gap-2'>
           <Button variant='secondary' onClick={handleSignOut}>
-            Sign out
+            {t('actions.signOut')}
           </Button>
         </div>
       </section>
 
       <section className='mt-5 rounded-[16px] border border-border bg-surface p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-6'>
-        <h2 className='text-base font-semibold text-text'>Appearance</h2>
+        <h2 className='text-base font-semibold text-text'>
+          {t('accountPage.appearance')}
+        </h2>
         <p className='mt-1 text-sm text-text-muted'>
-          Choose how TaskFlow looks on this device.
+          {t('accountPage.appearanceDescription')}
         </p>
 
         <div
           role='group'
-          aria-label='Theme'
+          aria-label={t('labels.theme')}
           className='mt-4 grid gap-3 sm:grid-cols-2'
         >
           {themeOptions.map((option) => {
@@ -124,15 +129,15 @@ export function AccountPage() {
                 </span>
                 <span className='min-w-0'>
                   <span className='flex items-center gap-2 text-sm font-semibold text-text'>
-                    {option.label}
+                    {t(`accountPage.theme.${option.value}.label`)}
                     {selected ? (
                       <span className='text-xs font-medium text-accent'>
-                        Active
+                        {t('accountPage.active')}
                       </span>
                     ) : null}
                   </span>
                   <span className='mt-0.5 block text-xs leading-5 text-text-muted'>
-                    {option.description}
+                    {t(`accountPage.theme.${option.value}.description`)}
                   </span>
                 </span>
               </button>

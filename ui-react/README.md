@@ -153,6 +153,32 @@ home and login pages both have a **Try the demo account** button.
   filter flows. `npm run test:e2e` starts the NestJS API and Vite dev server
   using `playwright.config.ts`.
 
+## Internationalization (i18n)
+
+The UI is bilingual — **Vietnamese (default)** and **English** — using
+[`i18next`](https://www.i18next.com/) + `react-i18next` with bundled JSON
+resources.
+
+- Configuration lives in `src/i18n/index.ts`. Namespaces: `common`, `auth`,
+  `workspace`, `settings`, `board`, `templates`, `home`, `layout`, `marketing`.
+- Translations live in `src/i18n/locales/en/<namespace>.json` and
+  `src/i18n/locales/vi/<namespace>.json`.
+- Components call `const { t } = useTranslation('<namespace>')` and render
+  `t('key')`; cross-cutting strings (`actions.*`, `labels.*`, `roles.*`,
+  `validation.*`, `counts.*`, `time.*`) live in the shared `common` namespace
+  and are used automatically as fallback.
+- The language toggle in the headers switches between `VI` and `EN`, updates
+  `<html lang>` and persists the choice in `localStorage` under
+  `pipeline-language`. With nothing stored, the app opens in Vietnamese.
+- Tests force English via `src/test/setup.ts`; Playwright forces
+  `pipeline-language=en` in `playwright.config.ts` so existing English
+  assertions keep working.
+
+To add a string: add the key to both `en` and `vi` JSON files (same key
+structure) in the appropriate namespace, then use `t('your.key')` in the
+component. Use `{{name}}` for interpolation and `_one` / `_other` suffixes for
+plurals (`t('counts.members', { count })`).
+
 ## Accessibility and responsiveness
 
 - Every input has a label; hints/errors are linked with `aria-describedby`.
@@ -171,8 +197,9 @@ src/
   pages/                  # Route components (+ auth pages)
   features/
     auth/                 # Validation helpers
-    templates/            # Static catalog + create-from-template
+    templates/            # Localized template catalog + create-from-template
     workspace/            # Workspace queries, starred boards, constants
+  i18n/                   # i18next config + en/vi JSON namespaces
   components/
     auth/                 # RequireAuth
     layout/               # Marketing, auth and app-shell layouts

@@ -1,0 +1,344 @@
+{
+  "categories": {
+    "Kanban": "Kanban",
+    "Sprint": "Sprint",
+    "Study": "Học tập",
+    "Personal": "Cá nhân"
+  },
+  "catalog": {
+    "kanban-basics": {
+      "name": "Kanban cơ bản",
+      "description": "Quy trình đơn giản từ danh sách chờ đến hoàn thành cho mọi loại công việc. Rất phù hợp khi bạn bắt đầu bảng đầu tiên.",
+      "columns": [
+        {
+          "title": "Danh sách chờ",
+          "tasks": [
+            {
+              "title": "Thu thập yêu cầu mới",
+              "description": "Ghi lại ý tưởng và đề nghị ngay khi chúng xuất hiện."
+            },
+            { "title": "Làm rõ ưu tiên tiếp theo" }
+          ]
+        },
+        {
+          "title": "Cần làm",
+          "tasks": [
+            {
+              "title": "Chia công việc thành thẻ nhỏ",
+              "description": "Giữ mỗi thẻ đủ nhỏ để hoàn thành trong một ngày."
+            },
+            { "title": "Thêm người phụ trách và mô tả" }
+          ]
+        },
+        {
+          "title": "Đang làm",
+          "tasks": [
+            { "title": "Tập trung vào thẻ hiện tại" },
+            { "title": "Chia sẻ cập nhật tiến độ" }
+          ]
+        },
+        {
+          "title": "Hoàn thành",
+          "tasks": [
+            { "title": "Xem lại công việc đã xong" },
+            { "title": "Ghi lại việc cần theo dõi tiếp" }
+          ]
+        }
+      ]
+    },
+    "product-launch": {
+      "name": "Ra mắt sản phẩm",
+      "description": "Lên kế hoạch, xây dựng và phát hành phiên bản từ một bảng chung, từ ý tưởng ban đầu đến buổi đánh giá ra mắt.",
+      "columns": [
+        {
+          "title": "Ý tưởng",
+          "tasks": [
+            {
+              "title": "Xác định mục tiêu ra mắt",
+              "description": "Viết một câu mô tả thành công trông như thế nào."
+            },
+            { "title": "Liệt kê người dùng và kênh mục tiêu" }
+          ]
+        },
+        {
+          "title": "Lập kế hoạch",
+          "tasks": [
+            { "title": "Soạn danh sách kiểm tra ra mắt" },
+            {
+              "title": "Xác nhận người phụ trách và ngày",
+              "description": "Mỗi thẻ cần có người phụ trách rõ ràng."
+            }
+          ]
+        },
+        {
+          "title": "Xây dựng",
+          "tasks": [
+            { "title": "Chuẩn bị nội dung trang đích" },
+            { "title": "Kiểm thử luồng đăng ký" }
+          ]
+        },
+        {
+          "title": "Ra mắt",
+          "tasks": [
+            { "title": "Đăng thông báo ra mắt" },
+            { "title": "Xem lại kết quả và việc tiếp theo" }
+          ]
+        }
+      ]
+    },
+    "sprint-planning": {
+      "name": "Lập kế hoạch sprint",
+      "description": "Xây dựng danh sách việc cho sprint, theo dõi tiến độ và khép lại vòng lặp bằng cột đánh giá gọn gàng.",
+      "columns": [
+        {
+          "title": "Danh sách sprint",
+          "tasks": [
+            { "title": "Sắp xếp ưu tiên hàng đầu" },
+            {
+              "title": "Ước lượng các thẻ được chọn",
+              "description": "Thống nhất kích thước và ghi chú nghiệm thu."
+            }
+          ]
+        },
+        {
+          "title": "Đang làm",
+          "tasks": [
+            { "title": "Chọn thẻ tiếp theo" },
+            { "title": "Báo cáo vướng mắc sớm" }
+          ]
+        },
+        {
+          "title": "Đánh giá",
+          "tasks": [
+            { "title": "Kiểm tra tiêu chí nghiệm thu" },
+            { "title": "Nhờ đồng đội xem lại" }
+          ]
+        },
+        {
+          "title": "Hoàn thành",
+          "tasks": [
+            { "title": "Demo công việc đã xong" },
+            { "title": "Ghi lại cải tiến cho sprint sau" }
+          ]
+        }
+      ]
+    },
+    "bug-triage": {
+      "name": "Phân loại lỗi",
+      "description": "Đưa lỗi mới từ báo cáo đến bản sửa đã xác minh với quy trình rõ ràng và người phụ trách ở mỗi bước.",
+      "columns": [
+        {
+          "title": "Mới",
+          "tasks": [
+            { "title": "Tái hiện lỗi được báo" },
+            { "title": "Ghi lại các bước và môi trường" }
+          ]
+        },
+        {
+          "title": "Đã phân loại",
+          "tasks": [
+            { "title": "Đặt mức độ và người phụ trách" },
+            { "title": "Liên kết các báo cáo liên quan" }
+          ]
+        },
+        {
+          "title": "Đang sửa",
+          "tasks": [
+            { "title": "Viết bài kiểm thử lỗi" },
+            { "title": "Vá lỗi và ghi chú bản sửa" }
+          ]
+        },
+        {
+          "title": "Đã xác minh",
+          "tasks": [
+            { "title": "Xác nhận trên môi trường staging" },
+            { "title": "Đóng lỗi kèm ghi chú phát hành" }
+          ]
+        }
+      ]
+    },
+    "study-planner": {
+      "name": "Kế hoạch học tập",
+      "description": "Biến bài đọc và môn học thành nhịp học tập, ôn lại và hoàn thành đều đặn mỗi tuần.",
+      "columns": [
+        {
+          "title": "Cần đọc",
+          "tasks": [
+            { "title": "Liệt kê chương và bài viết" },
+            { "title": "Đặt mục tiêu đọc hằng tuần" }
+          ]
+        },
+        {
+          "title": "Đang học",
+          "tasks": [
+            { "title": "Ghi chú có cấu trúc" },
+            { "title": "Tóm tắt ý chính" }
+          ]
+        },
+        {
+          "title": "Ôn tập",
+          "tasks": [
+            { "title": "Luyện câu hỏi gợi nhớ" },
+            { "title": "Ôn tập cùng bạn học" }
+          ]
+        },
+        {
+          "title": "Hoàn thành",
+          "tasks": [
+            { "title": "Lưu trữ ghi chú" },
+            { "title": "Đánh dấu chủ đề đã hiểu" }
+          ]
+        }
+      ]
+    },
+    "thesis-research": {
+      "name": "Nghiên cứu luận văn",
+      "description": "Sắp xếp nguồn tham khảo, ghi chú, bản nháp và bước kiểm tra cuối cùng cho dự án nghiên cứu dài hạn.",
+      "columns": [
+        {
+          "title": "Nguồn tham khảo",
+          "tasks": [
+            { "title": "Thu thập tài liệu tham khảo" },
+            { "title": "Chú thích phát hiện chính" }
+          ]
+        },
+        {
+          "title": "Ghi chú",
+          "tasks": [
+            { "title": "Nhóm ghi chú theo chủ đề" },
+            { "title": "Phác thảo đề cương chương" }
+          ]
+        },
+        {
+          "title": "Bản nháp",
+          "tasks": [
+            { "title": "Viết bản nháp một chương" },
+            { "title": "Xin phản hồi" }
+          ]
+        },
+        {
+          "title": "Hoàn thiện",
+          "tasks": [
+            { "title": "Kiểm tra trích dẫn và định dạng" },
+            { "title": "Nộp bản cuối" }
+          ]
+        }
+      ]
+    },
+    "weekly-planner": {
+      "name": "Kế hoạch tuần",
+      "description": "Lên kế hoạch tuần nhẹ nhàng và theo dõi việc hôm nay, việc đang chờ và việc đã xong trong tầm mắt.",
+      "columns": [
+        {
+          "title": "Tuần này",
+          "tasks": [
+            { "title": "Chọn ba ưu tiên" },
+            { "title": "Dành thời gian cho việc tập trung sâu" }
+          ]
+        },
+        {
+          "title": "Hôm nay",
+          "tasks": [
+            { "title": "Chọn việc đầu tiên" },
+            { "title": "Hoàn tất một việc lặt vặt" }
+          ]
+        },
+        {
+          "title": "Đang chờ",
+          "tasks": [
+            { "title": "Theo dõi phản hồi" },
+            { "title": "Kiểm tra lịch hẹn" }
+          ]
+        },
+        {
+          "title": "Hoàn thành",
+          "tasks": [
+            { "title": "Ăn mừng một việc đã xong" },
+            { "title": "Xem lại việc cần chuyển tiếp" }
+          ]
+        }
+      ]
+    },
+    "travel-planning": {
+      "name": "Lập kế hoạch du lịch",
+      "description": "Gom ý tưởng chuyến đi, đặt chỗ, hành lý và bước kiểm tra trước khi khởi hành vào một bảng thong thả.",
+      "columns": [
+        {
+          "title": "Ý tưởng",
+          "tasks": [
+            { "title": "Chọn danh sách điểm đến" },
+            { "title": "Thống nhất ngày và ngân sách" }
+          ]
+        },
+        {
+          "title": "Đã đặt",
+          "tasks": [
+            { "title": "Đặt vé và chỗ ở" },
+            { "title": "Lưu mã xác nhận" }
+          ]
+        },
+        {
+          "title": "Đóng hành lý",
+          "tasks": [
+            { "title": "Lập danh sách hành lý" },
+            { "title": "Sạc bộ chuyển đổi du lịch" }
+          ]
+        },
+        {
+          "title": "Sẵn sàng",
+          "tasks": [
+            { "title": "Kiểm tra giấy tờ và vé" },
+            { "title": "Chia sẻ lịch trình" }
+          ]
+        }
+      ]
+    }
+  },
+  "eyebrow": "Mẫu",
+  "title": "Bắt đầu với bảng có sẵn khung",
+  "description": "Chọn mẫu cho nhóm, sprint, kế hoạch học tập hoặc tuần cá nhân của bạn. Mỗi mẫu sẽ tạo cột và thẻ khởi đầu thật trong workspace của bạn.",
+  "search": {
+    "label": "Tìm mẫu",
+    "placeholder": "Tìm theo tên, cột hoặc thẻ"
+  },
+  "filters": {
+    "label": "Lọc theo danh mục",
+    "all": "Tất cả danh mục"
+  },
+  "results": {
+    "showing": "Hiển thị {{shown}} trên {{total}} mẫu{{category}}{{query}}.",
+    "inCategory": " trong {{category}}",
+    "forQuery": " cho “{{query}}”"
+  },
+  "empty": {
+    "title": "Không có mẫu nào khớp bộ lọc",
+    "description": "Hãy thử tìm kiếm rộng hơn hoặc chọn danh mục khác để xem thêm bảng."
+  },
+  "card": {
+    "boardPreview": "Xem trước bảng",
+    "featured": "Nổi bật"
+  },
+  "detail": {
+    "allTemplates": "Tất cả mẫu",
+    "meta": "{{columns}} · {{cards}} đi kèm",
+    "previewTitle": "Xem trước bảng",
+    "previewDescription": "Đây chính xác là những gì sẽ được tạo trong workspace của bạn.",
+    "sidebarTitle": "Dùng mẫu này",
+    "sidebarDescription": "TaskFlow sẽ tạo một bảng mới trong workspace cá nhân của bạn với {{columns}} và {{cards}}.",
+    "signedInAs": "Đã đăng nhập với tư cách @{{username}}. Bạn có thể đổi tên hoặc sắp xếp lại thẻ sau khi tạo.",
+    "signInHint": "Bạn sẽ được yêu cầu đăng nhập trước, sau đó quay lại mẫu này.",
+    "useTemplate": "Dùng mẫu này",
+    "signInToUse": "Đăng nhập để dùng mẫu này",
+    "relatedTitle": "Mẫu liên quan",
+    "createError": "Không thể tạo bảng từ mẫu này. Vui lòng thử lại.",
+    "notFoundTitle": "Không tìm thấy mẫu",
+    "notFoundDescription": "Mẫu này có thể đã được đổi tên hoặc xóa. Hãy xem toàn bộ thư viện để chọn mẫu khác.",
+    "backToTemplates": "Quay lại danh sách mẫu"
+  },
+  "dialog": {
+    "eyebrow": "Bảng mới",
+    "title": "Tạo từ “{{name}}”",
+    "create": "Tạo bảng",
+    "workspaceHint": "Trong phiên bản này, bảng được tạo trong workspace cá nhân của bạn."
+  }
+}

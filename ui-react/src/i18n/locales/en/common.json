@@ -1,0 +1,115 @@
+{
+  "actions": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "remove": "Remove",
+    "edit": "Edit",
+    "create": "Create",
+    "tryAgain": "Try again",
+    "dismiss": "Dismiss",
+    "invite": "Invite",
+    "backToHome": "Back to home",
+    "backToWorkspaces": "Back to workspaces",
+    "backToWorkspace": "Back to workspace",
+    "backToSignIn": "Back to sign in",
+    "openWorkspaces": "Open workspaces",
+    "openWorkspace": "Open workspace",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "createAccount": "Create an account",
+    "browseTemplates": "Browse templates",
+    "manageMembers": "Manage members",
+    "clearFilters": "Clear filters",
+    "clearSearch": "Clear search"
+  },
+  "labels": {
+    "board": "Board",
+    "boardName": "Board name",
+    "workspace": "Workspace",
+    "personalWorkspace": "Personal workspace",
+    "personalWorkspaceDescription": "All of your boards in one place. Share individual boards with teammates by username.",
+    "members": "Members",
+    "notifications": "Notifications",
+    "templates": "Templates",
+    "loading": "Loading",
+    "loadingWorkspace": "Loading your workspace",
+    "live": "Live",
+    "connecting": "Connecting",
+    "offline": "Offline",
+    "language": "Language",
+    "theme": "Theme",
+    "updated": "Updated {{time}}"
+  },
+  "nav": {
+    "home": "Home",
+    "boards": "Boards",
+    "templates": "Templates",
+    "workspaces": "Workspaces",
+    "notifications": "Notifications",
+    "profile": "Profile",
+    "account": "Account",
+    "settings": "Settings",
+    "members": "Members"
+  },
+  "roles": {
+    "owner": "Owner",
+    "member": "Member"
+  },
+  "theme": {
+    "switchToLight": "Switch to light theme",
+    "switchToDark": "Switch to dark theme"
+  },
+  "counts": {
+    "boards_one": "{{count}} board",
+    "boards_other": "{{count}} boards",
+    "members_one": "{{count}} member",
+    "members_other": "{{count}} members",
+    "columns_one": "{{count}} column",
+    "columns_other": "{{count}} columns",
+    "cards_one": "{{count}} card",
+    "cards_other": "{{count}} cards"
+  },
+  "time": {
+    "justNow": "just now",
+    "minutesAgo": "{{count}}m ago",
+    "hoursAgo": "{{count}}h ago",
+    "yesterday": "yesterday",
+    "daysAgo": "{{count}}d ago"
+  },
+  "validation": {
+    "usernameRequired": "Enter a username.",
+    "usernameLength": "Username must be {{min}}–{{max}} characters.",
+    "usernamePattern": "Use only letters, numbers, dots, underscores and hyphens.",
+    "passwordRequired": "Enter a password.",
+    "passwordMin": "Password must be at least {{min}} characters.",
+    "passwordMax": "Password must be at most {{max}} characters.",
+    "fullNameRequired": "Enter your full name.",
+    "fullNameMax": "Full name must be at most {{max}} characters.",
+    "passwordConfirmRequired": "Confirm your password.",
+    "passwordsDoNotMatch": "Passwords do not match.",
+    "boardNameRequired": "Give your board a name first.",
+    "boardNameMax": "Board name must be at most {{max}} characters.",
+    "columnTitleRequired": "Give the column a title first.",
+    "taskTitleRequired": "A card needs a title."
+  },
+  "a11y": {
+    "skipToContent": "Skip to content",
+    "closeDialog": "Close dialog",
+    "dismissNotification": "Dismiss notification"
+  },
+  "password": {
+    "show": "Show",
+    "hide": "Hide",
+    "showLabel": "Show password",
+    "hideLabel": "Hide password"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "pleaseTryAgainShortly": "Please try again shortly."
+  },
+  "system": {
+    "errorTitle": "Something went wrong",
+    "errorDescription": "An unexpected problem interrupted this page. Try again, or return home if the problem continues."
+  }
+}

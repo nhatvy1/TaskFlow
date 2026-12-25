@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { AvatarGroup } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Callout } from '@/components/ui/callout'
@@ -15,6 +16,7 @@ import { useAuth } from '@/providers/AuthProvider'
 import { PlusIcon } from '@/components/ui/icons'
 
 export function WorkspacesPage() {
+  const { t } = useTranslation('workspace')
   const { token } = useAuth()
   useBoardsRealtime(token)
 
@@ -31,14 +33,13 @@ export function WorkspacesPage() {
         <div>
           <span className='inline-flex items-center gap-2 text-[13px] font-medium text-text-muted'>
             <span className='h-1.5 w-1.5 rounded-full bg-accent' />
-            Workspaces
+            {t('workspacesPage.eyebrow')}
           </span>
           <h1 className='mt-1.5 text-[28px] font-medium leading-8 tracking-[-0.025em] text-text sm:text-[32px] sm:leading-10'>
-            Your workspaces
+            {t('workspacesPage.title')}
           </h1>
           <p className='mt-2 max-w-2xl text-sm leading-6 text-text-muted'>
-            Boards, teammates and shared work grouped together. This demo uses
-            one personal workspace per account.
+            {t('workspacesPage.description')}
           </p>
         </div>
       </div>
@@ -46,24 +47,27 @@ export function WorkspacesPage() {
       {overviewQuery.isLoading ? (
         <div className='mt-7 grid gap-4'>
           <Skeleton className='h-44 rounded-[16px] border border-border' />
-          <PageLoader label='Loading workspace details' />
+          <PageLoader label={t('workspacesPage.loadingDetails')} />
         </div>
       ) : overviewQuery.isError ? (
         <Callout
           tone='danger'
           className='mt-7'
-          title='Could not load your workspace'
+          title={t('workspacesPage.loadError')}
           action={
             <button
               type='button'
               onClick={() => void overviewQuery.refetch()}
               className='text-sm font-medium underline underline-offset-2'
             >
-              Try again
+              {t('actions.tryAgain')}
             </button>
           }
         >
-          {getErrorMessage(overviewQuery.error, 'Please try again shortly.')}
+          {getErrorMessage(
+            overviewQuery.error,
+            t('errors.pleaseTryAgainShortly'),
+          )}
         </Callout>
       ) : overview ? (
         <>
@@ -81,7 +85,7 @@ export function WorkspacesPage() {
                     <Badge
                       tone={overview.role === 'owner' ? 'accent' : 'neutral'}
                     >
-                      {overview.role}
+                      {t(`roles.${overview.role}`)}
                     </Badge>
                   </div>
                   <p className='mt-1 max-w-xl text-sm leading-6 text-text-muted'>
@@ -89,13 +93,11 @@ export function WorkspacesPage() {
                   </p>
                   <div className='mt-2 flex flex-wrap items-center gap-3 text-[13px] font-medium text-text-muted'>
                     <span>
-                      {overview.boards.length}{' '}
-                      {overview.boards.length === 1 ? 'board' : 'boards'}
+                      {t('counts.boards', { count: overview.boards.length })}
                     </span>
                     <span className='h-1 w-1 rounded-full bg-border-strong' />
                     <span>
-                      {overview.members.length}{' '}
-                      {overview.members.length === 1 ? 'member' : 'members'}
+                      {t('counts.members', { count: overview.members.length })}
                     </span>
                   </div>
                 </div>
@@ -109,7 +111,7 @@ export function WorkspacesPage() {
                   to={`/workspace/${PERSONAL_WORKSPACE.slug}`}
                   className='inline-flex h-9 items-center justify-center rounded-[10px] bg-accent px-3.5 text-[13px] font-medium text-white shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 dark:text-[#07172b]'
                 >
-                  Open workspace
+                  {t('actions.openWorkspace')}
                 </Link>
               </div>
             </div>
@@ -119,21 +121,21 @@ export function WorkspacesPage() {
             <div className='mt-5'>
               <EmptyState
                 icon={<PlusIcon className='h-5 w-5' />}
-                title='No boards yet'
-                description='Your workspace is ready. Create your first board or start from a ready-made template.'
+                title={t('workspacesPage.noBoardsTitle')}
+                description={t('workspacesPage.noBoardsDescription')}
                 action={
                   <div className='flex flex-wrap justify-center gap-2'>
                     <Link
                       to={`/workspace/${PERSONAL_WORKSPACE.slug}?new=1`}
                       className='inline-flex h-9 items-center justify-center rounded-[10px] bg-accent px-3.5 text-[13px] font-medium text-white transition hover:bg-accent-hover dark:text-[#07172b]'
                     >
-                      Create your first board
+                      {t('workspacesPage.createFirstBoard')}
                     </Link>
                     <Link
                       to='/templates'
                       className='inline-flex h-9 items-center justify-center rounded-[10px] border border-border bg-surface px-3.5 text-[13px] font-medium text-text transition hover:bg-surface-sunken'
                     >
-                      Browse templates
+                      {t('actions.browseTemplates')}
                     </Link>
                   </div>
                 }
@@ -143,7 +145,7 @@ export function WorkspacesPage() {
             <div className='mt-5 grid gap-3 sm:grid-cols-3'>
               <div className='rounded-[16px] border border-border bg-surface-sunken p-4'>
                 <p className='text-[13px] font-medium text-text-muted'>
-                  Boards
+                  {t('workspacesPage.stats.boards')}
                 </p>
                 <p className='mt-1 text-[28px] font-medium leading-8 text-text'>
                   {overview.boards.length}
@@ -151,7 +153,7 @@ export function WorkspacesPage() {
               </div>
               <div className='rounded-[16px] border border-border bg-surface-sunken p-4'>
                 <p className='text-[13px] font-medium text-text-muted'>
-                  Shared members
+                  {t('workspacesPage.stats.sharedMembers')}
                 </p>
                 <p className='mt-1 text-[28px] font-medium leading-8 text-text'>
                   {overview.members.length}
@@ -159,10 +161,10 @@ export function WorkspacesPage() {
               </div>
               <div className='rounded-[16px] border border-border bg-surface-sunken p-4'>
                 <p className='text-[13px] font-medium text-text-muted'>
-                  Your role
+                  {t('workspacesPage.stats.yourRole')}
                 </p>
                 <p className='mt-1 text-[28px] font-medium capitalize leading-8 text-text'>
-                  {overview.role}
+                  {t(`roles.${overview.role}`)}
                 </p>
               </div>
             </div>

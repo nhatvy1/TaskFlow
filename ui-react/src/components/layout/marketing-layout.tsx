@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet } from 'react-router-dom'
+import { LanguageToggle } from '@/components/layout/language-toggle'
 import { ThemeToggle } from '@/components/theme/theme-toggle'
 import { TaskFlowLogo } from '@/components/ui/brand-mark'
 import { MenuIcon, XIcon } from '@/components/ui/icons'
@@ -8,11 +10,12 @@ import { useTiltDelegation } from '@/hooks/useTiltDelegation'
 import { cn } from '@/lib/cn'
 
 const navLinks = [
-  { to: '/', label: 'Home', end: true },
-  { to: '/templates', label: 'Templates' },
+  { to: '/', labelKey: 'nav.home', end: true },
+  { to: '/templates', labelKey: 'nav.templates' },
 ]
 
 export function MarketingLayout() {
+  const { t } = useTranslation('layout')
   const { user } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
   useTiltDelegation()
@@ -23,7 +26,7 @@ export function MarketingLayout() {
         href='#main-content'
         className='sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-[10px] focus:bg-surface focus:px-3 focus:py-2 focus:text-sm focus:text-text'
       >
-        Skip to content
+        {t('a11y.skipToContent')}
       </a>
 
       <header className='sticky top-0 z-40 border-b border-border bg-surface/90 backdrop-blur-md'>
@@ -36,7 +39,7 @@ export function MarketingLayout() {
           </Link>
 
           <nav
-            aria-label='Primary'
+            aria-label={t('marketingLayout.primaryNav')}
             className='ml-5 hidden items-center gap-1 md:flex'
           >
             {navLinks.map((link) => (
@@ -53,19 +56,20 @@ export function MarketingLayout() {
                   )
                 }
               >
-                {link.label}
+                {t(link.labelKey)}
               </NavLink>
             ))}
           </nav>
 
           <div className='ml-auto flex items-center gap-1.5'>
             <ThemeToggle />
+            <LanguageToggle />
             {user ? (
               <Link
                 to='/workspaces'
                 className='hidden h-9 items-center rounded-[10px] bg-accent px-3.5 text-[13px] font-medium text-white shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 sm:inline-flex dark:text-[#07172b]'
               >
-                Open workspaces
+                {t('actions.openWorkspaces')}
               </Link>
             ) : (
               <>
@@ -73,20 +77,20 @@ export function MarketingLayout() {
                   to='/login'
                   className='hidden h-9 items-center rounded-[10px] px-3 text-[13px] font-medium text-text-muted transition hover:bg-surface-sunken hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 sm:inline-flex'
                 >
-                  Sign in
+                  {t('actions.signIn')}
                 </Link>
                 <Link
                   to='/register'
                   className='hidden h-9 items-center rounded-[10px] bg-accent px-3.5 text-[13px] font-medium text-white shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 sm:inline-flex dark:text-[#07172b]'
                 >
-                  Get started
+                  {t('marketingLayout.getStarted')}
                 </Link>
               </>
             )}
 
             <button
               type='button'
-              aria-label='Toggle navigation menu'
+              aria-label={t('marketingLayout.toggleNavigationMenu')}
               aria-expanded={menuOpen}
               aria-controls='mobile-marketing-menu'
               onClick={() => setMenuOpen((open) => !open)}
@@ -104,7 +108,7 @@ export function MarketingLayout() {
         {menuOpen ? (
           <nav
             id='mobile-marketing-menu'
-            aria-label='Mobile'
+            aria-label={t('marketingLayout.mobileNav')}
             onClick={() => setMenuOpen(false)}
             className='border-t border-border bg-surface px-4 py-3 md:hidden'
           >
@@ -123,7 +127,7 @@ export function MarketingLayout() {
                     )
                   }
                 >
-                  {link.label}
+                  {t(link.labelKey)}
                 </NavLink>
               ))}
               {user ? (
@@ -131,7 +135,7 @@ export function MarketingLayout() {
                   to='/workspaces'
                   className='mt-2 rounded-[10px] bg-accent px-3 py-2 text-center text-sm font-medium text-white dark:text-[#07172b]'
                 >
-                  Open workspaces
+                  {t('actions.openWorkspaces')}
                 </Link>
               ) : (
                 <div className='mt-2 grid grid-cols-2 gap-2'>
@@ -139,13 +143,13 @@ export function MarketingLayout() {
                     to='/login'
                     className='rounded-[10px] border border-border px-3 py-2 text-center text-sm font-medium text-text'
                   >
-                    Sign in
+                    {t('actions.signIn')}
                   </Link>
                   <Link
                     to='/register'
                     className='rounded-[10px] bg-accent px-3 py-2 text-center text-sm font-medium text-white dark:text-[#07172b]'
                   >
-                    Get started
+                    {t('marketingLayout.getStarted')}
                   </Link>
                 </div>
               )}
@@ -163,18 +167,20 @@ export function MarketingLayout() {
           <div className='flex items-center gap-3 text-text'>
             <TaskFlowLogo className='h-8 w-auto shrink-0' />
             <div>
-              <p className='text-sm font-medium'>Keep work moving</p>
+              <p className='text-sm font-medium'>
+                {t('marketingLayout.footer.heading')}
+              </p>
               <p className='text-[13px] text-text-muted'>
-                TaskFlow is a realtime kanban board for focused teams.
+                {t('marketingLayout.footer.description')}
               </p>
             </div>
           </div>
           <div className='flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium text-text-muted'>
             <Link to='/templates' className='transition hover:text-text'>
-              Templates
+              {t('nav.templates')}
             </Link>
             <Link to='/login' className='transition hover:text-text'>
-              Sign in
+              {t('actions.signIn')}
             </Link>
             <a
               href='https://github.com/nhatvy1/TaskFlow'
@@ -182,7 +188,7 @@ export function MarketingLayout() {
               rel='noreferrer'
               className='transition hover:text-text'
             >
-              GitHub
+              {t('marketingLayout.footer.github')}
             </a>
           </div>
         </div>

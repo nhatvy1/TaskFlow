@@ -1,4 +1,5 @@
 import { useSortable } from '@dnd-kit/react/sortable'
+import { useTranslation } from 'react-i18next'
 import type { BoardTask } from '@/lib/types'
 import { cn } from '@/lib/cn'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
@@ -26,6 +27,7 @@ export function TaskCard({
   onEdit: (task: BoardTask) => void
   onDelete: (task: BoardTask) => void
 }) {
+  const { t } = useTranslation('board')
   const isCoarsePointer = useMediaQuery('(pointer: coarse)')
   const { ref, handleRef, isDragging } = useSortable({
     id: `task-${task.id}`,
@@ -81,7 +83,7 @@ export function TaskCard({
 
         <div className='flex min-h-6 items-center justify-between gap-2'>
           <span className='text-[13px] font-medium leading-[18px] text-text-muted'>
-            Updated {relativeTime(task.updatedAt)}
+            {t('labels.updated', { time: relativeTime(task.updatedAt) })}
           </span>
 
           <div
@@ -96,7 +98,7 @@ export function TaskCard({
             <button
               ref={isCoarsePointer ? handleRef : undefined}
               type='button'
-              aria-label={`Drag ${task.title}`}
+              aria-label={t('aria.dragTask', { title: task.title })}
               onClick={(event) => event.stopPropagation()}
               className='grid h-6 w-6 cursor-grab place-items-center rounded-md text-text-muted transition hover:bg-surface-sunken hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 active:cursor-grabbing'
             >
@@ -104,17 +106,17 @@ export function TaskCard({
             </button>
             <Menu
               className='h-6 w-6'
-              label={`${task.title} actions`}
+              label={t('aria.taskActions', { title: task.title })}
               trigger={<MoreHorizontalIcon className='h-4 w-4' />}
               items={[
                 {
                   id: 'edit',
-                  label: 'Edit card',
+                  label: t('menu.editCard'),
                   onSelect: () => onEdit(task),
                 },
                 {
                   id: 'delete',
-                  label: 'Delete card',
+                  label: t('menu.deleteCard'),
                   tone: 'danger',
                   onSelect: () => onDelete(task),
                 },

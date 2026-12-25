@@ -1,0 +1,48 @@
+{
+  "hero": {
+    "eyebrow": "Bảng kanban theo thời gian thực",
+    "title": "Đưa công việc tiến về phía trước, cùng nhau.",
+    "description": "TaskFlow là bảng kanban tập trung với cập nhật trực tiếp, kéo thả cột và chia sẻ bảng đơn giản. Mở bản demo để dùng thử bảng mẫu ngay lập tức.",
+    "demoError": "Không thể đăng nhập vào tài khoản demo. Hãy đảm bảo API đang chạy và đã có dữ liệu mẫu.",
+    "demoCredentials": "Thông tin demo: alice / password123. Không cần đăng ký.",
+    "openWorkspaces": "Mở workspace của bạn",
+    "tryDemo": "Dùng thử tài khoản demo"
+  },
+  "preview": {
+    "figcaption": "Xem trước bảng TaskFlow với các cột Danh sách chờ, Đang làm và Hoàn thành, nhãn ưu tiên và con trỏ cộng tác trực tiếp",
+    "columns": {
+      "backlog": "Danh sách chờ",
+      "inProgress": "Đang làm",
+      "done": "Hoàn thành"
+    }
+  },
+  "features": {
+    "title": "Mọi thứ một nhóm nhỏ cần trên một bảng",
+    "description": "Không có số liệu thổi phồng hay đánh giá hư cấu. Chỉ là những quy trình được xây sẵn trong dự án này, sẵn sàng để dùng.",
+    "sync": {
+      "title": "Bảng luôn đồng bộ",
+      "description": "Thay đổi được truyền qua Socket.IO để mọi người đang xem bảng đều thấy thẻ, cột và thao tác kéo thả mới ngay khi xảy ra."
+    },
+    "drag": {
+      "title": "Kéo, thả, xong",
+      "description": "Sắp xếp lại cột và chuyển thẻ giữa các danh sách với cập nhật lạc quan và phát hiện xung đột khi hai người cùng sửa."
+    },
+    "share": {
+      "title": "Chia sẻ bằng tên đăng nhập",
+      "description": "Mời đồng đội vào bảng bằng tên đăng nhập và quản lý quyền truy cập từ hộp thoại chia sẻ hoặc trang Thành viên."
+    },
+    "templates": {
+      "title": "Bắt đầu từ mẫu",
+      "description": "Tạo bảng dựng sẵn với cột và thẻ khởi đầu cho ra mắt, sprint, kế hoạch học tập và nhiều hơn nữa."
+    }
+  },
+  "templates": {
+    "title": "Bắt đầu với bảng đã được định hình sẵn",
+    "description": "Chọn mẫu, đặt tên và TaskFlow sẽ tạo cột cùng thẻ khởi đầu cho bạn.",
+    "browseAll": "Xem tất cả mẫu"
+  },
+  "cta": {
+    "title": "Sẵn sàng mở một bảng chưa?",
+    "description": "Dùng thử tài khoản demo, hoặc tạo tài khoản và bắt đầu từ bảng trống hoặc mẫu."
+  }
+}

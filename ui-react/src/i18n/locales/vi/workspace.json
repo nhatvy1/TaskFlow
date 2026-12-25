@@ -1,0 +1,107 @@
+{
+  "workspacesPage": {
+    "eyebrow": "Workspace",
+    "title": "Các workspace của bạn",
+    "description": "Bảng, đồng đội và công việc chia sẻ được gom chung một chỗ. Bản demo này dùng một workspace cá nhân cho mỗi tài khoản.",
+    "loadingDetails": "Đang tải thông tin workspace",
+    "loadError": "Không thể tải workspace của bạn",
+    "noBoardsTitle": "Chưa có bảng nào",
+    "noBoardsDescription": "Workspace của bạn đã sẵn sàng. Tạo bảng đầu tiên hoặc bắt đầu từ một mẫu có sẵn.",
+    "createFirstBoard": "Tạo bảng đầu tiên",
+    "stats": {
+      "boards": "Bảng",
+      "sharedMembers": "Thành viên được chia sẻ",
+      "yourRole": "Vai trò của bạn"
+    }
+  },
+  "workspacePage": {
+    "notFoundTitle": "Không tìm thấy workspace",
+    "notFoundDescription": "Bản demo này chỉ có workspace cá nhân. Hãy chọn nó trong danh sách workspace để tiếp tục.",
+    "createError": "Không thể tạo bảng.",
+    "deleteError": "Không thể xóa bảng.",
+    "newBoard": "Bảng mới",
+    "boardsDescription": "Tìm kiếm, gắn sao và sắp xếp các bảng của bạn.",
+    "searchBoards": "Tìm kiếm bảng",
+    "sortBoards": "Sắp xếp bảng",
+    "sort": {
+      "updatedDesc": "Cập nhật gần đây",
+      "nameAsc": "Tên A–Z",
+      "starredFirst": "Có gắn sao trước"
+    },
+    "boardsLoadError": "Không thể tải danh sách bảng",
+    "createFirstBoardTitle": "Tạo bảng đầu tiên",
+    "createFirstBoardDescription": "Bắt đầu với bảng trống hoặc chọn một mẫu đã có sẵn cột và thẻ.",
+    "noMatchesTitle": "Không có bảng phù hợp",
+    "noMatchesDescription": "Không có bảng nào khớp với “{{query}}”. Hãy thử tìm kiếm khác.",
+    "recentActivity": "Hoạt động gần đây",
+    "recentDescription": "Những bảng được cập nhật gần nhất.",
+    "noRecentActivity": "Chưa có hoạt động gần đây.",
+    "dialogEyebrow": "Bảng",
+    "dialogTitle": "Tạo bảng",
+    "createBoard": "Tạo bảng",
+    "productLaunchPlaceholder": "Ra mắt sản phẩm",
+    "boardNameHint": "Bạn có thể đổi tên hoặc xóa bảng sau từ menu của bảng.",
+    "deleteTitle": "Xóa bảng?",
+    "deleteDescription": "Xóa \"{{name}}\" và tất cả thẻ trong đó? Không thể hoàn tác."
+  },
+  "membersPage": {
+    "successAdded": "Đã thêm {{name}} (@{{username}}) vào bảng.",
+    "inviteError": "Không thể mời người dùng đó.",
+    "successRemoved": "Đã xóa {{name}} (@{{username}}).",
+    "removeError": "Không thể xóa thành viên đó.",
+    "notFoundTitle": "Không tìm thấy workspace",
+    "notFoundDescription": "Hãy chọn workspace cá nhân để quản lý thành viên của các bảng.",
+    "subtitle": "Xem thành viên của bảng và mời đồng đội bằng tên đăng nhập. Tư cách thành viên được quản lý theo từng bảng.",
+    "boardsLoadError": "Không thể tải danh sách bảng",
+    "noBoardsTitle": "Chưa có bảng để quản lý",
+    "noBoardsDescription": "Hãy tạo bảng trước, sau đó mời đồng đội từ trang này hoặc từ hộp thoại chia sẻ của bảng.",
+    "createBoard": "Tạo bảng",
+    "boardOption": "{{name}} ({{role}})",
+    "boardLoadError": "Không thể tải bảng này",
+    "yourRole": "vai trò của bạn: {{role}}",
+    "tableCaption": "Thành viên của {{name}}",
+    "columns": {
+      "member": "Thành viên",
+      "role": "Vai trò",
+      "joined": "Tham gia",
+      "actions": "Hành động"
+    },
+    "inviteLabel": "Mời bằng tên đăng nhập",
+    "invitePlaceholder": "dongdoi",
+    "inviteHint": "Người dùng phải đã có tài khoản. Họ sẽ được thêm ngay lập tức.",
+    "ownerOnly": "Chỉ chủ bảng mới có thể mời hoặc xóa thành viên.",
+    "footnote": "Lời mời đang chờ, thay đổi vai trò và rời workspace chưa được backend hiện tại hỗ trợ, nên các điều khiển đó bị ẩn.",
+    "removeTitle": "Xóa thành viên?",
+    "removeConfirm": "Xóa thành viên",
+    "removeDescription": "Xóa {{name}} (@{{username}}) khỏi bảng này? Họ sẽ mất quyền truy cập các cột và thẻ trong bảng."
+  },
+  "workspaceSettingsPage": {
+    "notFoundTitle": "Không tìm thấy workspace",
+    "notFoundDescription": "Hãy chọn workspace cá nhân để xem cài đặt của nó.",
+    "title": "Cài đặt workspace",
+    "description": "Đổi tên workspace, cập nhật mô tả hoặc xóa nó.",
+    "detailsTitle": "Thông tin workspace",
+    "name": "Tên",
+    "access": "Quyền truy cập",
+    "accessValue": "Riêng tư với bạn và các thành viên được mời vào bảng",
+    "editingUnavailableTitle": "Không thể chỉnh sửa",
+    "editingUnavailableDescription": "Backend hiện tại chưa hỗ trợ đổi tên, thay đổi mô tả hoặc xóa bản ghi workspace. Tên bảng vẫn có thể thay đổi từ menu của từng bảng."
+  },
+  "notificationsPage": {
+    "eyebrow": "Hộp thư",
+    "description": "Lời mời vào bảng, phân công thẻ, lượt nhắc đến và nhắc nhở ngày đến hạn sẽ hiển thị ở đây.",
+    "emptyTitle": "Chưa có thông báo nào",
+    "emptyDescription": "Backend hiện tại không lưu thông báo, nên bộ lọc, điều khiển đã đọc và huy hiệu trên thanh đầu trang bị ẩn. Cập nhật trực tiếp vẫn đến khi bảng đang mở.",
+    "openBoards": "Mở các bảng của bạn",
+    "futureDescription": "Khi backend hỗ trợ thông báo, trang này sẽ liệt kê các mục chưa đọc, cho phép đánh dấu đã đọc và liên kết từng mục về đúng bảng hoặc thẻ."
+  },
+  "boardCard": {
+    "youOwn": "Bạn sở hữu bảng này",
+    "sharedWithYou": "Được chia sẻ với bạn",
+    "star": "Gắn sao {{name}}",
+    "unstar": "Bỏ gắn sao {{name}}",
+    "actionsFor": "Hành động cho {{name}}",
+    "openBoard": "Mở bảng",
+    "deleteBoard": "Xóa bảng"
+  }
+}

@@ -1,4 +1,5 @@
 import { forwardRef, useState, type InputHTMLAttributes } from 'react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/cn'
 
 export interface PasswordInputProps extends Omit<
@@ -15,6 +16,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
     { label, hint, error, className, id, name, ...props },
     ref,
   ) {
+    const { t } = useTranslation()
     const [visible, setVisible] = useState(false)
     const inputId = id ?? name ?? label.toLowerCase().replace(/\s+/g, '-')
     const messageId = `${inputId}-message`
@@ -46,11 +48,13 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
           <button
             type='button'
             onClick={() => setVisible((value) => !value)}
-            aria-label={visible ? 'Hide input' : 'Show input'}
+            aria-label={
+              visible ? t('password.hideLabel') : t('password.showLabel')
+            }
             aria-pressed={visible}
             className='absolute right-1 top-1 h-8 rounded-lg px-2 text-xs font-medium text-text-muted transition hover:bg-surface-sunken hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/35'
           >
-            {visible ? 'Hide' : 'Show'}
+            {visible ? t('password.hide') : t('password.show')}
           </button>
         </div>
         {error ? (

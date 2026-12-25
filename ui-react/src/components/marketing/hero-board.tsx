@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import { TaskFlowLogo } from '@/components/ui/brand-mark'
 import {
   BellIcon,
@@ -22,26 +23,26 @@ const priorityClass: Record<Priority, string> = {
 
 interface MockCard {
   key: string
-  area: string
+  areaKey: string
   priority: Priority
   chip: string
-  title: string
-  footer: string
+  titleKey: string
+  footerKey: string
   avatars: Array<{ initials: string; tone: string }>
 }
 
-const columns: Array<{ title: string; count: string; cards: MockCard[] }> = [
+const columns: Array<{ titleKey: string; count: string; cards: MockCard[] }> = [
   {
-    title: 'Backlog',
+    titleKey: 'heroBoard.columns.backlog',
     count: '3/8',
     cards: [
       {
         key: 'FE-86',
-        area: 'Project board',
+        areaKey: 'heroBoard.areas.projectBoard',
         priority: 'Low',
         chip: 'vibl',
-        title: 'Add saved views for each project team',
-        footer: 'Since 13 Sep',
+        titleKey: 'heroBoard.cards.savedViews.title',
+        footerKey: 'heroBoard.cards.savedViews.footer',
         avatars: [
           { initials: 'AN', tone: 'bg-[#0083FF]' },
           { initials: 'MT', tone: 'bg-[#FF7A59]' },
@@ -49,26 +50,26 @@ const columns: Array<{ title: string; count: string; cards: MockCard[] }> = [
       },
       {
         key: 'BE-23',
-        area: 'Activity API',
+        areaKey: 'heroBoard.areas.activityApi',
         priority: 'Medium',
         chip: 'vibl',
-        title: 'Record an audit trail for agent actions',
-        footer: 'Since 12 Sep',
+        titleKey: 'heroBoard.cards.auditTrail.title',
+        footerKey: 'heroBoard.cards.auditTrail.footer',
         avatars: [{ initials: 'NK', tone: 'bg-[#7C5CFF]' }],
       },
     ],
   },
   {
-    title: 'In progress',
+    titleKey: 'heroBoard.columns.inProgress',
     count: '2/4',
     cards: [
       {
         key: 'FE-79',
-        area: 'Agent progress',
+        areaKey: 'heroBoard.areas.agentProgress',
         priority: 'Medium',
         chip: 'firstview',
-        title: 'Animate nested task groups as they stream',
-        footer: 'Since 9 Sep',
+        titleKey: 'heroBoard.cards.nestedTaskGroups.title',
+        footerKey: 'heroBoard.cards.nestedTaskGroups.footer',
         avatars: [
           { initials: 'MT', tone: 'bg-[#00A36C]' },
           { initials: 'AN', tone: 'bg-[#0083FF]' },
@@ -76,35 +77,35 @@ const columns: Array<{ title: string; count: string; cards: MockCard[] }> = [
       },
       {
         key: 'DS-31',
-        area: 'Dark mode',
+        areaKey: 'heroBoard.areas.darkMode',
         priority: 'Urgent',
         chip: 'BoardUI',
-        title: 'Tune chart contrast on dark dashboard cards',
-        footer: 'Since 8 Sep',
+        titleKey: 'heroBoard.cards.chartContrast.title',
+        footerKey: 'heroBoard.cards.chartContrast.footer',
         avatars: [{ initials: 'AN', tone: 'bg-[#0083FF]' }],
       },
     ],
   },
   {
-    title: 'Done',
+    titleKey: 'heroBoard.columns.done',
     count: '4/6',
     cards: [
       {
         key: 'DS-27',
-        area: 'Avatars',
+        areaKey: 'heroBoard.areas.avatars',
         priority: 'Low',
         chip: 'BoardUI',
-        title: 'Ship overlapping avatar groups for cards',
-        footer: 'Completed 6 Sep',
+        titleKey: 'heroBoard.cards.avatarGroups.title',
+        footerKey: 'heroBoard.cards.avatarGroups.footer',
         avatars: [{ initials: 'NK', tone: 'bg-[#7C5CFF]' }],
       },
       {
         key: 'FE-71',
-        area: 'Studio canvas',
+        areaKey: 'heroBoard.areas.studioCanvas',
         priority: 'Medium',
         chip: 'firstview',
-        title: 'Keep generated screens aligned while zooming',
-        footer: 'Completed 5 Sep',
+        titleKey: 'heroBoard.cards.screensAligned.title',
+        footerKey: 'heroBoard.cards.screensAligned.footer',
         avatars: [
           { initials: 'MT', tone: 'bg-[#00A36C]' },
           { initials: 'AN', tone: 'bg-[#0083FF]' },
@@ -115,13 +116,14 @@ const columns: Array<{ title: string; count: string; cards: MockCard[] }> = [
 ]
 
 const mockNav = [
-  { label: 'Home', icon: HomeIcon, active: false },
-  { label: 'Project board', icon: KanbanIcon, active: true },
-  { label: 'Templates', icon: SparklesIcon, active: false },
-  { label: 'Notifications', icon: BellIcon, active: false },
+  { labelKey: 'nav.home', icon: HomeIcon, active: false },
+  { labelKey: 'heroBoard.nav.projectBoard', icon: KanbanIcon, active: true },
+  { labelKey: 'nav.templates', icon: SparklesIcon, active: false },
+  { labelKey: 'nav.notifications', icon: BellIcon, active: false },
 ]
 
 export function HeroBoard() {
+  const { t } = useTranslation('marketing')
   const zoneRef = useRef<HTMLDivElement>(null)
   const shellRef = useRef<HTMLDivElement>(null)
 
@@ -223,13 +225,13 @@ export function HeroBoard() {
                 <div className='flex items-center gap-1.5 px-1.5 py-1.5 text-[#0A0A0A]'>
                   <TaskFlowLogo className='h-[19px] w-auto' />
                   <span className='font-display text-[13px] font-semibold tracking-[-0.02em] text-[#737373]'>
-                    HQ
+                    {t('heroBoard.hq')}
                   </span>
                 </div>
 
                 <div className='mt-2 flex h-8 items-center gap-1.5 rounded-full bg-[#EBEBEB] px-2.5 text-[12px] font-medium text-[#737373]'>
                   <SearchIcon className='h-3.5 w-3.5' />
-                  Quick Search
+                  {t('heroBoard.quickSearch')}
                   <span className='ml-auto text-[10px]'>⌘L</span>
                 </div>
 
@@ -238,7 +240,7 @@ export function HeroBoard() {
                     const NavIcon = item.icon
                     return (
                       <div
-                        key={item.label}
+                        key={item.labelKey}
                         className={`flex h-8 items-center gap-2 rounded-[8px] px-2 text-[12px] font-medium ${
                           item.active
                             ? 'bg-[#0083FF] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]'
@@ -246,7 +248,7 @@ export function HeroBoard() {
                         }`}
                       >
                         <NavIcon className='h-3.5 w-3.5' />
-                        {item.label}
+                        {t(item.labelKey)}
                       </div>
                     )
                   })}
@@ -274,7 +276,7 @@ export function HeroBoard() {
                   <span className='grid h-4 w-4 place-items-center rounded-full bg-[#E6F3FF] text-[#0083FF]'>
                     <HomeIcon className='h-2.5 w-2.5' />
                   </span>
-                  Board team
+                  {t('heroBoard.breadcrumbTeam')}
                   <span className='text-[#D9D9D9]'>›</span>
                   <span className='grid h-4 w-4 place-items-center rounded-full bg-[#EFEFEF] text-[8px] font-semibold text-[#737373]'>
                     M
@@ -284,20 +286,20 @@ export function HeroBoard() {
                   <span className='rounded-full bg-[#EFEFEF] p-0.5 text-[#737373]'>
                     <KanbanIcon className='h-2.5 w-2.5' />
                   </span>
-                  Product launch
+                  {t('heroBoard.boardName')}
                 </div>
 
                 <div className='flex flex-wrap items-center gap-2'>
                   <div className='flex min-w-0 flex-1 items-center gap-2'>
                     <p className='truncate text-[17px] font-medium tracking-[-0.02em] sm:text-[19px]'>
-                      Product launch
+                      {t('heroBoard.boardName')}
                     </p>
                     <span className='rounded-md bg-[#F1F1F1] px-1.5 py-0.5 text-[10px] font-medium text-[#737373]'>
                       8
                     </span>
                     <span className='hidden items-center gap-1 rounded-full border border-[#EBEBEB] px-2 py-0.5 text-[10px] font-medium text-[#737373] sm:inline-flex'>
                       <span className='live-dot h-1.5 w-1.5 rounded-full bg-[#22C55E]' />
-                      Live
+                      {t('labels.live')}
                     </span>
                   </div>
                   <div className='flex items-center gap-1.5'>
@@ -309,7 +311,7 @@ export function HeroBoard() {
                     </span>
                     <span className='inline-flex h-7 items-center gap-1 rounded-[8px] bg-[#0083FF] px-2.5 text-[11px] font-medium text-white shadow-[0_1px_2px_rgba(0,0,0,0.05)]'>
                       <PlusIcon className='h-3 w-3' />
-                      New ticket
+                      {t('heroBoard.newTicket')}
                     </span>
                   </div>
                 </div>
@@ -318,13 +320,13 @@ export function HeroBoard() {
               <div className='relative grid grid-cols-3 gap-2 p-3 sm:gap-2.5 sm:p-4'>
                 {columns.map((column) => (
                   <div
-                    key={column.title}
+                    key={column.titleKey}
                     className='min-w-0 rounded-[16px] bg-[#F7F7F7] p-2 pt-2.5 sm:rounded-[18px]'
                   >
                     <div className='flex items-center justify-between gap-1 px-1'>
                       <div className='flex min-w-0 items-center gap-1.5'>
                         <p className='truncate text-[11px] font-medium sm:text-[13px]'>
-                          {column.title}
+                          {t(column.titleKey)}
                         </p>
                         <span className='text-[10px] font-medium text-[#737373] sm:text-[11px]'>
                           {column.count}
@@ -346,7 +348,9 @@ export function HeroBoard() {
                             <div className='flex min-w-0 items-center gap-1 text-[10px] font-medium text-[#737373] sm:text-[12px]'>
                               <span className='shrink-0'>{card.key}</span>
                               <span className='text-[#C4C4C4]'>›</span>
-                              <span className='truncate'>{card.area}</span>
+                              <span className='truncate'>
+                                {t(card.areaKey)}
+                              </span>
                             </div>
                             <div className='flex shrink-0 -space-x-1.5'>
                               {card.avatars.map((avatar) => (
@@ -364,7 +368,9 @@ export function HeroBoard() {
                             <span
                               className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-medium leading-[14px] sm:text-[11px] sm:leading-[16px] ${priorityClass[card.priority]}`}
                             >
-                              {card.priority}
+                              {t(
+                                `heroBoard.priority.${card.priority.toLowerCase()}`,
+                              )}
                             </span>
                             <span className='inline-flex items-center gap-1 rounded-md bg-white px-1.5 py-0.5 text-[10px] font-medium leading-[14px] text-[#737373] shadow-[inset_0_0_0_1px_#EBEBEB] sm:text-[11px] sm:leading-[16px]'>
                               <TagIcon className='h-2.5 w-2.5' />
@@ -373,10 +379,10 @@ export function HeroBoard() {
                           </div>
 
                           <p className='mt-1.5 text-[11px] font-medium leading-4 sm:text-[13px] sm:leading-[18px]'>
-                            {card.title}
+                            {t(card.titleKey)}
                           </p>
                           <p className='mt-1.5 text-[10px] font-medium leading-4 text-[#737373] sm:text-[11px]'>
-                            {card.footer}
+                            {t(card.footerKey)}
                           </p>
                         </article>
                       ))}
@@ -416,9 +422,11 @@ export function HeroBoard() {
             MT
           </span>
           <span>
-            <span className='font-semibold'>Mai</span> moved{' '}
-            <span className='text-[#0083FF] dark:text-[#3B9EFF]'>FE-79</span> to
-            In progress
+            <span className='font-semibold'>Mai</span>{' '}
+            {t('heroBoard.toast.moved', {
+              key: 'FE-79',
+              status: t('heroBoard.columns.inProgress'),
+            })}
           </span>
           <span className='live-dot ml-0.5 h-1.5 w-1.5 rounded-full bg-[#22C55E]' />
         </div>

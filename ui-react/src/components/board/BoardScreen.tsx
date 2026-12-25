@@ -1,9 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import type { DragEndEvent, DragOverEvent } from '@dnd-kit/react'
 import { api } from '@/lib/api'
 import { AppSidebar } from '@/components/layout/app-sidebar'
+import { LanguageToggle } from '@/components/layout/language-toggle'
 import { AvatarGroup } from '@/components/ui/avatar'
 import { ThemeToggle } from '@/components/theme/theme-toggle'
 import {
@@ -68,6 +70,7 @@ interface BoardScreenProps {
 }
 
 export function BoardScreen({ boardId }: BoardScreenProps) {
+  const { t } = useTranslation('board')
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { user, token, isReady, logout } = useAuth()
@@ -152,7 +155,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
         updatedAt: summary.updatedAt,
       }))
     },
-    onError: (err) => setError(getErrorMessage(err, 'Could not rename board.')),
+    onError: (err) => setError(getErrorMessage(err, t('errors.renameBoard'))),
   })
 
   const deleteBoard = useMutation({
@@ -163,7 +166,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
       void queryClient.invalidateQueries({ queryKey: ['boards'] })
       navigate('/workspace/personal', { replace: true })
     },
-    onError: (err) => setError(getErrorMessage(err, 'Could not delete board.')),
+    onError: (err) => setError(getErrorMessage(err, t('errors.deleteBoard'))),
   })
 
   const addMember = useMutation({
@@ -178,8 +181,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
       setError(null)
       patchBoard((current) => applyMemberAdded(current, member))
     },
-    onError: (err) =>
-      setError(getErrorMessage(err, 'Could not invite that user.')),
+    onError: (err) => setError(getErrorMessage(err, t('errors.inviteUser'))),
   })
 
   const removeMember = useMutation({
@@ -193,8 +195,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
       setError(null)
       patchBoard((current) => applyMemberRemoved(current, memberId))
     },
-    onError: (err) =>
-      setError(getErrorMessage(err, 'Could not remove that member.')),
+    onError: (err) => setError(getErrorMessage(err, t('errors.removeMember'))),
   })
 
   const createColumn = useMutation({
@@ -211,8 +212,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
       setError(null)
       patchBoard((current) => applyColumnUpsert(current, column))
     },
-    onError: (err) =>
-      setError(getErrorMessage(err, 'Could not create the column.')),
+    onError: (err) => setError(getErrorMessage(err, t('errors.createColumn'))),
   })
 
   const renameColumn = useMutation({
@@ -240,8 +240,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
       setError(null)
       patchBoard((current) => applyColumnRemoved(current, columnId))
     },
-    onError: (err) =>
-      setError(getErrorMessage(err, 'Could not delete the column.')),
+    onError: (err) => setError(getErrorMessage(err, t('errors.deleteColumn'))),
   })
 
   const createTask = useMutation({
@@ -284,7 +283,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
       patchBoard((current) => applyTaskUpsert(current, task))
     },
     onError: (err) =>
-      setTaskError(getErrorMessage(err, 'Could not update task.')),
+      setTaskError(getErrorMessage(err, t('errors.updateTask'))),
   })
 
   const deleteTask = useMutation({
@@ -296,8 +295,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
       setError(null)
       patchBoard((current) => applyTaskRemoved(current, taskId))
     },
-    onError: (err) =>
-      setError(getErrorMessage(err, 'Could not delete the task.')),
+    onError: (err) => setError(getErrorMessage(err, t('errors.deleteTask'))),
   })
 
   const moveTask = useMutation({
@@ -327,19 +325,14 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
           expectedVersion: input.expectedVersion,
           toColumnId: input.toColumnId,
           toIndex: input.toIndex,
-          message: getErrorMessage(err, 'Task version conflict.'),
+          message: getErrorMessage(err, t('errors.taskVersionConflict')),
         })
-        setToast(
-          getErrorMessage(
-            err,
-            'This task was changed by another user. The board has been refreshed.',
-          ),
-        )
+        setToast(getErrorMessage(err, t('errors.taskConflict')))
         refreshBoard()
         return
       }
 
-      setError(getErrorMessage(err, 'Could not move the task.'))
+      setError(getErrorMessage(err, t('errors.moveTask')))
       refreshBoard()
     },
   })
@@ -370,19 +363,14 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
         console.warn('[board] column reorder version conflict', {
           expectedVersion: input.expectedVersion,
           columnIds: input.columnIds,
-          message: getErrorMessage(err, 'Column version conflict.'),
+          message: getErrorMessage(err, t('errors.columnVersionConflict')),
         })
-        setToast(
-          getErrorMessage(
-            err,
-            'The columns were changed by another user. The board has been refreshed.',
-          ),
-        )
+        setToast(getErrorMessage(err, t('errors.columnConflict')))
         refreshBoard()
         return
       }
 
-      setError(getErrorMessage(err, 'Could not reorder the columns.'))
+      setError(getErrorMessage(err, t('errors.reorderColumns')))
       refreshBoard()
     },
   })
@@ -510,12 +498,12 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
     const name = boardNameDraft.trim()
 
     if (!name) {
-      setError('Give your board a name first.')
+      setError(t('validation.boardNameRequired'))
       return
     }
 
     if (name.length > 80) {
-      setError('Board name must be at most 80 characters.')
+      setError(t('validation.boardNameMax', { max: 80 }))
       return
     }
 
@@ -555,7 +543,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
       setError(null)
       return true
     } catch (err) {
-      setError(getErrorMessage(err, 'Could not rename the column.'))
+      setError(getErrorMessage(err, t('errors.renameColumn')))
       return false
     }
   }
@@ -599,7 +587,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
     const title = columnTitle.trim()
 
     if (!title) {
-      setError('Give the column a title first.')
+      setError(t('validation.columnTitleRequired'))
       return
     }
 
@@ -640,7 +628,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
     } catch (err) {
       return {
         ok: false,
-        error: getErrorMessage(err, 'Could not add task.'),
+        error: getErrorMessage(err, t('errors.addTask')),
       }
     }
   }
@@ -671,22 +659,19 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
       <main className='flex min-h-screen items-center justify-center bg-canvas px-4'>
         <div className='w-full max-w-md rounded-[16px] border border-border bg-surface p-7 text-center shadow-[0_1px_2px_rgba(0,0,0,0.04)]'>
           <p className='font-display text-2xl font-semibold tracking-tight text-text'>
-            Board unavailable
+            {t('errors.unavailableTitle')}
           </p>
           <h1 className='mt-2 text-xl font-semibold text-text'>
-            This board may be private or no longer exists.
+            {t('errors.unavailableDescription')}
           </h1>
           <p className='mt-2 text-sm text-text-muted'>
-            {getErrorMessage(
-              boardQuery.error,
-              'You do not have access to this board.',
-            )}
+            {getErrorMessage(boardQuery.error, t('errors.noAccess'))}
           </p>
           <Button
             className='mt-5'
             onClick={() => navigate('/workspace/personal')}
           >
-            Back to workspace
+            {t('actions.backToWorkspace')}
           </Button>
         </div>
       </main>
@@ -707,18 +692,18 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
       ? [
           {
             id: 'rename',
-            label: 'Rename board',
+            label: t('menu.renameBoard'),
             onSelect: handleRenameBoard,
           },
           {
             id: 'delete',
-            label: 'Delete board',
+            label: t('menu.deleteBoard'),
             tone: 'danger' as const,
             onSelect: handleDeleteBoard,
           },
         ]
       : []),
-    { id: 'sign-out', label: 'Sign out', onSelect: handleLogout },
+    { id: 'sign-out', label: t('actions.signOut'), onSelect: handleLogout },
   ]
 
   return (
@@ -733,7 +718,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
         <div className='fixed inset-0 z-40 lg:hidden'>
           <button
             type='button'
-            aria-label='Close navigation menu'
+            aria-label={t('aria.closeNavigationMenu')}
             className='absolute inset-0 bg-black/30 backdrop-blur-[2px]'
             onClick={() => setMobileOpen(false)}
           />
@@ -756,7 +741,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
           <div className='flex min-w-0 items-center gap-2'>
             <button
               type='button'
-              aria-label='Open navigation menu'
+              aria-label={t('aria.openNavigationMenu')}
               aria-expanded={mobileOpen}
               aria-controls='mobile-board-sidebar'
               onClick={() => setMobileOpen(true)}
@@ -767,7 +752,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
             {!sidebarOpen ? (
               <button
                 type='button'
-                aria-label='Open sidebar'
+                aria-label={t('aria.openSidebar')}
                 onClick={() => setSidebarOpen(true)}
                 className='hidden h-9 w-9 shrink-0 place-items-center rounded-[10px] border border-border bg-surface text-text-muted shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:bg-surface-sunken hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 lg:grid'
               >
@@ -776,7 +761,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
             ) : null}
 
             <nav
-              aria-label='Breadcrumb'
+              aria-label={t('aria.breadcrumb')}
               className='flex min-w-0 items-center gap-1.5 overflow-hidden text-[13px] font-medium text-text'
             >
               <Link
@@ -786,7 +771,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
                 <span className='grid h-5 w-5 place-items-center rounded-full bg-accent-soft text-accent'>
                   <LayoutGridIcon className='h-3 w-3' />
                 </span>
-                Workspaces
+                {t('nav.workspaces')}
               </Link>
               <ChevronRightIcon className='hidden h-3.5 w-3.5 shrink-0 text-border-strong sm:block' />
               <Link
@@ -796,8 +781,10 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
                 <span className='grid h-5 w-5 place-items-center rounded-full bg-accent-soft text-[10px] font-semibold text-accent'>
                   {userInitial}
                 </span>
-                <span className='hidden sm:inline'>Personal workspace</span>
-                <span className='sm:hidden'>Workspace</span>
+                <span className='hidden sm:inline'>
+                  {t('labels.personalWorkspace')}
+                </span>
+                <span className='sm:hidden'>{t('labels.workspace')}</span>
               </Link>
               <ChevronRightIcon className='h-3.5 w-3.5 shrink-0 text-border-strong' />
               <span className='flex min-w-0 items-center gap-1.5'>
@@ -821,7 +808,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
                       aria-hidden='true'
                       className='invisible col-start-1 row-start-1 overflow-hidden whitespace-pre px-2.5 text-xl font-medium tracking-[-0.02em]'
                     >
-                      {boardNameDraft || 'Board name'}
+                      {boardNameDraft || t('labels.boardName')}
                     </span>
                     <input
                       value={boardNameDraft}
@@ -840,13 +827,13 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
                       autoFocus
                       size={1}
                       maxLength={80}
-                      aria-label='Board name'
+                      aria-label={t('labels.boardName')}
                       className='col-start-1 row-start-1 h-9 w-full min-w-0 rounded-[10px] border border-accent bg-surface px-2.5 text-xl font-medium tracking-[-0.02em] text-text outline-none ring-4 ring-accent/15'
                     />
                   </div>
                   <button
                     type='submit'
-                    aria-label='Save rename'
+                    aria-label={t('boardName.save')}
                     disabled={renameBoard.isPending}
                     className='grid h-8 w-8 shrink-0 place-items-center rounded-[8px] bg-accent text-white shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:opacity-50 dark:text-[#07172b]'
                   >
@@ -861,7 +848,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
                   </button>
                   <button
                     type='button'
-                    aria-label='Cancel rename'
+                    aria-label={t('boardName.cancel')}
                     onClick={cancelEditingBoardName}
                     disabled={renameBoard.isPending}
                     className='grid h-8 w-8 shrink-0 place-items-center rounded-[8px] border border-border bg-surface text-text-muted transition hover:bg-surface-sunken hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:opacity-50'
@@ -875,7 +862,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
                     <button
                       type='button'
                       onClick={handleRenameBoard}
-                      title='Click to rename board'
+                      title={t('boardName.clickToRename')}
                       className='max-w-full cursor-text truncate rounded-md text-left transition hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40'
                     >
                       {board.name}
@@ -886,7 +873,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
                   </span>
                   {board.role ? (
                     <span className='hidden shrink-0 rounded-md border border-border px-1.5 py-0.5 text-xs font-medium capitalize text-text-muted md:inline'>
-                      {board.role}
+                      {t(`roles.${board.role}`)}
                     </span>
                   ) : null}
                   {connectionStatus ? (
@@ -902,10 +889,10 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
                         )}
                       />
                       {connectionStatus === 'connected'
-                        ? 'Live'
+                        ? t('labels.live')
                         : connectionStatus === 'connecting'
-                          ? 'Connecting'
-                          : 'Offline'}
+                          ? t('labels.connecting')
+                          : t('labels.offline')}
                     </span>
                   ) : null}
                 </>
@@ -920,23 +907,24 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
               ) : null}
               <Link
                 to='/notifications'
-                aria-label='Notifications'
+                aria-label={t('labels.notifications')}
                 className='grid h-9 w-9 place-items-center rounded-[10px] border border-border bg-surface text-text-muted shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:bg-surface-sunken hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40'
               >
                 <BellIcon className='h-4 w-4' />
               </Link>
               <ThemeToggle />
+              <LanguageToggle />
               <Button
                 size='sm'
                 onClick={() => setShareOpen(true)}
-                aria-label='Share board'
+                aria-label={t('aria.shareBoard')}
                 className='h-9 px-3.5'
               >
                 <ShareIcon className='h-4 w-4' />
-                Share
+                {t('share.button')}
               </Button>
               <Menu
-                label='Account and board actions'
+                label={t('aria.accountAndBoardActions')}
                 className='h-9 w-9 border border-border bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:bg-surface-sunken'
                 trigger={<MoreHorizontalIcon className='h-4 w-4' />}
                 items={menuItems}
@@ -955,7 +943,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
               size='sm'
               onClick={() => setError(null)}
             >
-              Dismiss
+              {t('actions.dismiss')}
             </Button>
           </div>
         ) : null}
@@ -1009,8 +997,10 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
               setDialog(null)
             }
           }}
-          title='Delete board?'
-          description={`Delete "${board.name}" and all of its cards? This cannot be undone.`}
+          title={t('dialogs.deleteBoard.title')}
+          description={t('dialogs.deleteBoard.description', {
+            name: board.name,
+          })}
           pending={deleteBoard.isPending}
           onConfirm={() => deleteBoard.mutate()}
         />
@@ -1024,8 +1014,10 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
               setDialog(null)
             }
           }}
-          title='Delete column?'
-          description={`Delete "${dialog.column.title}" and all of its cards?`}
+          title={t('dialogs.deleteColumn.title')}
+          description={t('dialogs.deleteColumn.description', {
+            title: dialog.column.title,
+          })}
           pending={deleteColumn.isPending}
           onConfirm={() =>
             deleteColumn.mutate(dialog.column.id, {
@@ -1043,8 +1035,10 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
               setDialog(null)
             }
           }}
-          title='Delete card?'
-          description={`Delete "${dialog.task.title}"? This cannot be undone.`}
+          title={t('dialogs.deleteCard.title')}
+          description={t('dialogs.deleteCard.description', {
+            title: dialog.task.title,
+          })}
           pending={deleteTask.isPending}
           onConfirm={() =>
             deleteTask.mutate(dialog.task.id, {
@@ -1062,9 +1056,11 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
               setDialog(null)
             }
           }}
-          title='Remove member?'
-          description={`Remove @${dialog.member.username} from this board?`}
-          confirmLabel='Remove'
+          title={t('dialogs.removeMember.title')}
+          description={t('dialogs.removeMember.description', {
+            username: dialog.member.username,
+          })}
+          confirmLabel={t('actions.remove')}
           pending={removeMember.isPending}
           onConfirm={() =>
             removeMember.mutate(dialog.member.id, {
@@ -1098,7 +1094,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
 
       {toast ? (
         <Toast
-          title='Board changed'
+          title={t('toast.title')}
           testId='board-conflict-toast'
           onDismiss={() => setToast(null)}
         >

@@ -1,0 +1,37 @@
+{
+  "profilePage": {
+    "description": "How you appear to teammates on boards you share.",
+    "joined": "Joined {{date}}",
+    "displayName": "Display name",
+    "username": "Username",
+    "editingUnavailableTitle": "Profile editing is not available",
+    "editingUnavailableDescription": "The current backend does not support editing your display name, biography or uploading an avatar image. Those controls are hidden until the API supports them.",
+    "accountSettings": "Account settings"
+  },
+  "accountPage": {
+    "description": "Manage your sign-in identity, appearance and session.",
+    "detailsTitle": "Account details",
+    "detailsDescription": "Your account uses a username to sign in. Email addresses are not stored by the current backend.",
+    "username": "Username",
+    "fullName": "Full name",
+    "security": "Security",
+    "securityDescription": "Password changes and account deletion are not supported by the current backend, so those controls are hidden. The demo account cannot change its password, email or delete itself.",
+    "appearance": "Appearance",
+    "appearanceDescription": "Choose how TaskFlow looks on this device.",
+    "theme": {
+      "light": {
+        "label": "Light",
+        "description": "Bright surface with dark text."
+      },
+      "dark": {
+        "label": "Dark",
+        "description": "Low-light surface with light text."
+      }
+    },
+    "active": "Active"
+  },
+  "notFoundPage": {
+    "title": "Page not found",
+    "description": "The page you were looking for does not exist or may have moved. Head back home or jump into your workspace."
+  }
+}

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { HeroBoard } from '@/components/marketing/hero-board'
 import { HeroScene } from '@/components/marketing/hero-scene'
@@ -14,44 +15,26 @@ import {
   ShareIcon,
   SparklesIcon,
 } from '@/components/ui/icons'
-import { TEMPLATES, templateCardCount } from '@/features/templates/catalog'
+import { getTemplates, templateCardCount } from '@/features/templates/catalog'
 import { getErrorMessage } from '@/lib/errors'
 import { useAuth } from '@/providers/AuthProvider'
 
 const features = [
-  {
-    icon: RefreshIcon,
-    title: 'Boards that stay in sync',
-    description:
-      'Changes stream over Socket.IO so everyone looking at a board sees new cards, columns and moves as they happen.',
-  },
-  {
-    icon: GripVerticalIcon,
-    title: 'Drag, drop, done',
-    description:
-      'Reorder columns and move cards between lists with optimistic updates and conflict detection when two people edit at once.',
-  },
-  {
-    icon: ShareIcon,
-    title: 'Share by username',
-    description:
-      'Invite teammates to a board by username and manage their access from the share dialog or Members page.',
-  },
-  {
-    icon: SparklesIcon,
-    title: 'Start from a template',
-    description:
-      'Create a ready-made board with columns and starter cards for launches, sprints, study plans and more.',
-  },
-]
+  { icon: RefreshIcon, key: 'sync' },
+  { icon: GripVerticalIcon, key: 'drag' },
+  { icon: ShareIcon, key: 'share' },
+  { icon: SparklesIcon, key: 'templates' },
+] as const
 
 const previewColumns = [
-  ['Backlog', ['bg-[#B7DCFF]', 'bg-[#FFEFA8]']],
-  ['In progress', ['bg-[#FFEFA8]', 'bg-[#FFCCD2]']],
-  ['Done', ['bg-[#B7DCFF]', 'bg-[#DCEFE3]']],
+  ['backlog', ['bg-[#B7DCFF]', 'bg-[#FFEFA8]']],
+  ['inProgress', ['bg-[#FFEFA8]', 'bg-[#FFCCD2]']],
+  ['done', ['bg-[#B7DCFF]', 'bg-[#DCEFE3]']],
 ] as const
 
 export function HomePage() {
+  const { t } = useTranslation('home')
+  const { t: tTemplates } = useTranslation('templates')
   const { user, isReady, login } = useAuth()
   const navigate = useNavigate()
   const [demoPending, setDemoPending] = useState(false)
@@ -65,20 +48,15 @@ export function HomePage() {
       await login('alice', 'password123')
       navigate('/workspaces')
     } catch (err) {
-      setDemoError(
-        getErrorMessage(
-          err,
-          'Could not sign in to the demo account. Make sure the API is running and seeded.',
-        ),
-      )
+      setDemoError(getErrorMessage(err, t('hero.demoError')))
     } finally {
       setDemoPending(false)
     }
   }
 
-  const featuredTemplates = TEMPLATES.filter(
-    (template) => template.featured,
-  ).slice(0, 3)
+  const featuredTemplates = getTemplates(tTemplates)
+    .filter((template) => template.featured)
+    .slice(0, 3)
 
   return (
     <div className='bg-white dark:bg-canvas'>
@@ -93,20 +71,18 @@ export function HomePage() {
           <div className='hero-rise'>
             <span className='inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 text-[13px] font-medium text-text-muted'>
               <span className='live-dot h-1.5 w-1.5 rounded-full bg-accent' />
-              Realtime kanban boards
+              {t('hero.eyebrow')}
             </span>
           </div>
 
           <h1 className='hero-rise hero-rise-1 mt-6 max-w-[13ch] text-[clamp(2.9rem,7vw,4.9rem)] font-semibold leading-[0.98] tracking-[-0.045em] text-text'>
-            Move work forward, together.
+            {t('hero.title')}
           </h1>
 
           <div className='hero-rise hero-rise-2 mt-7 grid gap-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end'>
             <div className='max-w-xl'>
               <p className='text-lg leading-8 text-text-muted'>
-                TaskFlow is a focused kanban board with live updates, drag and
-                drop columns and simple board sharing. Open the demo to try a
-                seeded board right away.
+                {t('hero.description')}
               </p>
 
               {demoError ? (
@@ -116,7 +92,7 @@ export function HomePage() {
               ) : null}
               {!isReady || !user ? (
                 <p className='mt-3 text-[13px] text-text-muted'>
-                  Demo credentials: alice / password123. No sign-up required.
+                  {t('hero.demoCredentials')}
                 </p>
               ) : null}
             </div>
@@ -127,7 +103,7 @@ export function HomePage() {
                   to='/workspaces'
                   className='inline-flex h-11 items-center justify-center rounded-[10px] bg-accent px-5 text-sm font-medium text-white shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-offset-2 dark:text-[#07172b]'
                 >
-                  Open your workspaces
+                  {t('hero.openWorkspaces')}
                 </Link>
               ) : (
                 <>
@@ -137,13 +113,13 @@ export function HomePage() {
                     disabled={!isReady || demoPending}
                     className='h-11 px-5 text-sm'
                   >
-                    Try the demo account
+                    {t('hero.tryDemo')}
                   </Button>
                   <Link
                     to='/register'
                     className='inline-flex h-11 items-center justify-center rounded-[10px] border border-border bg-surface px-5 text-sm font-medium text-text shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40'
                   >
-                    Create an account
+                    {t('actions.createAccount')}
                   </Link>
                 </>
               )}
@@ -151,7 +127,7 @@ export function HomePage() {
                 to='/templates'
                 className='inline-flex h-11 items-center justify-center px-2 text-sm font-medium text-accent underline-offset-4 transition hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40'
               >
-                Browse templates
+                {t('actions.browseTemplates')}
               </Link>
             </div>
           </div>
@@ -160,8 +136,7 @@ export function HomePage() {
         <div className='relative z-10 mx-auto w-full max-w-[1280px] px-4 pb-6 sm:px-6'>
           <figure className='hero-rise hero-rise-3 relative z-10'>
             <figcaption className='sr-only'>
-              Preview of a TaskFlow board with Backlog, In progress and Done
-              columns, priority labels and live collaborator cursor
+              {t('preview.figcaption')}
             </figcaption>
             <HeroBoard />
           </figure>
@@ -178,11 +153,10 @@ export function HomePage() {
               id='features-heading'
               className='max-w-[17ch] text-[clamp(1.9rem,3.6vw,2.75rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-text'
             >
-              Everything a small team needs on one board
+              {t('features.title')}
             </h2>
             <p className='max-w-md text-base leading-7 text-text-muted lg:justify-self-end'>
-              No inflated counters or made-up reviews. Just the workflows built
-              into this project, ready to use.
+              {t('features.description')}
             </p>
           </div>
 
@@ -191,16 +165,16 @@ export function HomePage() {
               const FeatureIcon = feature.icon
 
               return (
-                <article key={feature.title} className='flex gap-3.5'>
+                <article key={feature.key} className='flex gap-3.5'>
                   <span className='grid h-10 w-10 shrink-0 place-items-center rounded-[10px] border border-border bg-surface text-accent shadow-[0_1px_2px_rgba(0,0,0,0.04)]'>
                     <FeatureIcon className='h-[18px] w-[18px]' />
                   </span>
                   <div>
                     <h3 className='text-base font-medium tracking-[-0.01em] text-text'>
-                      {feature.title}
+                      {t(`features.${feature.key}.title`)}
                     </h3>
                     <p className='mt-1 max-w-md text-sm leading-6 text-text-muted'>
-                      {feature.description}
+                      {t(`features.${feature.key}.description`)}
                     </p>
                   </div>
                 </article>
@@ -222,18 +196,17 @@ export function HomePage() {
               id='templates-heading'
               className='text-[clamp(1.9rem,3.6vw,2.75rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-text'
             >
-              Start with a board that is already shaped
+              {t('templates.title')}
             </h2>
             <p className='mt-3 max-w-xl text-base leading-7 text-text-muted'>
-              Pick a template, name it and TaskFlow creates the columns and
-              starter cards for you.
+              {t('templates.description')}
             </p>
           </div>
           <Link
             to='/templates'
             className='shrink-0 text-sm font-medium text-accent underline-offset-4 hover:underline'
           >
-            Browse all templates
+            {t('templates.browseAll')}
           </Link>
         </div>
 
@@ -254,13 +227,13 @@ export function HomePage() {
                   </span>
                 </div>
                 <div className='grid grid-cols-3 gap-2'>
-                  {previewColumns.map(([columnTitle, dots]) => (
+                  {previewColumns.map(([columnKey, dots]) => (
                     <div
-                      key={columnTitle}
+                      key={columnKey}
                       className='rounded-[10px] bg-surface p-2 shadow-[0_1px_1px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.03] dark:ring-white/[0.06]'
                     >
                       <p className='truncate text-[9px] font-medium text-text-muted'>
-                        {columnTitle}
+                        {t(`preview.columns.${columnKey}`)}
                       </p>
                       <div className='mt-1.5 space-y-1.5'>
                         {dots.map((dot) => (
@@ -283,7 +256,7 @@ export function HomePage() {
 
               <div className='flex flex-1 flex-col px-3 pb-3 pt-4'>
                 <Badge tone='accent' className='self-start'>
-                  {template.category}
+                  {tTemplates(`categories.${template.category}`)}
                 </Badge>
                 <h3 className='mt-2.5 text-lg font-medium tracking-[-0.015em] text-text group-hover:text-accent'>
                   {template.name}
@@ -292,8 +265,8 @@ export function HomePage() {
                   {template.description}
                 </p>
                 <p className='mt-4 text-xs font-medium text-text-muted'>
-                  {template.columns.length} columns ·{' '}
-                  {templateCardCount(template)} cards
+                  {t('counts.columns', { count: template.columns.length })} ·{' '}
+                  {t('counts.cards', { count: templateCardCount(template) })}
                 </p>
               </div>
             </Link>
@@ -320,11 +293,10 @@ export function HomePage() {
           <div className='relative z-10 flex flex-col items-start justify-between gap-7 lg:flex-row lg:items-center'>
             <div className='max-w-2xl'>
               <h2 className='text-[clamp(1.9rem,3.6vw,2.75rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-white'>
-                Ready to open a board?
+                {t('cta.title')}
               </h2>
               <p className='mt-3 max-w-lg text-base leading-7 text-white/85'>
-                Try the demo account, or create an account and start from a
-                blank board or template.
+                {t('cta.description')}
               </p>
             </div>
             <div className='flex flex-wrap gap-2.5'>
@@ -333,7 +305,7 @@ export function HomePage() {
                   to='/workspaces'
                   className='inline-flex h-11 items-center justify-center rounded-[10px] bg-white px-5 text-sm font-medium text-[#0a0a0a] shadow-[0_1px_2px_rgba(0,0,0,0.08)] transition hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60'
                 >
-                  Open workspaces
+                  {t('actions.openWorkspaces')}
                 </Link>
               ) : (
                 <>
@@ -341,13 +313,13 @@ export function HomePage() {
                     to='/register'
                     className='inline-flex h-11 items-center justify-center rounded-[10px] bg-white px-5 text-sm font-medium text-[#0a0a0a] shadow-[0_1px_2px_rgba(0,0,0,0.08)] transition hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60'
                   >
-                    Create an account
+                    {t('actions.createAccount')}
                   </Link>
                   <Link
                     to='/login'
                     className='inline-flex h-11 items-center justify-center rounded-[10px] border border-white/45 px-5 text-sm font-medium text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60'
                   >
-                    Sign in
+                    {t('actions.signIn')}
                   </Link>
                 </>
               )}

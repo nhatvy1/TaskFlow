@@ -1,0 +1,103 @@
+{
+  "aria": {
+    "closeNavigationMenu": "Đóng menu điều hướng",
+    "openNavigationMenu": "Mở menu điều hướng",
+    "openSidebar": "Mở thanh bên",
+    "breadcrumb": "Đường dẫn",
+    "shareBoard": "Chia sẻ bảng",
+    "accountAndBoardActions": "Tài khoản và thao tác bảng",
+    "dragColumn": "Kéo {{title}}",
+    "columnActions": "Thao tác cột {{column}}",
+    "addCardToColumn": "Thêm thẻ vào {{column}}",
+    "cardTitleForColumn": "Tiêu đề thẻ cho {{column}}",
+    "dragTask": "Kéo {{title}}",
+    "taskActions": "Thao tác thẻ {{title}}"
+  },
+  "errors": {
+    "renameBoard": "Không thể đổi tên bảng.",
+    "deleteBoard": "Không thể xóa bảng.",
+    "inviteUser": "Không thể mời người dùng đó.",
+    "removeMember": "Không thể xóa thành viên đó.",
+    "createColumn": "Không thể tạo cột.",
+    "renameColumn": "Không thể đổi tên cột.",
+    "deleteColumn": "Không thể xóa cột.",
+    "updateTask": "Không thể cập nhật thẻ.",
+    "deleteTask": "Không thể xóa thẻ.",
+    "moveTask": "Không thể di chuyển thẻ.",
+    "taskConflict": "Thẻ này đã được người khác thay đổi. Bảng đã được làm mới.",
+    "taskVersionConflict": "Xung đột phiên bản thẻ.",
+    "reorderColumns": "Không thể sắp xếp lại các cột.",
+    "columnConflict": "Các cột đã được người khác thay đổi. Bảng đã được làm mới.",
+    "columnVersionConflict": "Xung đột phiên bản cột.",
+    "addTask": "Không thể thêm thẻ.",
+    "unavailableTitle": "Không thể xem bảng",
+    "unavailableDescription": "Bảng này có thể ở chế độ riêng tư hoặc không còn tồn tại.",
+    "noAccess": "Bạn không có quyền truy cập bảng này."
+  },
+  "boardName": {
+    "save": "Lưu tên mới",
+    "cancel": "Hủy đổi tên",
+    "clickToRename": "Nhấn để đổi tên bảng"
+  },
+  "menu": {
+    "renameBoard": "Đổi tên bảng",
+    "deleteBoard": "Xóa bảng",
+    "renameColumn": "Đổi tên cột",
+    "moveLeft": "Di chuyển sang trái",
+    "moveRight": "Di chuyển sang phải",
+    "deleteColumn": "Xóa cột",
+    "editCard": "Sửa thẻ",
+    "deleteCard": "Xóa thẻ"
+  },
+  "column": {
+    "titleLabel": "Tên cột",
+    "saveName": "Lưu tên cột",
+    "cancelRename": "Hủy đổi tên cột",
+    "dragToMove": "Kéo để di chuyển cột",
+    "addCard": "Thêm thẻ",
+    "dropCards": "Thả thẻ vào đây",
+    "cardTitlePlaceholder": "Nhập tiêu đề thẻ…",
+    "addCardSubmit": "Thêm thẻ",
+    "cancelAddCard": "Hủy thêm thẻ",
+    "addColumn": "Thêm cột"
+  },
+  "card": {
+    "eyebrowCreate": "Thẻ mới",
+    "eyebrowEdit": "Sửa thẻ",
+    "titleCreate": "Thêm thẻ",
+    "titleEdit": "Cập nhật thẻ này",
+    "createSubmit": "Tạo thẻ",
+    "saveSubmit": "Lưu thay đổi",
+    "titleLabel": "Tiêu đề",
+    "titlePlaceholder": "Viết tiêu đề thẻ",
+    "descriptionLabel": "Mô tả",
+    "descriptionPlaceholder": "Thêm ngữ cảnh (không bắt buộc)"
+  },
+  "share": {
+    "button": "Chia sẻ",
+    "title": "Chia sẻ bảng",
+    "inviteLabel": "Mời bằng tên đăng nhập",
+    "invitePlaceholder": "đồng đội"
+  },
+  "dialogs": {
+    "deleteBoard": {
+      "title": "Xóa bảng?",
+      "description": "Xóa \"{{name}}\" và tất cả thẻ trong đó? Không thể hoàn tác."
+    },
+    "deleteColumn": {
+      "title": "Xóa cột?",
+      "description": "Xóa \"{{title}}\" và tất cả thẻ trong đó?"
+    },
+    "deleteCard": {
+      "title": "Xóa thẻ?",
+      "description": "Xóa \"{{title}}\"? Không thể hoàn tác."
+    },
+    "removeMember": {
+      "title": "Xóa thành viên?",
+      "description": "Xóa @{{username}} khỏi bảng này?"
+    }
+  },
+  "toast": {
+    "title": "Bảng đã thay đổi"
+  }
+}

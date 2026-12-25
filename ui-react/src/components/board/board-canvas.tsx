@@ -1,6 +1,7 @@
 import { DragDropProvider } from '@dnd-kit/react'
 import type { DragEndEvent, DragOverEvent } from '@dnd-kit/react'
 import type { FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { BoardColumn as BoardColumnType, BoardTask } from '@/lib/types'
 import { Button } from '@/components/ui/button'
 import { PlusIcon } from '@/components/ui/icons'
@@ -45,6 +46,8 @@ export function BoardCanvas({
   onCreateColumn: (event: FormEvent<HTMLFormElement>) => void
   createPending: boolean
 }) {
+  const { t } = useTranslation('board')
+
   return (
     <DragDropProvider
       onDragStart={onDragStart}
@@ -79,13 +82,13 @@ export function BoardCanvas({
                 onChange={(event) => onColumnTitleChange(event.target.value)}
                 maxLength={80}
                 autoFocus
-                aria-label='Column title'
-                placeholder='Column title'
+                aria-label={t('column.titleLabel')}
+                placeholder={t('column.titleLabel')}
                 className='h-9 w-full rounded-[10px] border border-border bg-surface px-3 text-sm text-text outline-none transition placeholder:text-text-muted/60 focus:border-accent focus:ring-4 focus:ring-accent/15'
               />
               <div className='mt-2.5 flex gap-2'>
                 <Button type='submit' size='sm' loading={createPending}>
-                  Add column
+                  {t('column.addColumn')}
                 </Button>
                 <Button
                   type='button'
@@ -93,7 +96,7 @@ export function BoardCanvas({
                   variant='secondary'
                   onClick={onCancelAddColumn}
                 >
-                  Cancel
+                  {t('actions.cancel')}
                 </Button>
               </div>
             </form>
@@ -104,7 +107,7 @@ export function BoardCanvas({
               className='flex h-11 w-full items-center gap-2 rounded-[20px] border border-dashed border-border-strong bg-surface-sunken/60 px-4 text-left text-sm font-medium text-text-muted transition hover:bg-surface-sunken hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40'
             >
               <PlusIcon className='h-4 w-4' />
-              Add column
+              {t('column.addColumn')}
             </button>
           )}
         </div>

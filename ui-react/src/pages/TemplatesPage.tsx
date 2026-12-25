@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { Link } from 'react-router-dom'
 import { BrandMarkScene } from '@/components/marketing/brand-mark-scene'
@@ -10,19 +11,27 @@ import {
   CATEGORY_BY_SLUG,
   CATEGORY_SLUGS,
   TEMPLATE_CATEGORIES,
-  TEMPLATES,
+  getTemplates,
   templateCardCount,
+  type BoardTemplate,
   type TemplateCategory,
 } from '@/features/templates/catalog'
 
-function matchesQuery(template: (typeof TEMPLATES)[number], query: string) {
+function matchesQuery(
+  template: BoardTemplate,
+  query: string,
+  categoryLabel: string,
+) {
   const haystack = [
     template.name,
     template.description,
     template.category,
+    categoryLabel,
     ...template.columns.map((column) => column.title),
     ...template.columns.flatMap((column) =>
-      column.tasks.map((task) => task.title),
+      column.tasks.flatMap((task) =>
+        task.description ? [task.title, task.description] : [task.title],
+      ),
     ),
   ]
     .join(' ')
@@ -32,11 +41,13 @@ function matchesQuery(template: (typeof TEMPLATES)[number], query: string) {
 }
 
 export function TemplatesPage() {
+  const { t } = useTranslation('templates')
   const [searchParams, setSearchParams] = useSearchParams()
   const query = searchParams.get('q') ?? ''
   const categoryParam = searchParams.get('category') ?? ''
   const activeCategory = CATEGORY_BY_SLUG[categoryParam] ?? null
   const normalizedQuery = query.trim().toLowerCase()
+  const templates = getTemplates(t)
 
   function updateParams(update: (next: URLSearchParams) => void) {
     const next = new URLSearchParams(searchParams)
@@ -68,11 +79,16 @@ export function TemplatesPage() {
     setSearchParams({}, { replace: true })
   }
 
-  const filtered = TEMPLATES.filter((template) => {
+  const filtered = templates.filter((template) => {
     const categoryMatch =
       !activeCategory || template.category === activeCategory
     const queryMatch =
-      !normalizedQuery || matchesQuery(template, normalizedQuery)
+      !normalizedQuery ||
+      matchesQuery(
+        template,
+        normalizedQuery,
+        t(`categories.${template.category}`),
+      )
     return categoryMatch && queryMatch
   })
 
@@ -82,15 +98,13 @@ export function TemplatesPage() {
         <div className='max-w-3xl'>
           <span className='inline-flex items-center gap-2 text-[13px] font-medium text-text-muted'>
             <span className='h-1.5 w-1.5 rounded-full bg-accent' />
-            Templates
+            {t('eyebrow')}
           </span>
           <h1 className='mt-3 max-w-[18ch] text-[clamp(2rem,4.4vw,3rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-text'>
-            Start with a ready-shaped board
+            {t('title')}
           </h1>
           <p className='mt-3 max-w-xl text-base leading-7 text-text-muted'>
-            Choose a template for your team, sprint, study plan or personal
-            week. Each one creates real columns and starter cards in your
-            workspace.
+            {t('description')}
           </p>
         </div>
         <BrandMarkScene className='hidden h-36 w-36 shrink-0 sm:block lg:h-44 lg:w-44' />
@@ -99,17 +113,17 @@ export function TemplatesPage() {
       <div className='mt-8 rounded-[16px] border border-border bg-surface p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-5'>
         <div className='max-w-xl'>
           <Input
-            label='Search templates'
+            label={t('search.label')}
             type='search'
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder='Search by name, column or card'
+            placeholder={t('search.placeholder')}
           />
         </div>
 
         <div className='mt-4'>
           <p className='mb-2 text-[13px] font-medium text-text'>
-            Filter by category
+            {t('filters.label')}
           </p>
           <div className='flex flex-wrap gap-2'>
             <button
@@ -122,7 +136,7 @@ export function TemplatesPage() {
                   : 'border-border bg-surface text-text-muted hover:bg-surface-sunken hover:text-text'
               }`}
             >
-              All categories
+              {t('filters.all')}
             </button>
             {TEMPLATE_CATEGORIES.map((category) => (
               <button
@@ -136,7 +150,7 @@ export function TemplatesPage() {
                     : 'border-border bg-surface text-text-muted hover:bg-surface-sunken hover:text-text'
                 }`}
               >
-                {category}
+                {t(`categories.${category}`)}
               </button>
             ))}
           </div>
@@ -144,13 +158,22 @@ export function TemplatesPage() {
 
         <div className='mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3.5 text-[13px] text-text-muted'>
           <p aria-live='polite'>
-            Showing {filtered.length} of {TEMPLATES.length} templates
-            {activeCategory ? ` in ${activeCategory}` : ''}
-            {query.trim() ? ` for “${query.trim()}”` : ''}.
+            {t('results.showing', {
+              shown: filtered.length,
+              total: templates.length,
+              category: activeCategory
+                ? t('results.inCategory', {
+                    category: t(`categories.${activeCategory}`),
+                  })
+                : '',
+              query: query.trim()
+                ? t('results.forQuery', { query: query.trim() })
+                : '',
+            })}
           </p>
           {activeCategory || query ? (
             <Button variant='ghost' size='sm' onClick={clearFilters}>
-              Clear filters
+              {t('actions.clearFilters')}
             </Button>
           ) : null}
         </div>
@@ -160,11 +183,11 @@ export function TemplatesPage() {
         <div className='mt-8'>
           <EmptyState
             icon={<SearchIcon className='h-5 w-5' />}
-            title='No templates match those filters'
-            description='Try a broader search or choose another category to see more boards.'
+            title={t('empty.title')}
+            description={t('empty.description')}
             action={
               <Button variant='secondary' onClick={clearFilters}>
-                Clear filters
+                {t('actions.clearFilters')}
               </Button>
             }
           />
@@ -184,7 +207,7 @@ export function TemplatesPage() {
               >
                 <div className='mb-2 flex items-center justify-between px-0.5'>
                   <span className='text-[10px] font-medium text-text-muted'>
-                    Board preview
+                    {t('card.boardPreview')}
                   </span>
                   <span className='flex gap-1'>
                     <span className='h-1.5 w-1.5 rounded-full bg-border-strong' />
@@ -225,9 +248,11 @@ export function TemplatesPage() {
 
               <div className='flex flex-1 flex-col px-3 pb-3 pt-4'>
                 <div className='flex items-center justify-between gap-2'>
-                  <Badge tone='accent'>{template.category}</Badge>
+                  <Badge tone='accent'>
+                    {t(`categories.${template.category}`)}
+                  </Badge>
                   {template.featured ? (
-                    <Badge tone='neutral'>Featured</Badge>
+                    <Badge tone='neutral'>{t('card.featured')}</Badge>
                   ) : null}
                 </div>
                 <h2 className='mt-2.5 text-base font-medium tracking-[-0.01em] text-text group-hover:text-accent'>
@@ -247,8 +272,8 @@ export function TemplatesPage() {
                   ))}
                 </div>
                 <p className='mt-3.5 text-xs font-medium text-text-muted'>
-                  {template.columns.length} columns ·{' '}
-                  {templateCardCount(template)} cards
+                  {t('counts.columns', { count: template.columns.length })} ·{' '}
+                  {t('counts.cards', { count: templateCardCount(template) })}
                 </p>
               </div>
             </Link>

@@ -1,0 +1,83 @@
+{
+  "pipeline": {
+    "badge": "Cách quy trình vận hành",
+    "heading": "Theo dõi một thẻ từ ý tưởng đến khi hoàn thành",
+    "introReduced": "Ba cột, một dòng chảy: thẻ đi từ Hàng chờ qua Đang làm đến Hoàn tất.",
+    "introNormal": "Cuộn tiếp — camera lướt dọc theo bảng trong khi thẻ di chuyển từ Hàng chờ đến Hoàn tất.",
+    "steps": {
+      "backlog": {
+        "label": "01 · Hàng chờ",
+        "title": "Ghi lại mọi ý tưởng trước khi bị bỏ quên",
+        "description": "Việc mới đáp xuống Hàng chờ với mức ưu tiên và tiêu đề rõ ràng. Cuộn tiếp để nhấc một thẻ lên và mang nó tiến về phía trước."
+      },
+      "inProgress": {
+        "label": "02 · Đang làm",
+        "title": "Kéo một thẻ — ai cũng thấy nó di chuyển",
+        "description": "Thẻ di chuyển giữa các cột theo thời gian thực. Đồng đội đang xem cùng một bảng nhận cập nhật ngay lập tức, kèm phát hiện xung đột khi hai người cùng chỉnh sửa."
+      },
+      "done": {
+        "label": "03 · Hoàn tất",
+        "title": "Khép vòng lặp và giữ trọn ngữ cảnh",
+        "description": "Thẻ hoàn thành vẫn giữ mô tả, mức ưu tiên và người phụ trách, để sprint tiếp theo bắt đầu từ những gì đã thực sự hoàn tất."
+      }
+    }
+  },
+  "heroBoard": {
+    "hq": "HQ",
+    "quickSearch": "Tìm nhanh",
+    "newTicket": "Thẻ mới",
+    "boardName": "Ra mắt sản phẩm",
+    "breadcrumbTeam": "Nhóm bảng",
+    "nav": {
+      "projectBoard": "Bảng dự án"
+    },
+    "columns": {
+      "backlog": "Hàng chờ",
+      "inProgress": "Đang làm",
+      "done": "Hoàn tất"
+    },
+    "priority": {
+      "low": "Thấp",
+      "medium": "Trung bình",
+      "high": "Cao",
+      "urgent": "Khẩn cấp"
+    },
+    "areas": {
+      "projectBoard": "Bảng dự án",
+      "activityApi": "API hoạt động",
+      "agentProgress": "Tiến độ tác nhân",
+      "darkMode": "Chế độ tối",
+      "avatars": "Ảnh đại diện",
+      "studioCanvas": "Canvas studio"
+    },
+    "cards": {
+      "savedViews": {
+        "title": "Thêm chế độ xem đã lưu cho từng nhóm dự án",
+        "footer": "Từ 13/09"
+      },
+      "auditTrail": {
+        "title": "Ghi lại lịch sử kiểm toán cho hành động của tác nhân",
+        "footer": "Từ 12/09"
+      },
+      "nestedTaskGroups": {
+        "title": "Tạo hiệu ứng cho nhóm công việc lồng nhau khi dữ liệu truyền về",
+        "footer": "Từ 9/09"
+      },
+      "chartContrast": {
+        "title": "Tinh chỉnh độ tương phản biểu đồ trên thẻ bảng điều khiển tối",
+        "footer": "Từ 8/09"
+      },
+      "avatarGroups": {
+        "title": "Phát hành cụm ảnh đại diện chồng lên nhau cho thẻ",
+        "footer": "Hoàn tất 6/09"
+      },
+      "screensAligned": {
+        "title": "Giữ các màn hình được tạo luôn thẳng hàng khi thu phóng",
+        "footer": "Hoàn tất 5/09"
+      }
+    },
+    "toast": {
+      "moved": "đã chuyển {{key}} sang {{status}}"
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "appShell": {
+    "closeNavigationMenu": "Đóng menu điều hướng",
+    "openNavigationMenu": "Mở menu điều hướng",
+    "openSidebar": "Mở thanh bên",
+    "accountMenu": "Menu tài khoản"
+  },
+  "appSidebar": {
+    "signedIn": "Đã đăng nhập",
+    "collapseSidebar": "Thu gọn thanh bên",
+    "navigationLabel": "Điều hướng ứng dụng",
+    "tagline": "TaskFlow · bảng thời gian thực"
+  },
+  "quickSearch": {
+    "ariaLabel": "Tìm nhanh bảng",
+    "placeholder": "Tìm nhanh",
+    "searching": "Đang tìm bảng…",
+    "noBoards": "Chưa có bảng nào",
+    "noMatches": "Không có bảng khớp “{{query}}”"
+  },
+  "marketingLayout": {
+    "primaryNav": "Điều hướng chính",
+    "mobileNav": "Điều hướng di động",
+    "toggleNavigationMenu": "Bật/tắt menu điều hướng",
+    "getStarted": "Bắt đầu",
+    "footer": {
+      "heading": "Giữ nhịp công việc luôn chuyển động",
+      "description": "TaskFlow là bảng kanban thời gian thực dành cho những đội nhóm tập trung.",
+      "github": "GitHub"
+    }
+  },
+  "authLayout": {
+    "badge": "Bảng kanban thời gian thực",
+    "heading": "Cách nhẹ nhàng hơn để lên kế hoạch, theo dõi và hoàn tất công việc của đội nhóm.",
+    "description": "Bảng luôn đồng bộ khi công việc di chuyển. Kéo thả thẻ, mời đồng đội và giữ mọi dự án hiển rõ trong một nơi tập trung.",
+    "boardName": "Ra mắt sản phẩm",
+    "footer": "Dành cho những đội nhóm nhỏ thích thấy công việc chuyển động.",
+    "priority": {
+      "low": "Thấp",
+      "medium": "Trung bình",
+      "high": "Cao"
+    },
+    "columns": {
+      "backlog": "Hàng chờ",
+      "inProgress": "Đang làm",
+      "done": "Hoàn tất"
+    },
+    "cards": {
+      "outlineLaunchGoals": "Vạch ra mục tiêu ra mắt",
+      "collectBetaFeedback": "Thu thập phản hồi bản beta",
+      "writeReleaseNotes": "Viết ghi chú phát hành",
+      "publishRoadmap": "Công bố lộ trình",
+      "inviteTheTeam": "Mời cả nhóm tham gia"
+    },
+    "meta": {
+      "twoComments": "2 bình luận",
+      "since12Sep": "Từ 12/09",
+      "inReview": "Đang duyệt",
+      "completed": "Đã xong",
+      "threeMembers": "3 thành viên"
+    }
+  }
+}

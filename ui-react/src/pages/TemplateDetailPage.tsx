@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -9,8 +10,8 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Input } from '@/components/ui/input'
 import { createBoardFromTemplate } from '@/features/templates/apply-template'
 import {
-  TEMPLATES,
   findTemplate,
+  getTemplates,
   templateCardCount,
   type BoardTemplate,
 } from '@/features/templates/catalog'
@@ -20,6 +21,7 @@ import { useAuth } from '@/providers/AuthProvider'
 import { ArrowLeftIcon, SearchIcon } from '@/components/ui/icons'
 
 function TemplateDetailContent({ template }: { template: BoardTemplate }) {
+  const { t } = useTranslation('templates')
   const { user } = useAuth()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -37,12 +39,7 @@ function TemplateDetailContent({ template }: { template: BoardTemplate }) {
       navigate(`/boards/${board.id}`)
     },
     onError: (err) => {
-      setServerError(
-        getErrorMessage(
-          err,
-          'Could not create the board from this template. Please try again.',
-        ),
-      )
+      setServerError(getErrorMessage(err, t('detail.createError')))
       void queryClient.invalidateQueries({ queryKey: ['boards'] })
       void queryClient.invalidateQueries({ queryKey: ['workspace'] })
     },
@@ -67,12 +64,12 @@ function TemplateDetailContent({ template }: { template: BoardTemplate }) {
     const name = boardName.trim()
 
     if (!name) {
-      setFieldError('Give your board a name first.')
+      setFieldError(t('validation.boardNameRequired'))
       return
     }
 
     if (name.length > 80) {
-      setFieldError('Board name must be at most 80 characters.')
+      setFieldError(t('validation.boardNameMax', { max: 80 }))
       return
     }
 
@@ -81,12 +78,13 @@ function TemplateDetailContent({ template }: { template: BoardTemplate }) {
     createBoard.mutate(name)
   }
 
+  const templates = getTemplates(t)
   const related = [
-    ...TEMPLATES.filter(
+    ...templates.filter(
       (item) =>
         item.category === template.category && item.slug !== template.slug,
     ),
-    ...TEMPLATES.filter((item) => item.category !== template.category),
+    ...templates.filter((item) => item.category !== template.category),
   ].slice(0, 3)
 
   return (
@@ -96,12 +94,12 @@ function TemplateDetailContent({ template }: { template: BoardTemplate }) {
         className='inline-flex items-center gap-2 text-[13px] font-medium text-text-muted transition hover:text-text'
       >
         <ArrowLeftIcon className='h-4 w-4' />
-        All templates
+        {t('detail.allTemplates')}
       </Link>
 
       <div className='mt-5 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]'>
         <div>
-          <Badge tone='accent'>{template.category}</Badge>
+          <Badge tone='accent'>{t(`categories.${template.category}`)}</Badge>
           <h1 className='mt-3 max-w-[16ch] text-[clamp(2rem,4.4vw,3rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-text'>
             {template.name}
           </h1>
@@ -109,8 +107,12 @@ function TemplateDetailContent({ template }: { template: BoardTemplate }) {
             {template.description}
           </p>
           <p className='mt-2 text-[13px] font-medium text-text-muted'>
-            {template.columns.length} columns · {templateCardCount(template)}{' '}
-            cards included
+            {t('detail.meta', {
+              columns: t('counts.columns', {
+                count: template.columns.length,
+              }),
+              cards: t('counts.cards', { count: templateCardCount(template) }),
+            })}
           </p>
 
           <section aria-labelledby='preview-heading' className='mt-9'>
@@ -118,10 +120,10 @@ function TemplateDetailContent({ template }: { template: BoardTemplate }) {
               id='preview-heading'
               className='text-lg font-medium tracking-[-0.015em] text-text'
             >
-              Board preview
+              {t('detail.previewTitle')}
             </h2>
             <p className='mt-1 text-[13px] text-text-muted'>
-              This is exactly what will be created in your workspace.
+              {t('detail.previewDescription')}
             </p>
 
             <div className='mt-4 grid gap-3 sm:grid-cols-2'>
@@ -163,26 +165,27 @@ function TemplateDetailContent({ template }: { template: BoardTemplate }) {
 
         <aside className='h-fit rounded-[16px] border border-border bg-surface p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] lg:sticky lg:top-20'>
           <h2 className='text-lg font-medium tracking-[-0.015em] text-text'>
-            Use this template
+            {t('detail.sidebarTitle')}
           </h2>
           <p className='mt-2 text-sm leading-6 text-text-muted'>
-            TaskFlow will create a new board in your personal workspace with{' '}
-            {template.columns.length} columns and {templateCardCount(template)}{' '}
-            cards.
+            {t('detail.sidebarDescription', {
+              columns: t('counts.columns', {
+                count: template.columns.length,
+              }),
+              cards: t('counts.cards', { count: templateCardCount(template) }),
+            })}
           </p>
           {user ? (
             <p className='mt-3 text-xs leading-5 text-text-muted'>
-              Signed in as @{user.username}. You can rename or rearrange cards
-              after creating it.
+              {t('detail.signedInAs', { username: user.username })}
             </p>
           ) : (
             <p className='mt-3 text-xs leading-5 text-text-muted'>
-              You will be asked to sign in first, then brought back to this
-              template.
+              {t('detail.signInHint')}
             </p>
           )}
           <Button fullWidth className='mt-5' onClick={handleUseTemplate}>
-            {user ? 'Use this template' : 'Sign in to use this template'}
+            {user ? t('detail.useTemplate') : t('detail.signInToUse')}
           </Button>
           {serverError && !dialogOpen ? (
             <Callout tone='danger' className='mt-3'>
@@ -198,7 +201,7 @@ function TemplateDetailContent({ template }: { template: BoardTemplate }) {
             id='related-heading'
             className='text-lg font-medium tracking-[-0.015em] text-text'
           >
-            Related templates
+            {t('detail.relatedTitle')}
           </h2>
           <div className='mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
             {related.map((item) => (
@@ -216,7 +219,9 @@ function TemplateDetailContent({ template }: { template: BoardTemplate }) {
                   <span className='h-12 flex-1 rounded-md border border-border bg-surface' />
                 </div>
                 <div className='px-2.5 pb-2.5 pt-3.5'>
-                  <Badge tone='accent'>{item.category}</Badge>
+                  <Badge tone='accent'>
+                    {t(`categories.${item.category}`)}
+                  </Badge>
                   <h3 className='mt-2 text-[15px] font-medium tracking-[-0.01em] text-text group-hover:text-accent'>
                     {item.name}
                   </h3>
@@ -239,8 +244,8 @@ function TemplateDetailContent({ template }: { template: BoardTemplate }) {
             setServerError(null)
           }
         }}
-        eyebrow='New board'
-        title={`Create from “${template.name}”`}
+        eyebrow={t('dialog.eyebrow')}
+        title={t('dialog.title', { name: template.name })}
         footer={
           <>
             <Button
@@ -248,14 +253,14 @@ function TemplateDetailContent({ template }: { template: BoardTemplate }) {
               onClick={() => setDialogOpen(false)}
               disabled={createBoard.isPending}
             >
-              Cancel
+              {t('actions.cancel')}
             </Button>
             <Button
               type='submit'
               form='create-from-template-form'
               loading={createBoard.isPending}
             >
-              Create board
+              {t('dialog.create')}
             </Button>
           </>
         }
@@ -266,7 +271,7 @@ function TemplateDetailContent({ template }: { template: BoardTemplate }) {
           className='space-y-4'
         >
           <Input
-            label='Board name'
+            label={t('labels.boardName')}
             value={boardName}
             onChange={(event) => setBoardName(event.target.value)}
             maxLength={80}
@@ -276,16 +281,16 @@ function TemplateDetailContent({ template }: { template: BoardTemplate }) {
 
           <label className='block'>
             <span className='mb-1.5 block text-[13px] font-medium text-text'>
-              Workspace
+              {t('labels.workspace')}
             </span>
             <select
               defaultValue='personal'
               className='h-10 w-full rounded-[10px] border border-border bg-surface px-3 text-sm text-text outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/15'
             >
-              <option value='personal'>Personal workspace</option>
+              <option value='personal'>{t('labels.personalWorkspace')}</option>
             </select>
             <span className='mt-1.5 block text-xs text-text-muted'>
-              Boards are created in your personal workspace in this version.
+              {t('dialog.workspaceHint')}
             </span>
           </label>
 
@@ -297,22 +302,23 @@ function TemplateDetailContent({ template }: { template: BoardTemplate }) {
 }
 
 export function TemplateDetailPage() {
+  const { t } = useTranslation('templates')
   const { slug } = useParams()
-  const template = findTemplate(slug)
+  const template = findTemplate(slug, t)
 
   if (!template) {
     return (
       <div className='mx-auto w-full max-w-3xl px-4 py-16 sm:px-6'>
         <EmptyState
           icon={<SearchIcon className='h-5 w-5' />}
-          title='Template not found'
-          description='This template may have been renamed or removed. Browse the full gallery to pick another one.'
+          title={t('detail.notFoundTitle')}
+          description={t('detail.notFoundDescription')}
           action={
             <Link
               to='/templates'
               className='inline-flex h-9 items-center justify-center rounded-[10px] bg-accent px-3.5 text-[13px] font-medium text-white dark:text-[#07172b]'
             >
-              Back to templates
+              {t('detail.backToTemplates')}
             </Link>
           }
         />

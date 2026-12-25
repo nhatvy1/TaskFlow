@@ -1,0 +1,48 @@
+{
+  "hero": {
+    "eyebrow": "Realtime kanban boards",
+    "title": "Move work forward, together.",
+    "description": "TaskFlow is a focused kanban board with live updates, drag and drop columns and simple board sharing. Open the demo to try a seeded board right away.",
+    "demoError": "Could not sign in to the demo account. Make sure the API is running and seeded.",
+    "demoCredentials": "Demo credentials: alice / password123. No sign-up required.",
+    "openWorkspaces": "Open your workspaces",
+    "tryDemo": "Try the demo account"
+  },
+  "preview": {
+    "figcaption": "Preview of a TaskFlow board with Backlog, In progress and Done columns, priority labels and live collaborator cursor",
+    "columns": {
+      "backlog": "Backlog",
+      "inProgress": "In progress",
+      "done": "Done"
+    }
+  },
+  "features": {
+    "title": "Everything a small team needs on one board",
+    "description": "No inflated counters or made-up reviews. Just the workflows built into this project, ready to use.",
+    "sync": {
+      "title": "Boards that stay in sync",
+      "description": "Changes stream over Socket.IO so everyone looking at a board sees new cards, columns and moves as they happen."
+    },
+    "drag": {
+      "title": "Drag, drop, done",
+      "description": "Reorder columns and move cards between lists with optimistic updates and conflict detection when two people edit at once."
+    },
+    "share": {
+      "title": "Share by username",
+      "description": "Invite teammates to a board by username and manage their access from the share dialog or Members page."
+    },
+    "templates": {
+      "title": "Start from a template",
+      "description": "Create a ready-made board with columns and starter cards for launches, sprints, study plans and more."
+    }
+  },
+  "templates": {
+    "title": "Start with a board that is already shaped",
+    "description": "Pick a template, name it and TaskFlow creates the columns and starter cards for you.",
+    "browseAll": "Browse all templates"
+  },
+  "cta": {
+    "title": "Ready to open a board?",
+    "description": "Try the demo account, or create an account and start from a blank board or template."
+  }
+}

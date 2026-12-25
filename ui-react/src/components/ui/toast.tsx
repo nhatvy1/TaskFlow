@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { IconButton } from './icon-button'
 import { XIcon } from './icons'
 
@@ -13,6 +14,8 @@ export function Toast({
   onDismiss: () => void
   testId?: string
 }) {
+  const { t } = useTranslation()
+
   return (
     <div
       role='status'
@@ -28,7 +31,7 @@ export function Toast({
           </div>
         </div>
         <IconButton
-          label='Dismiss notification'
+          label={t('a11y.dismissNotification')}
           onClick={onDismiss}
           className='h-6 w-6'
         >

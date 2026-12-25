@@ -1,0 +1,63 @@
+{
+  "appShell": {
+    "closeNavigationMenu": "Close navigation menu",
+    "openNavigationMenu": "Open navigation menu",
+    "openSidebar": "Open sidebar",
+    "accountMenu": "Account menu"
+  },
+  "appSidebar": {
+    "signedIn": "Signed in",
+    "collapseSidebar": "Collapse sidebar",
+    "navigationLabel": "App navigation",
+    "tagline": "TaskFlow · realtime boards"
+  },
+  "quickSearch": {
+    "ariaLabel": "Quick search boards",
+    "placeholder": "Quick Search",
+    "searching": "Searching boards…",
+    "noBoards": "No boards yet",
+    "noMatches": "No boards match “{{query}}”"
+  },
+  "marketingLayout": {
+    "primaryNav": "Primary",
+    "mobileNav": "Mobile",
+    "toggleNavigationMenu": "Toggle navigation menu",
+    "getStarted": "Get started",
+    "footer": {
+      "heading": "Keep work moving",
+      "description": "TaskFlow is a realtime kanban board for focused teams.",
+      "github": "GitHub"
+    }
+  },
+  "authLayout": {
+    "badge": "Realtime kanban boards",
+    "heading": "A calmer way to plan, track and ship your team's work.",
+    "description": "Boards stay in sync as work moves. Drag cards, invite teammates and keep every project visible in one focused place.",
+    "boardName": "Product launch",
+    "footer": "Built for small teams that like to see work move.",
+    "priority": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    },
+    "columns": {
+      "backlog": "Backlog",
+      "inProgress": "In progress",
+      "done": "Done"
+    },
+    "cards": {
+      "outlineLaunchGoals": "Outline launch goals",
+      "collectBetaFeedback": "Collect beta feedback",
+      "writeReleaseNotes": "Write release notes",
+      "publishRoadmap": "Publish roadmap",
+      "inviteTheTeam": "Invite the team"
+    },
+    "meta": {
+      "twoComments": "2 comments",
+      "since12Sep": "Since 12 Sep",
+      "inReview": "In review",
+      "completed": "Completed",
+      "threeMembers": "3 members"
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Button } from './button'
 import { Dialog } from './dialog'
 
@@ -6,7 +7,7 @@ export function ConfirmDialog({
   onOpenChange,
   title,
   description,
-  confirmLabel = 'Delete',
+  confirmLabel,
   pending = false,
   onConfirm,
 }: {
@@ -18,6 +19,8 @@ export function ConfirmDialog({
   pending?: boolean
   onConfirm: () => void
 }) {
+  const { t } = useTranslation()
+
   return (
     <Dialog
       open={open}
@@ -26,10 +29,10 @@ export function ConfirmDialog({
       footer={
         <>
           <Button variant='secondary' onClick={() => onOpenChange(false)}>
-            Cancel
+            {t('actions.cancel')}
           </Button>
           <Button variant='danger' loading={pending} onClick={onConfirm}>
-            {confirmLabel}
+            {confirmLabel ?? t('actions.delete')}
           </Button>
         </>
       }

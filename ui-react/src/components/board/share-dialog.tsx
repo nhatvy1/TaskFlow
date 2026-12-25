@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { BoardMember } from '@/lib/types'
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -22,6 +23,7 @@ export function ShareDialog({
   onInvite: (username: string) => void
   onRemove: (member: BoardMember) => void
 }) {
+  const { t } = useTranslation('board')
   const [username, setUsername] = useState('')
 
   function handleInvite(event: FormEvent<HTMLFormElement>) {
@@ -40,8 +42,8 @@ export function ShareDialog({
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      eyebrow='Members'
-      title='Share board'
+      eyebrow={t('labels.members')}
+      title={t('share.title')}
     >
       <div className='space-y-4'>
         <ul className='space-y-2'>
@@ -56,7 +58,7 @@ export function ShareDialog({
                   {member.fullName}
                 </p>
                 <p className='text-xs text-text-muted'>
-                  @{member.username} · {member.role}
+                  @{member.username} · {t(`roles.${member.role}`)}
                 </p>
               </div>
               {canManage && member.role !== 'owner' ? (
@@ -65,7 +67,7 @@ export function ShareDialog({
                   variant='ghost'
                   onClick={() => onRemove(member)}
                 >
-                  Remove
+                  {t('actions.remove')}
                 </Button>
               ) : null}
             </li>
@@ -76,10 +78,10 @@ export function ShareDialog({
           <form onSubmit={handleInvite} className='flex items-end gap-2'>
             <div className='flex-1'>
               <Input
-                label='Invite by username'
+                label={t('share.inviteLabel')}
                 value={username}
                 onChange={(event) => setUsername(event.target.value)}
-                placeholder='teammate'
+                placeholder={t('share.invitePlaceholder')}
                 maxLength={32}
               />
             </div>
@@ -89,7 +91,7 @@ export function ShareDialog({
               disabled={!username.trim()}
               className='shrink-0'
             >
-              Invite
+              {t('actions.invite')}
             </Button>
           </form>
         ) : null}

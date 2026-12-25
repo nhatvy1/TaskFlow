@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { BoardCard } from '@/components/boards/board-card'
 import { Button } from '@/components/ui/button'
@@ -26,6 +27,7 @@ import { SearchIcon, PlusIcon } from '@/components/ui/icons'
 type SortOption = 'updated-desc' | 'name-asc' | 'starred-first'
 
 export function WorkspacePage() {
+  const { t } = useTranslation('workspace')
   const { slug } = useParams()
   const { token } = useAuth()
   const navigate = useNavigate()
@@ -65,7 +67,7 @@ export function WorkspacePage() {
       navigate(`/boards/${board.id}`)
     },
     onError: (err) => {
-      setError(getErrorMessage(err, 'Could not create the board.'))
+      setError(getErrorMessage(err, t('workspacePage.createError')))
     },
   })
 
@@ -81,7 +83,7 @@ export function WorkspacePage() {
       void queryClient.invalidateQueries({ queryKey: ['workspace'] })
     },
     onError: (err) => {
-      setError(getErrorMessage(err, 'Could not delete the board.'))
+      setError(getErrorMessage(err, t('workspacePage.deleteError')))
     },
   })
 
@@ -90,14 +92,14 @@ export function WorkspacePage() {
       <div className='mx-auto w-full max-w-3xl px-4 py-8 sm:px-6'>
         <EmptyState
           icon={<SearchIcon className='h-5 w-5' />}
-          title='Workspace not found'
-          description='This demo only includes the personal workspace. Choose it from your workspace list to continue.'
+          title={t('workspacePage.notFoundTitle')}
+          description={t('workspacePage.notFoundDescription')}
           action={
             <Link
               to='/workspaces'
               className='inline-flex h-9 items-center justify-center rounded-[10px] bg-accent px-3.5 text-[13px] font-medium text-white transition hover:bg-accent-hover dark:text-[#07172b]'
             >
-              Back to workspaces
+              {t('actions.backToWorkspaces')}
             </Link>
           }
         />
@@ -110,12 +112,12 @@ export function WorkspacePage() {
     const name = newBoardName.trim()
 
     if (!name) {
-      setFieldError('Give your board a name first.')
+      setFieldError(t('validation.boardNameRequired'))
       return
     }
 
     if (name.length > 80) {
-      setFieldError('Board name must be at most 80 characters.')
+      setFieldError(t('validation.boardNameMax', { max: 80 }))
       return
     }
 
@@ -157,7 +159,7 @@ export function WorkspacePage() {
         <div>
           <span className='inline-flex items-center gap-2 text-[13px] font-medium text-text-muted'>
             <span className='h-1.5 w-1.5 rounded-full bg-accent' />
-            Workspace
+            {t('labels.workspace')}
           </span>
           <h1 className='mt-1.5 text-[28px] font-medium leading-8 tracking-[-0.025em] text-text sm:text-[32px] sm:leading-10'>
             {PERSONAL_WORKSPACE.name}
@@ -172,13 +174,13 @@ export function WorkspacePage() {
             to={`/workspace/${PERSONAL_WORKSPACE.slug}/members`}
             className='inline-flex h-9 items-center justify-center rounded-[10px] border border-border bg-surface px-3.5 text-[13px] font-medium text-text shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40'
           >
-            Members
+            {t('labels.members')}
           </Link>
           <Link
             to={`/workspace/${PERSONAL_WORKSPACE.slug}/settings`}
             className='inline-flex h-9 items-center justify-center rounded-[10px] border border-border bg-surface px-3.5 text-[13px] font-medium text-text shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40'
           >
-            Settings
+            {t('nav.settings')}
           </Link>
           <Button
             onClick={() => {
@@ -186,7 +188,7 @@ export function WorkspacePage() {
               setError(null)
             }}
           >
-            New board
+            {t('workspacePage.newBoard')}
           </Button>
         </div>
       </div>
@@ -205,25 +207,27 @@ export function WorkspacePage() {
                 id='boards-heading'
                 className='text-lg font-medium tracking-[-0.015em] text-text'
               >
-                Boards
+                {t('nav.boards')}
               </h2>
               <p className='mt-0.5 text-sm text-text-muted'>
-                Search, star and sort your boards.
+                {t('workspacePage.boardsDescription')}
               </p>
             </div>
             <div className='flex flex-col gap-2 sm:flex-row'>
               <label className='block'>
-                <span className='sr-only'>Search boards</span>
+                <span className='sr-only'>
+                  {t('workspacePage.searchBoards')}
+                </span>
                 <input
                   type='search'
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder='Search boards'
+                  placeholder={t('workspacePage.searchBoards')}
                   className='h-9 w-full rounded-[10px] border border-border bg-surface px-3 text-sm text-text outline-none transition placeholder:text-text-muted/60 focus:border-accent focus:ring-4 focus:ring-accent/15 sm:w-48'
                 />
               </label>
               <label className='block'>
-                <span className='sr-only'>Sort boards</span>
+                <span className='sr-only'>{t('workspacePage.sortBoards')}</span>
                 <select
                   value={sort}
                   onChange={(event) =>
@@ -231,9 +235,15 @@ export function WorkspacePage() {
                   }
                   className='h-9 w-full rounded-[10px] border border-border bg-surface px-3 text-sm text-text outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/15 sm:w-44'
                 >
-                  <option value='updated-desc'>Recently updated</option>
-                  <option value='name-asc'>Name A–Z</option>
-                  <option value='starred-first'>Starred first</option>
+                  <option value='updated-desc'>
+                    {t('workspacePage.sort.updatedDesc')}
+                  </option>
+                  <option value='name-asc'>
+                    {t('workspacePage.sort.nameAsc')}
+                  </option>
+                  <option value='starred-first'>
+                    {t('workspacePage.sort.starredFirst')}
+                  </option>
                 </select>
               </label>
             </div>
@@ -249,25 +259,28 @@ export function WorkspacePage() {
             <Callout
               tone='danger'
               className='mt-4'
-              title='Could not load your boards'
+              title={t('workspacePage.boardsLoadError')}
               action={
                 <button
                   type='button'
                   onClick={() => void boardsQuery.refetch()}
                   className='text-sm font-semibold underline underline-offset-2'
                 >
-                  Try again
+                  {t('actions.tryAgain')}
                 </button>
               }
             >
-              {getErrorMessage(boardsQuery.error, 'Please try again shortly.')}
+              {getErrorMessage(
+                boardsQuery.error,
+                t('errors.pleaseTryAgainShortly'),
+              )}
             </Callout>
           ) : boards.length === 0 ? (
             <div className='mt-4'>
               <EmptyState
                 icon={<PlusIcon className='h-5 w-5' />}
-                title='Create your first board'
-                description='Start with a blank board or pick a template with columns and cards ready to go.'
+                title={t('workspacePage.createFirstBoardTitle')}
+                description={t('workspacePage.createFirstBoardDescription')}
                 action={
                   <div className='flex flex-wrap justify-center gap-2'>
                     <Button
@@ -276,13 +289,13 @@ export function WorkspacePage() {
                         setError(null)
                       }}
                     >
-                      New board
+                      {t('workspacePage.newBoard')}
                     </Button>
                     <Link
                       to='/templates'
                       className='inline-flex h-9 items-center justify-center rounded-[10px] border border-border bg-surface px-3.5 text-[13px] font-medium text-text transition hover:bg-surface-sunken'
                     >
-                      Browse templates
+                      {t('actions.browseTemplates')}
                     </Link>
                   </div>
                 }
@@ -292,11 +305,13 @@ export function WorkspacePage() {
             <div className='mt-4'>
               <EmptyState
                 icon={<SearchIcon className='h-5 w-5' />}
-                title='No matching boards'
-                description={`No board matches “${search.trim()}”. Try a different search.`}
+                title={t('workspacePage.noMatchesTitle')}
+                description={t('workspacePage.noMatchesDescription', {
+                  query: search.trim(),
+                })}
                 action={
                   <Button variant='secondary' onClick={() => setSearch('')}>
-                    Clear search
+                    {t('actions.clearSearch')}
                   </Button>
                 }
               />
@@ -325,18 +340,20 @@ export function WorkspacePage() {
               id='recent-heading'
               className='text-base font-medium tracking-[-0.01em] text-text'
             >
-              Recent activity
+              {t('workspacePage.recentActivity')}
             </h2>
             <span className='grid h-5 min-w-5 place-items-center rounded-md bg-surface-sunken px-1.5 text-xs font-medium text-text-muted'>
               {recent.length}
             </span>
           </div>
           <p className='mt-1 text-[13px] leading-5 text-text-muted'>
-            Boards that were updated most recently.
+            {t('workspacePage.recentDescription')}
           </p>
 
           {recent.length === 0 ? (
-            <p className='mt-4 text-sm text-text-muted'>No recent activity.</p>
+            <p className='mt-4 text-sm text-text-muted'>
+              {t('workspacePage.noRecentActivity')}
+            </p>
           ) : (
             <ul className='mt-3 space-y-3'>
               {recent.map((board) => (
@@ -352,7 +369,9 @@ export function WorkspacePage() {
                       {board.name}
                     </Link>
                     <p className='text-xs text-text-muted'>
-                      Updated {relativeTime(board.updatedAt)}
+                      {t('labels.updated', {
+                        time: relativeTime(board.updatedAt),
+                      })}
                     </p>
                   </div>
                 </li>
@@ -371,8 +390,8 @@ export function WorkspacePage() {
             setSearchParams({}, { replace: true })
           }
         }}
-        eyebrow='Board'
-        title='Create a board'
+        eyebrow={t('labels.board')}
+        title={t('workspacePage.dialogTitle')}
         footer={
           <>
             <Button
@@ -382,28 +401,28 @@ export function WorkspacePage() {
                 setSearchParams({}, { replace: true })
               }}
             >
-              Cancel
+              {t('actions.cancel')}
             </Button>
             <Button
               type='submit'
               form='create-board-form'
               loading={createBoard.isPending}
             >
-              Create board
+              {t('workspacePage.createBoard')}
             </Button>
           </>
         }
       >
         <form id='create-board-form' onSubmit={handleCreateSubmit}>
           <Input
-            label='Board name'
+            label={t('labels.boardName')}
             value={newBoardName}
             onChange={(event) => setNewBoardName(event.target.value)}
             maxLength={80}
             autoFocus
-            placeholder='Product launch'
+            placeholder={t('workspacePage.productLaunchPlaceholder')}
             error={fieldError}
-            hint='You can rename or delete it later from the board menu.'
+            hint={t('workspacePage.boardNameHint')}
           />
         </form>
       </Dialog>
@@ -415,10 +434,12 @@ export function WorkspacePage() {
             setBoardToDelete(null)
           }
         }}
-        title='Delete board?'
+        title={t('workspacePage.deleteTitle')}
         description={
           boardToDelete
-            ? `Delete "${boardToDelete.name}" and all of its cards? This cannot be undone.`
+            ? t('workspacePage.deleteDescription', {
+                name: boardToDelete.name,
+              })
             : ''
         }
         pending={deleteBoard.isPending}
