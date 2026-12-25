@@ -145,6 +145,10 @@ h3 {
   border-color: var(--sidebar-border);
 }
 
+.sidebar-docked {
+  border-right: 1px solid var(--border);
+}
+
 .sidebar-control {
   background-color: var(--sidebar-control);
 }
@@ -158,12 +162,74 @@ h3 {
 }
 
 .board-canvas {
-  background-color: var(--canvas);
+  background-color: transparent;
   background-image: none;
 }
 
 .board-column {
   background-color: var(--surface-sunken);
+}
+
+.board-has-background .board-column {
+  background-color: color-mix(in srgb, var(--surface-sunken) 84%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+  backdrop-filter: blur(18px) saturate(1.15);
+  box-shadow: 0 18px 44px -30px rgba(0, 0, 0, 0.55);
+}
+
+.dark .board-has-background .board-column {
+  background-color: color-mix(in srgb, var(--surface-sunken) 78%, transparent);
+  border-color: color-mix(in srgb, var(--border) 78%, transparent);
+}
+
+.board-three-fallback-aurora {
+  background:
+    radial-gradient(
+      80% 70% at 18% 78%,
+      rgba(41, 199, 255, 0.55),
+      transparent 70%
+    ),
+    radial-gradient(
+      75% 65% at 82% 22%,
+      rgba(139, 124, 255, 0.5),
+      transparent 70%
+    ),
+    linear-gradient(160deg, #f3f9ff 0%, #dcecff 100%);
+}
+
+.dark .board-three-fallback-aurora {
+  background:
+    radial-gradient(
+      80% 70% at 18% 78%,
+      rgba(20, 155, 255, 0.42),
+      transparent 72%
+    ),
+    radial-gradient(
+      75% 65% at 82% 22%,
+      rgba(112, 82, 255, 0.4),
+      transparent 72%
+    ),
+    linear-gradient(160deg, #050a1c 0%, #07142c 100%);
+}
+
+.board-three-fallback-mesh {
+  background:
+    radial-gradient(
+      70% 55% at 50% 70%,
+      rgba(0, 131, 255, 0.24),
+      transparent 75%
+    ),
+    linear-gradient(180deg, #f8fbff 0%, #dcebff 100%);
+}
+
+.dark .board-three-fallback-mesh {
+  background:
+    radial-gradient(
+      70% 55% at 50% 70%,
+      rgba(0, 131, 255, 0.3),
+      transparent 75%
+    ),
+    linear-gradient(180deg, #040815 0%, #081830 100%);
 }
 
 .board-scroll {

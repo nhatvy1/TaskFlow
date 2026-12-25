@@ -20,9 +20,14 @@ import { QuickSearch } from './quick-search'
 interface AppSidebarProps {
   onNavigate?: () => void
   onCollapse?: () => void
+  docked?: boolean
 }
 
-export function AppSidebar({ onNavigate, onCollapse }: AppSidebarProps) {
+export function AppSidebar({
+  onNavigate,
+  onCollapse,
+  docked = false,
+}: AppSidebarProps) {
   const { user, logout } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
@@ -120,7 +125,12 @@ export function AppSidebar({ onNavigate, onCollapse }: AppSidebarProps) {
     )
 
   return (
-    <aside className='sidebar-panel flex h-full w-[260px] flex-col overflow-hidden rounded-[24px] border p-[5px]'>
+    <aside
+      className={cn(
+        'sidebar-panel flex h-full flex-col overflow-hidden p-[5px]',
+        docked ? 'sidebar-docked w-full' : 'w-[260px] rounded-[24px] border',
+      )}
+    >
       <div className='flex min-h-0 flex-1 flex-col'>
         <div className='sidebar-control relative flex w-full rounded-[18px] p-0.5'>
           {tabs.map((tab) => {

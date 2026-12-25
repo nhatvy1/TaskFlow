@@ -7,6 +7,7 @@ export interface MenuItem {
   label: string
   onSelect: () => void
   tone?: 'default' | 'danger'
+  icon?: ReactNode
 }
 
 export function Menu({
@@ -43,6 +44,11 @@ export function Menu({
               id={item.id}
               className={item.tone === 'danger' ? 'text-danger' : undefined}
             >
+              {item.icon ? (
+                <span className='inline-grid shrink-0 place-items-center'>
+                  {item.icon}
+                </span>
+              ) : null}
               {item.label}
             </Dropdown.Item>
           ))}

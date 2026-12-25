@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Glacier background">
+  <defs>
+    <linearGradient id="sky" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#f7fbff"/>
+      <stop offset="0.48" stop-color="#e3efff"/>
+      <stop offset="1" stop-color="#c9defa"/>
+    </linearGradient>
+    <linearGradient id="iceA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.92"/>
+      <stop offset="1" stop-color="#b7d5ff" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="iceB" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a9ceff" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#eef6ff" stop-opacity="0.1"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.78" cy="0.18" r="0.6">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="0.45" stop-color="#a6d4ff" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#a6d4ff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="34"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <rect width="1600" height="1000" fill="url(#sun)"/>
+  <g filter="url(#soft)" opacity="0.85">
+    <ellipse cx="320" cy="760" rx="480" ry="200" fill="#ffffff"/>
+    <ellipse cx="1280" cy="640" rx="420" ry="220" fill="#8bc1ff" opacity="0.35"/>
+  </g>
+  <g>
+    <path d="M-80 1000 L 420 470 L 760 820 L 1080 380 L 1680 1000 Z" fill="url(#iceA)"/>
+    <path d="M420 470 L 620 690 L 760 820 L 540 1000 L -80 1000 Z" fill="url(#iceB)" opacity="0.7"/>
+    <path d="M1080 380 L 1360 690 L 1680 620 L 1680 1000 L 940 1000 Z" fill="#ffffff" opacity="0.42"/>
+    <path d="M1080 380 L 1180 540 L 1010 660 L 940 1000 L 760 820 Z" fill="url(#iceB)" opacity="0.55"/>
+  </g>
+  <g fill="none" stroke="#ffffff" stroke-linecap="round" opacity="0.55">
+    <path d="M-40 780 C 260 690, 520 860, 820 720 S 1340 540, 1640 660" stroke-width="2.5"/>
+    <path d="M-40 850 C 300 760, 560 930, 880 790 S 1380 630, 1660 730" stroke-width="1.5"/>
+    <path d="M-40 640 C 240 560, 500 700, 760 590 S 1260 420, 1640 520" stroke-width="1.2" opacity="0.7"/>
+  </g>
+</svg>

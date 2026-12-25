@@ -1,29 +1,27 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import type { DragEndEvent, DragOverEvent } from '@dnd-kit/react'
 import { api } from '@/lib/api'
 import { AppSidebar } from '@/components/layout/app-sidebar'
-import { AvatarGroup } from '@/components/ui/avatar'
-import { ThemeToggle } from '@/components/theme/theme-toggle'
-import {
-  BellIcon,
-  CheckIcon,
-  ChevronRightIcon,
-  KanbanIcon,
-  LayoutGridIcon,
-  MenuIcon,
-  MoreHorizontalIcon,
-  PanelLeftIcon,
-  ShareIcon,
-  XIcon,
-} from '@/components/ui/icons'
-import { Menu } from '@/components/ui/menu'
 import { cn } from '@/lib/cn'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Toast } from '@/components/ui/toast'
+import {
+  boardBackgroundStorageKey,
+  DEFAULT_BOARD_BACKGROUND,
+  readBoardBackground,
+  writeBoardBackground,
+  type BoardBackgroundValue,
+} from '@/features/board/backgrounds'
+import {
+  BackgroundDialog,
+  type ApplyBackgroundResult,
+} from './background-dialog'
+import { BoardBackground } from './BoardBackground'
 import { BoardCanvas } from './board-canvas'
+import { BoardHeader } from './BoardHeader'
 import { ShareDialog } from './share-dialog'
 import { TaskDialog } from './TaskDialog'
 import {
@@ -63,6 +61,11 @@ type BoardDialog =
   | { type: 'remove-member'; member: BoardMember }
   | null
 
+interface BackgroundState {
+  key: string
+  value: BoardBackgroundValue
+}
+
 interface BoardScreenProps {
   boardId: number
 }
@@ -70,9 +73,14 @@ interface BoardScreenProps {
 export function BoardScreen({ boardId }: BoardScreenProps) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const { user, token, isReady, logout } = useAuth()
+  const { user, token, isReady } = useAuth()
   const [error, setError] = useState<string | null>(null)
   const [shareOpen, setShareOpen] = useState(false)
+  const [backgroundOpen, setBackgroundOpen] = useState(false)
+  const [background, setBackground] = useState<BackgroundState>(() => ({
+    key: '',
+    value: DEFAULT_BOARD_BACKGROUND,
+  }))
   const [dialog, setDialog] = useState<BoardDialog>(null)
   const [addingColumn, setAddingColumn] = useState(false)
   const [columnTitle, setColumnTitle] = useState('')
@@ -84,6 +92,14 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
   const [editingBoardName, setEditingBoardName] = useState(false)
   const [boardNameDraft, setBoardNameDraft] = useState('')
   const dragSnapshot = useRef<BoardDetail | null>(null)
+  const userId = user?.id ?? 0
+  const backgroundKey = userId ? boardBackgroundStorageKey(userId, boardId) : ''
+  const activeBackground =
+    background.key === backgroundKey
+      ? background.value
+      : userId
+        ? readBoardBackground(window.localStorage, userId, boardId)
+        : DEFAULT_BOARD_BACKGROUND
 
   useEffect(() => {
     if (isReady && !user) {
@@ -645,9 +661,24 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
     }
   }
 
-  function handleLogout() {
-    logout()
-    navigate('/login', { replace: true })
+  function handleApplyBackground(
+    value: BoardBackgroundValue,
+  ): ApplyBackgroundResult {
+    if (!userId) {
+      return { ok: false, error: 'Sign in again to save a background.' }
+    }
+
+    try {
+      writeBoardBackground(window.localStorage, userId, boardId, value)
+      setBackground({ key: backgroundKey, value })
+      return { ok: true }
+    } catch {
+      return {
+        ok: false,
+        error:
+          'This image could not be saved in your browser. Try a smaller image.',
+      }
+    }
   }
 
   if (!isReady || !user) {
@@ -698,34 +729,12 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
     (sum, column) => sum + column.tasks.length,
     0,
   )
-  const userInitial = (user.fullName ?? user.username ?? 'U')
-    .charAt(0)
-    .toUpperCase()
-
-  const menuItems = [
-    ...(canManage
-      ? [
-          {
-            id: 'rename',
-            label: 'Rename board',
-            onSelect: handleRenameBoard,
-          },
-          {
-            id: 'delete',
-            label: 'Delete board',
-            tone: 'danger' as const,
-            onSelect: handleDeleteBoard,
-          },
-        ]
-      : []),
-    { id: 'sign-out', label: 'Sign out', onSelect: handleLogout },
-  ]
 
   return (
     <div className='flex h-dvh overflow-hidden bg-canvas'>
       {sidebarOpen ? (
-        <aside className='fixed inset-y-3 left-3 z-30 hidden w-[260px] lg:block'>
-          <AppSidebar onCollapse={() => setSidebarOpen(false)} />
+        <aside className='fixed inset-y-0 left-0 z-30 hidden w-[260px] lg:block'>
+          <AppSidebar docked onCollapse={() => setSidebarOpen(false)} />
         </aside>
       ) : null}
 
@@ -748,244 +757,93 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
 
       <div
         className={cn(
-          'flex min-h-0 min-w-0 flex-1 flex-col transition-[padding] duration-200',
-          sidebarOpen && 'lg:pl-[272px]',
+          'relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden transition-[padding] duration-200',
+          sidebarOpen && 'lg:pl-[260px]',
         )}
       >
-        <div className='flex flex-col gap-2 px-4 pt-3 sm:px-6 lg:pe-7 lg:ps-6 lg:pt-4'>
-          <div className='flex min-w-0 items-center gap-2'>
-            <button
-              type='button'
-              aria-label='Open navigation menu'
-              aria-expanded={mobileOpen}
-              aria-controls='mobile-board-sidebar'
-              onClick={() => setMobileOpen(true)}
-              className='grid h-9 w-9 shrink-0 place-items-center rounded-[10px] border border-border bg-surface text-text-muted shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:bg-surface-sunken hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 lg:hidden'
-            >
-              <MenuIcon className='h-4 w-4' />
-            </button>
-            {!sidebarOpen ? (
-              <button
-                type='button'
-                aria-label='Open sidebar'
-                onClick={() => setSidebarOpen(true)}
-                className='hidden h-9 w-9 shrink-0 place-items-center rounded-[10px] border border-border bg-surface text-text-muted shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:bg-surface-sunken hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 lg:grid'
-              >
-                <PanelLeftIcon className='h-4 w-4' />
-              </button>
-            ) : null}
+        <BoardBackground background={activeBackground} />
 
-            <nav
-              aria-label='Breadcrumb'
-              className='flex min-w-0 items-center gap-1.5 overflow-hidden text-[13px] font-medium text-text'
-            >
-              <Link
-                to='/workspaces'
-                className='hidden shrink-0 items-center gap-1.5 rounded-lg transition hover:text-accent sm:flex'
-              >
-                <span className='grid h-5 w-5 place-items-center rounded-full bg-accent-soft text-accent'>
-                  <LayoutGridIcon className='h-3 w-3' />
-                </span>
-                Workspaces
-              </Link>
-              <ChevronRightIcon className='hidden h-3.5 w-3.5 shrink-0 text-border-strong sm:block' />
-              <Link
-                to='/workspace/personal'
-                className='flex shrink-0 items-center gap-1.5 rounded-lg transition hover:text-accent'
-              >
-                <span className='grid h-5 w-5 place-items-center rounded-full bg-accent-soft text-[10px] font-semibold text-accent'>
-                  {userInitial}
-                </span>
-                <span className='hidden sm:inline'>Personal workspace</span>
-                <span className='sm:hidden'>Workspace</span>
-              </Link>
-              <ChevronRightIcon className='h-3.5 w-3.5 shrink-0 text-border-strong' />
-              <span className='flex min-w-0 items-center gap-1.5'>
-                <span className='grid h-5 w-5 shrink-0 place-items-center rounded-full bg-surface-sunken text-text-muted'>
-                  <KanbanIcon className='h-3 w-3' />
-                </span>
-                <span className='truncate'>{board.name}</span>
-              </span>
-            </nav>
-          </div>
+        <div
+          className={cn(
+            'relative z-10 flex min-h-0 flex-1 flex-col',
+            activeBackground.kind !== 'default' && 'board-has-background',
+          )}
+        >
+          <BoardHeader
+            board={board}
+            totalTasks={totalTasks}
+            connectionStatus={connectionStatus}
+            canManage={canManage}
+            hasCustomBackground={activeBackground.kind !== 'default'}
+            sidebarOpen={sidebarOpen}
+            mobileOpen={mobileOpen}
+            onOpenMobileSidebar={() => setMobileOpen(true)}
+            onOpenSidebar={() => setSidebarOpen(true)}
+            editingBoardName={editingBoardName}
+            boardNameDraft={boardNameDraft}
+            onBoardNameDraftChange={(value) => {
+              setBoardNameDraft(value)
+              if (error) {
+                setError(null)
+              }
+            }}
+            onStartEditingBoardName={handleRenameBoard}
+            onCancelEditingBoardName={cancelEditingBoardName}
+            onSubmitBoardName={handleBoardNameSubmit}
+            renamePending={renameBoard.isPending}
+            onRenameBoard={handleRenameBoard}
+            onDeleteBoard={handleDeleteBoard}
+            onOpenShare={() => setShareOpen(true)}
+            onOpenBackground={() => setBackgroundOpen(true)}
+          />
 
-          <div className='flex flex-wrap items-center gap-x-3 gap-y-2'>
-            <div className='flex min-w-0 flex-1 basis-52 items-center gap-2 pl-0.5'>
-              {editingBoardName ? (
-                <form
-                  onSubmit={handleBoardNameSubmit}
-                  className='flex min-w-0 flex-1 flex-wrap items-center gap-1.5'
+          {error ? (
+            <div className='px-4 pt-3 sm:px-6 lg:px-7'>
+              <div className='flex items-start justify-between gap-3 rounded-[12px] border border-danger/25 bg-danger-soft px-3.5 py-2.5'>
+                <p className='flex-1 text-sm leading-6 text-danger'>{error}</p>
+                <Button
+                  variant='secondary'
+                  size='sm'
+                  onClick={() => setError(null)}
                 >
-                  <div className='relative inline-grid min-w-[9rem] max-w-[min(100%,32rem)] items-center'>
-                    <span
-                      aria-hidden='true'
-                      className='invisible col-start-1 row-start-1 overflow-hidden whitespace-pre px-2.5 text-xl font-medium tracking-[-0.02em]'
-                    >
-                      {boardNameDraft || 'Board name'}
-                    </span>
-                    <input
-                      value={boardNameDraft}
-                      onChange={(event) => {
-                        setBoardNameDraft(event.target.value)
-                        if (error) {
-                          setError(null)
-                        }
-                      }}
-                      onKeyDown={(event) => {
-                        if (event.key === 'Escape') {
-                          event.preventDefault()
-                          cancelEditingBoardName()
-                        }
-                      }}
-                      autoFocus
-                      size={1}
-                      maxLength={80}
-                      aria-label='Board name'
-                      className='col-start-1 row-start-1 h-9 w-full min-w-0 rounded-[10px] border border-accent bg-surface px-2.5 text-xl font-medium tracking-[-0.02em] text-text outline-none ring-4 ring-accent/15'
-                    />
-                  </div>
-                  <button
-                    type='submit'
-                    aria-label='Save rename'
-                    disabled={renameBoard.isPending}
-                    className='grid h-8 w-8 shrink-0 place-items-center rounded-[8px] bg-accent text-white shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:opacity-50 dark:text-[#07172b]'
-                  >
-                    {renameBoard.isPending ? (
-                      <span
-                        aria-hidden='true'
-                        className='h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent'
-                      />
-                    ) : (
-                      <CheckIcon className='h-4 w-4' />
-                    )}
-                  </button>
-                  <button
-                    type='button'
-                    aria-label='Cancel rename'
-                    onClick={cancelEditingBoardName}
-                    disabled={renameBoard.isPending}
-                    className='grid h-8 w-8 shrink-0 place-items-center rounded-[8px] border border-border bg-surface text-text-muted transition hover:bg-surface-sunken hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:opacity-50'
-                  >
-                    <XIcon className='h-4 w-4' />
-                  </button>
-                </form>
-              ) : (
-                <>
-                  <h1 className='min-w-0 truncate text-xl font-medium tracking-[-0.02em] text-text'>
-                    <button
-                      type='button'
-                      onClick={handleRenameBoard}
-                      title='Click to rename board'
-                      className='max-w-full cursor-text truncate rounded-md text-left transition hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40'
-                    >
-                      {board.name}
-                    </button>
-                  </h1>
-                  <span className='shrink-0 rounded-md bg-surface-sunken px-1.5 py-0.5 text-xs font-medium text-text-muted'>
-                    {totalTasks}
-                  </span>
-                  {board.role ? (
-                    <span className='hidden shrink-0 rounded-md border border-border px-1.5 py-0.5 text-xs font-medium capitalize text-text-muted md:inline'>
-                      {board.role}
-                    </span>
-                  ) : null}
-                  {connectionStatus ? (
-                    <span className='hidden shrink-0 items-center gap-1.5 rounded-full border border-border bg-surface px-2 py-0.5 text-xs font-medium text-text-muted sm:inline-flex'>
-                      <span
-                        className={cn(
-                          'h-1.5 w-1.5 rounded-full',
-                          connectionStatus === 'connected'
-                            ? 'bg-[#22c55e]'
-                            : connectionStatus === 'connecting'
-                              ? 'bg-warning'
-                              : 'bg-danger',
-                        )}
-                      />
-                      {connectionStatus === 'connected'
-                        ? 'Live'
-                        : connectionStatus === 'connecting'
-                          ? 'Connecting'
-                          : 'Offline'}
-                    </span>
-                  ) : null}
-                </>
-              )}
+                  Dismiss
+                </Button>
+              </div>
             </div>
+          ) : null}
 
-            <div className='flex shrink-0 items-center gap-2'>
-              {board.members.length > 0 ? (
-                <div className='hidden items-center sm:flex'>
-                  <AvatarGroup members={board.members} />
-                </div>
-              ) : null}
-              <Link
-                to='/notifications'
-                aria-label='Notifications'
-                className='grid h-9 w-9 place-items-center rounded-[10px] border border-border bg-surface text-text-muted shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:bg-surface-sunken hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40'
-              >
-                <BellIcon className='h-4 w-4' />
-              </Link>
-              <ThemeToggle />
-              <Button
-                size='sm'
-                onClick={() => setShareOpen(true)}
-                aria-label='Share board'
-                className='h-9 px-3.5'
-              >
-                <ShareIcon className='h-4 w-4' />
-                Share
-              </Button>
-              <Menu
-                label='Account and board actions'
-                className='h-9 w-9 border border-border bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:bg-surface-sunken'
-                trigger={<MoreHorizontalIcon className='h-4 w-4' />}
-                items={menuItems}
-              />
-            </div>
-          </div>
+          <section
+            aria-label={`${board.name} board`}
+            className='flex min-h-0 flex-1 flex-col'
+          >
+            <BoardCanvas
+              boardName={board.name}
+              columns={board.columns}
+              onDragStart={handleDragStart}
+              onDragOver={handleDragOver}
+              onDragEnd={handleDragEnd}
+              onQuickAddTask={handleQuickAddTask}
+              onEditTask={(task) => {
+                setTaskError(null)
+                setTaskDialog({ mode: 'edit', task })
+              }}
+              onDeleteTask={handleDeleteTask}
+              onRenameColumn={handleRenameColumn}
+              onDeleteColumn={handleDeleteColumn}
+              onMoveColumn={handleMoveColumn}
+              addingColumn={addingColumn}
+              columnTitle={columnTitle}
+              onColumnTitleChange={setColumnTitle}
+              onStartAddColumn={() => setAddingColumn(true)}
+              onCancelAddColumn={() => {
+                setAddingColumn(false)
+                setColumnTitle('')
+              }}
+              onCreateColumn={handleCreateColumn}
+              createPending={createColumn.isPending}
+            />
+          </section>
         </div>
-
-        {error ? (
-          <div className='flex items-center justify-between gap-3 px-4 pt-3 sm:px-6 lg:ps-6 lg:pe-7'>
-            <p className='flex-1 rounded-[10px] border border-danger/25 bg-danger-soft px-3.5 py-2 text-sm text-danger'>
-              {error}
-            </p>
-            <Button
-              variant='secondary'
-              size='sm'
-              onClick={() => setError(null)}
-            >
-              Dismiss
-            </Button>
-          </div>
-        ) : null}
-
-        <BoardCanvas
-          boardName={board.name}
-          columns={board.columns}
-          onDragStart={handleDragStart}
-          onDragOver={handleDragOver}
-          onDragEnd={handleDragEnd}
-          onQuickAddTask={handleQuickAddTask}
-          onEditTask={(task) => {
-            setTaskError(null)
-            setTaskDialog({ mode: 'edit', task })
-          }}
-          onDeleteTask={handleDeleteTask}
-          onRenameColumn={handleRenameColumn}
-          onDeleteColumn={handleDeleteColumn}
-          onMoveColumn={handleMoveColumn}
-          addingColumn={addingColumn}
-          columnTitle={columnTitle}
-          onColumnTitleChange={setColumnTitle}
-          onStartAddColumn={() => setAddingColumn(true)}
-          onCancelAddColumn={() => {
-            setAddingColumn(false)
-            setColumnTitle('')
-          }}
-          onCreateColumn={handleCreateColumn}
-          createPending={createColumn.isPending}
-        />
       </div>
 
       <ShareDialog
@@ -1000,6 +858,19 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
         }}
         onRemove={handleRemoveMember}
       />
+
+      {backgroundOpen ? (
+        <BackgroundDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) {
+              setBackgroundOpen(false)
+            }
+          }}
+          background={activeBackground}
+          onApply={handleApplyBackground}
+        />
+      ) : null}
 
       {dialog?.type === 'delete-board' ? (
         <ConfirmDialog

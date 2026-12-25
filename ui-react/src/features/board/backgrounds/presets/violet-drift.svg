@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Violet drift background">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#120b36"/>
+      <stop offset="0.46" stop-color="#37227c"/>
+      <stop offset="1" stop-color="#151048"/>
+    </linearGradient>
+    <radialGradient id="b1" cx="0.24" cy="0.3" r="0.6">
+      <stop offset="0" stop-color="#b28cff" stop-opacity="0.62"/>
+      <stop offset="0.55" stop-color="#6c4dff" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#6c4dff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="b2" cx="0.8" cy="0.74" r="0.62">
+      <stop offset="0" stop-color="#ff97d8" stop-opacity="0.46"/>
+      <stop offset="0.55" stop-color="#8a5cff" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#8a5cff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="b3" cx="0.56" cy="0.94" r="0.6">
+      <stop offset="0" stop-color="#4fd8ff" stop-opacity="0.36"/>
+      <stop offset="1" stop-color="#4fd8ff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="42"/>
+    </filter>
+    <filter id="softer" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="80"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#bg)"/>
+  <rect width="1600" height="1000" fill="url(#b1)"/>
+  <rect width="1600" height="1000" fill="url(#b2)"/>
+  <rect width="1600" height="1000" fill="url(#b3)"/>
+  <g filter="url(#softer)" opacity="0.75">
+    <ellipse cx="420" cy="300" rx="360" ry="200" fill="#b998ff" opacity="0.52"/>
+    <ellipse cx="1180" cy="620" rx="420" ry="220" fill="#ff9bd9" opacity="0.34"/>
+    <ellipse cx="760" cy="860" rx="440" ry="170" fill="#5ad9ff" opacity="0.24"/>
+  </g>
+  <g filter="url(#soft)" fill="none" stroke-linecap="round" opacity="0.6">
+    <path d="M-100 520 C 280 360, 560 600, 900 440 S 1420 220, 1720 360" stroke="#c7b4ff" stroke-width="36" opacity="0.35"/>
+    <path d="M-100 700 C 320 560, 680 780, 1040 600 S 1480 460, 1720 560" stroke="#ff9bd9" stroke-width="18" opacity="0.4"/>
+  </g>
+  <g fill="#ffffff" opacity="0.55">
+    <circle cx="244" cy="164" r="1.7"/>
+    <circle cx="468" cy="230" r="1.1"/>
+    <circle cx="846" cy="132" r="1.4"/>
+    <circle cx="1236" cy="244" r="1.6"/>
+    <circle cx="1446" cy="150" r="1.2"/>
+    <circle cx="1372" cy="420" r="1.1"/>
+  </g>
+</svg>

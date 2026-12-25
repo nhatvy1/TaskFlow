@@ -51,7 +51,7 @@ export function BoardCanvas({
       onDragOver={onDragOver}
       onDragEnd={onDragEnd}
     >
-      <div className='board-canvas board-scroll flex min-h-0 flex-1 snap-x snap-mandatory items-start gap-2 overflow-x-auto px-4 pb-4 pt-2.5 sm:px-6 sm:pb-5 lg:ps-6 lg:pe-7 lg:snap-none'>
+      <div className='board-canvas board-scroll relative z-10 flex min-h-0 flex-1 snap-x snap-mandatory items-start gap-2 overflow-x-auto px-4 pb-4 pt-4 sm:px-6 sm:pb-5 lg:px-7 lg:snap-none'>
         {columns.map((column, index) => (
           <BoardColumn
             key={column.id}

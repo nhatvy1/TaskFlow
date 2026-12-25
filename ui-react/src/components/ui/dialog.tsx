@@ -12,6 +12,7 @@ export interface DialogProps {
   children: ReactNode
   footer?: ReactNode
   placement?: 'center' | 'bottom'
+  size?: 'md' | 'lg'
   className?: string
 }
 
@@ -23,6 +24,7 @@ export function Dialog({
   children,
   footer,
   placement = 'center',
+  size = 'md',
   className,
 }: DialogProps) {
   const isMobile = useMediaQuery('(max-width: 639px)')
@@ -34,12 +36,15 @@ export function Dialog({
       <Modal.Backdrop>
         <Modal.Container
           placement={resolvedPlacement}
-          size='md'
+          size={size}
           scroll='inside'
         >
           <Modal.Dialog
             className={cn(
-              'w-[min(480px,calc(100vw-2rem))] rounded-[16px] border border-border bg-surface p-0 shadow-[0_24px_64px_-16px_rgba(0,0,0,0.22)]',
+              'rounded-[16px] border border-border bg-surface p-0 shadow-[0_24px_64px_-16px_rgba(0,0,0,0.22)]',
+              size === 'lg'
+                ? 'w-[min(512px,calc(100vw-2rem))]'
+                : 'w-[min(480px,calc(100vw-2rem))]',
               className,
             )}
           >

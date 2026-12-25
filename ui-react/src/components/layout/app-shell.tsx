@@ -30,8 +30,8 @@ export function AppShell() {
       </a>
 
       {sidebarOpen ? (
-        <aside className='fixed inset-y-3 left-3 z-30 hidden w-[260px] lg:block'>
-          <AppSidebar onCollapse={() => setSidebarOpen(false)} />
+        <aside className='fixed inset-y-0 left-0 z-30 hidden w-[260px] lg:block'>
+          <AppSidebar docked onCollapse={() => setSidebarOpen(false)} />
         </aside>
       ) : null}
 
@@ -55,7 +55,7 @@ export function AppShell() {
       <div
         className={cn(
           'flex min-h-screen flex-col transition-[padding] duration-200',
-          sidebarOpen && 'lg:pl-[272px]',
+          sidebarOpen && 'lg:pl-[260px]',
         )}
       >
         <header className='sticky top-0 z-20 flex h-14 items-center gap-2 bg-canvas/90 px-4 backdrop-blur sm:px-6 lg:px-7'>

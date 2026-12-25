@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Sunset dunes background">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3c1f4d"/>
+      <stop offset="0.42" stop-color="#a44464"/>
+      <stop offset="0.72" stop-color="#f08a63"/>
+      <stop offset="1" stop-color="#ffc583"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff4d6"/>
+      <stop offset="0.55" stop-color="#ffd08c" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#ffb066" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="duneBack" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8f3e5c"/>
+      <stop offset="1" stop-color="#592744"/>
+    </linearGradient>
+    <linearGradient id="duneMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6b2c4d"/>
+      <stop offset="1" stop-color="#391a35"/>
+    </linearGradient>
+    <linearGradient id="duneFront" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3f1a38"/>
+      <stop offset="1" stop-color="#1e0e24"/>
+    </linearGradient>
+    <filter id="blur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="26"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <circle cx="1080" cy="472" r="210" fill="url(#sun)" filter="url(#blur)"/>
+  <circle cx="1080" cy="472" r="96" fill="#ffe4b5" opacity="0.92"/>
+  <g fill="#ffd6a3" opacity="0.45">
+    <circle cx="300" cy="172" r="1.6"/>
+    <circle cx="528" cy="240" r="1.2"/>
+    <circle cx="1348" cy="188" r="1.5"/>
+  </g>
+  <path d="M-60 700 C 240 566, 520 606, 800 692 S 1320 760, 1680 650 L 1680 1000 L -60 1000 Z" fill="url(#duneBack)"/>
+  <path d="M-60 780 C 280 690, 620 800, 920 748 S 1400 700, 1680 800 L 1680 1000 L -60 1000 Z" fill="url(#duneMid)"/>
+  <path d="M-60 880 C 340 790, 700 910, 1060 850 S 1480 830, 1680 900 L 1680 1000 L -60 1000 Z" fill="url(#duneFront)"/>
+  <g fill="none" stroke="#ffcf9b" stroke-opacity="0.25" stroke-width="1.5">
+    <path d="M-40 720 C 260 590, 540 630, 810 710 S 1330 780, 1660 676"/>
+    <path d="M-40 796 C 300 708, 630 814, 930 764 S 1410 718, 1660 816"/>
+  </g>
+</svg>
