@@ -166,7 +166,7 @@ function TemplateDetailContent({ template }: { template: BoardTemplate }) {
             Use this template
           </h2>
           <p className='mt-2 text-sm leading-6 text-text-muted'>
-            Pipeline will create a new board in your personal workspace with{' '}
+            TaskFlow will create a new board in your personal workspace with{' '}
             {template.columns.length} columns and {templateCardCount(template)}{' '}
             cards.
           </p>

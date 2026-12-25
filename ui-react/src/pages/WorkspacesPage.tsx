@@ -4,7 +4,7 @@ import { AvatarGroup } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Callout } from '@/components/ui/callout'
 import { EmptyState } from '@/components/ui/empty-state'
-import { PipelineMark } from '@/components/ui/brand-mark'
+import { TaskFlowMark } from '@/components/ui/brand-mark'
 import { PageLoader } from '@/components/ui/page-loader'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PERSONAL_WORKSPACE } from '@/features/workspace/personal-workspace'
@@ -71,7 +71,7 @@ export function WorkspacesPage() {
             <div className='flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between'>
               <div className='flex min-w-0 items-center gap-4'>
                 <span className='grid h-14 w-14 shrink-0 place-items-center rounded-[12px] bg-accent-soft'>
-                  <PipelineMark className='h-9 w-9' />
+                  <TaskFlowMark className='h-10 w-10' />
                 </span>
                 <div className='min-w-0'>
                   <div className='flex flex-wrap items-center gap-2'>

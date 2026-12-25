@@ -27,7 +27,12 @@ test('sign-in shows the centered card and demo action', async ({ page }) => {
   await expect(
     page.getByRole('heading', { name: 'Move work forward, together.' }),
   ).toBeVisible()
-  await expect(page.getByText('Pipeline', { exact: true })).toBeVisible()
+  await expect(
+    page
+      .getByRole('link', { name: 'TaskFlow' })
+      .first()
+      .getByRole('img', { name: 'TaskFlow' }),
+  ).toBeVisible()
   await expect(
     page.getByRole('button', { name: 'Try the demo account' }),
   ).toBeVisible()

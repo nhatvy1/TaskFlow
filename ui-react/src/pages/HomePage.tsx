@@ -104,7 +104,7 @@ export function HomePage() {
           <div className='hero-rise hero-rise-2 mt-7 grid gap-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end'>
             <div className='max-w-xl'>
               <p className='text-lg leading-8 text-text-muted'>
-                Pipeline is a focused kanban board with live updates, drag and
+                TaskFlow is a focused kanban board with live updates, drag and
                 drop columns and simple board sharing. Open the demo to try a
                 seeded board right away.
               </p>
@@ -160,7 +160,7 @@ export function HomePage() {
         <div className='relative z-10 mx-auto w-full max-w-[1280px] px-4 pb-6 sm:px-6'>
           <figure className='hero-rise hero-rise-3 relative z-10'>
             <figcaption className='sr-only'>
-              Preview of a Pipeline board with Backlog, In progress and Done
+              Preview of a TaskFlow board with Backlog, In progress and Done
               columns, priority labels and live collaborator cursor
             </figcaption>
             <HeroBoard />
@@ -225,7 +225,7 @@ export function HomePage() {
               Start with a board that is already shaped
             </h2>
             <p className='mt-3 max-w-xl text-base leading-7 text-text-muted'>
-              Pick a template, name it and Pipeline creates the columns and
+              Pick a template, name it and TaskFlow creates the columns and
               starter cards for you.
             </p>
           </div>

@@ -139,7 +139,7 @@ export function LoginPage() {
       </div>
 
       <p className='mt-5 text-center text-sm text-text-muted'>
-        New to Pipeline?{' '}
+        New to TaskFlow?{' '}
         <Link
           to={registerPath}
           className='font-semibold text-accent underline-offset-2 hover:underline'

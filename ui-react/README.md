@@ -1,10 +1,14 @@
-# Pipeline — React (Vite) UI
+# TaskFlow — React (Vite) UI
 
-A realtime kanban board front end for the TaskFlow/Pipeline NestJS API.
+A realtime kanban board front end for the TaskFlow NestJS API.
 Built as a client-side SPA with React 19, Vite, React Router, Tailwind CSS v4,
 HeroUI v3, TanStack Query, Axios and Socket.IO.
 
-![Pipeline home page](docs/screenshots/home.png)
+![TaskFlow home page](docs/screenshots/home.png)
+
+Brand assets live in `public/brand/` — the gradient wordmark (`taskflow-logo.svg`),
+inverse and one-color versions, plus the compact mark used for the favicon and
+app tiles. Design explorations are in `docs/brand/`.
 
 ## Screenshots
 
