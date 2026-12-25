@@ -16,6 +16,16 @@ export default defineConfig({
     baseURL: frontendUrl,
     channel: 'chrome',
     headless: true,
+    // Existing specs assert English copy; the app defaults to Vietnamese.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: frontendUrl,
+          localStorage: [{ name: 'pipeline-language', value: 'en' }],
+        },
+      ],
+    },
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',

@@ -95,8 +95,6 @@ const COL_H = 2.9
 const CARD_W = 1.4
 const CARD_H = 0.52
 const SLOT_Y = [0.52, -0.1, -0.72]
-const COLUMN_TITLES = ['Backlog', 'In progress', 'Done']
-
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 const smoothstep = (t: number) => {
   const c = clamp01(t)
@@ -142,7 +140,10 @@ function makeLabelTexture(
 
 export function mountPipelineScene(
   container: HTMLElement,
-  { theme }: { theme: Theme },
+  {
+    theme,
+    columnTitles,
+  }: { theme: Theme; columnTitles: [string, string, string] },
 ): PipelineSceneHandle {
   const palette = theme === 'dark' ? DARK : LIGHT
 
@@ -279,7 +280,7 @@ export function mountPipelineScene(
     const label = new THREE.Sprite(
       new THREE.SpriteMaterial({
         map: makeLabelTexture(
-          COLUMN_TITLES[index],
+          columnTitles[index],
           palette.tagColors[index],
           palette,
           registerTexture,

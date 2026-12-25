@@ -1,28 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useTheme } from '@/hooks/useTheme'
 import { cn } from '@/lib/cn'
 import type { PipelineSceneHandle } from './pipeline-scroll-runtime'
 
 const STEPS = [
   {
-    label: '01 · Backlog',
-    title: 'Capture every idea before it slips',
-    description:
-      'New work lands in Backlog with a priority and a clear title. Scroll on to pick a card up and carry it forward.',
+    key: 'backlog',
     dotClass: 'bg-[#0083FF] dark:bg-[#3B9EFF]',
   },
   {
-    label: '02 · In progress',
-    title: 'Drag a card — everyone sees it move',
-    description:
-      'Cards travel between columns in realtime. Teammates watching the same board get the update instantly, with conflict detection when two people edit at once.',
+    key: 'inProgress',
     dotClass: 'bg-[#FFB020]',
   },
   {
-    label: '03 · Done',
-    title: 'Finish the loop and keep the context',
-    description:
-      'Completed cards keep their description, priority and assignee, so the next sprint starts from what actually shipped.',
+    key: 'done',
     dotClass: 'bg-[#2FC48A]',
   },
 ]
@@ -41,6 +33,7 @@ function prefersReducedMotion() {
  * renders only when the scroll progress actually changes.
  */
 export function PipelineScroll() {
+  const { t } = useTranslation('marketing')
   const sectionRef = useRef<HTMLElement>(null)
   const stickyRef = useRef<HTMLDivElement>(null)
   const hostRef = useRef<HTMLDivElement>(null)
@@ -50,6 +43,9 @@ export function PipelineScroll() {
   const [reduced] = useState(prefersReducedMotion)
   const [step, setStep] = useState(() => (prefersReducedMotion() ? 2 : 0))
   const { theme } = useTheme()
+  const backlogTitle = t('heroBoard.columns.backlog')
+  const inProgressTitle = t('heroBoard.columns.inProgress')
+  const doneTitle = t('heroBoard.columns.done')
 
   // Mount / dispose the Three.js scene; lazy-load it near the viewport.
   useEffect(() => {
@@ -69,7 +65,10 @@ export function PipelineScroll() {
         .then(({ mountPipelineScene }) => {
           if (disposed) return
           try {
-            handle = mountPipelineScene(host, { theme })
+            handle = mountPipelineScene(host, {
+              theme,
+              columnTitles: [backlogTitle, inProgressTitle, doneTitle],
+            })
             handleRef.current = handle
             handle.setProgress(reduced ? 0.9 : progressRef.current)
           } catch {
@@ -104,7 +103,7 @@ export function PipelineScroll() {
       if (handleRef.current === handle) handleRef.current = null
       handle?.dispose()
     }
-  }, [theme, reduced])
+  }, [backlogTitle, doneTitle, inProgressTitle, reduced, theme])
 
   // Scroll progress -> 3D scene, progress bar and active step.
   useEffect(() => {
@@ -186,18 +185,16 @@ export function PipelineScroll() {
           <div className='max-w-[29rem]'>
             <span className='inline-flex items-center gap-2 rounded-full border border-border bg-surface/85 px-3 py-1 text-[12px] font-medium text-text-muted backdrop-blur'>
               <span className='h-1.5 w-1.5 rounded-full bg-accent' />
-              How the pipeline moves
+              {t('pipeline.badge')}
             </span>
             <h2
               id='pipeline-scroll-heading'
               className='mt-4 text-[clamp(1.8rem,3.8vw,2.85rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-text'
             >
-              Follow one card from idea to shipped
+              {t('pipeline.heading')}
             </h2>
             <p className='mt-3 hidden max-w-md text-base leading-7 text-text-muted sm:block'>
-              {reduced
-                ? 'Three columns, one flow: cards move from Backlog through In progress to Done.'
-                : 'Keep scrolling — the camera glides along the board while cards travel from Backlog to Done.'}
+              {reduced ? t('pipeline.introReduced') : t('pipeline.introNormal')}
             </p>
 
             <ol className='mt-6 space-y-2.5 sm:mt-7 sm:space-y-3'>
@@ -205,7 +202,7 @@ export function PipelineScroll() {
                 const active = reduced || step === index
                 return (
                   <li
-                    key={item.label}
+                    key={item.key}
                     className={cn(
                       'rounded-2xl border p-3.5 transition-all duration-500 sm:p-4',
                       active
@@ -220,10 +217,10 @@ export function PipelineScroll() {
                           item.dotClass,
                         )}
                       />
-                      {item.label}
+                      {t(`pipeline.steps.${item.key}.label`)}
                     </div>
                     <h3 className='mt-1.5 text-[15px] font-semibold tracking-[-0.015em] text-text sm:text-base'>
-                      {item.title}
+                      {t(`pipeline.steps.${item.key}.title`)}
                     </h3>
                     <div
                       className={cn(
@@ -233,7 +230,7 @@ export function PipelineScroll() {
                     >
                       <div className='overflow-hidden'>
                         <p className='mt-1 text-[13px] leading-6 text-text-muted sm:text-sm'>
-                          {item.description}
+                          {t(`pipeline.steps.${item.key}.description`)}
                         </p>
                       </div>
                     </div>

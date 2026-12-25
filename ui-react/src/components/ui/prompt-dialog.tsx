@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from './button'
 import { Dialog } from './dialog'
 import { Input } from './input'
@@ -22,6 +23,7 @@ export function PromptDialog({
   pending?: boolean
   onSubmit: (value: string) => void
 }) {
+  const { t } = useTranslation()
   const [value, setValue] = useState(initialValue)
   const [wasOpen, setWasOpen] = useState(open)
 
@@ -50,10 +52,10 @@ export function PromptDialog({
       footer={
         <>
           <Button variant='secondary' onClick={() => onOpenChange(false)}>
-            Cancel
+            {t('actions.cancel')}
           </Button>
           <Button type='submit' form={FORM_ID} loading={pending}>
-            Save
+            {t('actions.save')}
           </Button>
         </>
       }

@@ -1,0 +1,176 @@
+{
+  "aria": {
+    "closeNavigationMenu": "Đóng menu điều hướng",
+    "openNavigationMenu": "Mở menu điều hướng",
+    "openSidebar": "Mở thanh bên",
+    "breadcrumb": "Đường dẫn",
+    "shareBoard": "Chia sẻ bảng",
+    "accountAndBoardActions": "Tài khoản và thao tác bảng",
+    "dragColumn": "Kéo {{title}}",
+    "columnActions": "Thao tác cột {{column}}",
+    "addCardToColumn": "Thêm thẻ vào {{column}}",
+    "cardTitleForColumn": "Tiêu đề thẻ cho {{column}}",
+    "dragTask": "Kéo {{title}}",
+    "taskActions": "Thao tác thẻ {{title}}",
+    "boardActions": "Thao tác bảng",
+    "boardLabel": "Bảng {{name}}",
+    "changeBoardBackground": "Đổi nền bảng"
+  },
+  "errors": {
+    "renameBoard": "Không thể đổi tên bảng.",
+    "deleteBoard": "Không thể xóa bảng.",
+    "inviteUser": "Không thể mời người dùng đó.",
+    "removeMember": "Không thể xóa thành viên đó.",
+    "createColumn": "Không thể tạo cột.",
+    "renameColumn": "Không thể đổi tên cột.",
+    "deleteColumn": "Không thể xóa cột.",
+    "updateTask": "Không thể cập nhật thẻ.",
+    "deleteTask": "Không thể xóa thẻ.",
+    "moveTask": "Không thể di chuyển thẻ.",
+    "taskConflict": "Thẻ này đã được người khác thay đổi. Bảng đã được làm mới.",
+    "taskVersionConflict": "Xung đột phiên bản thẻ.",
+    "reorderColumns": "Không thể sắp xếp lại các cột.",
+    "columnConflict": "Các cột đã được người khác thay đổi. Bảng đã được làm mới.",
+    "columnVersionConflict": "Xung đột phiên bản cột.",
+    "addTask": "Không thể thêm thẻ.",
+    "unavailableTitle": "Không thể xem bảng",
+    "unavailableDescription": "Bảng này có thể ở chế độ riêng tư hoặc không còn tồn tại.",
+    "noAccess": "Bạn không có quyền truy cập bảng này."
+  },
+  "boardName": {
+    "save": "Lưu tên mới",
+    "cancel": "Hủy đổi tên",
+    "clickToRename": "Nhấn để đổi tên bảng"
+  },
+  "menu": {
+    "renameBoard": "Đổi tên bảng",
+    "deleteBoard": "Xóa bảng",
+    "renameColumn": "Đổi tên cột",
+    "moveLeft": "Di chuyển sang trái",
+    "moveRight": "Di chuyển sang phải",
+    "deleteColumn": "Xóa cột",
+    "editCard": "Sửa thẻ",
+    "deleteCard": "Xóa thẻ"
+  },
+  "column": {
+    "titleLabel": "Tên cột",
+    "saveName": "Lưu tên cột",
+    "cancelRename": "Hủy đổi tên cột",
+    "dragToMove": "Kéo để di chuyển cột",
+    "addCard": "Thêm thẻ",
+    "dropCards": "Thả thẻ vào đây",
+    "cardTitlePlaceholder": "Nhập tiêu đề thẻ…",
+    "addCardSubmit": "Thêm thẻ",
+    "cancelAddCard": "Hủy thêm thẻ",
+    "addColumn": "Thêm cột"
+  },
+  "card": {
+    "eyebrowCreate": "Thẻ mới",
+    "eyebrowEdit": "Sửa thẻ",
+    "titleCreate": "Thêm thẻ",
+    "titleEdit": "Cập nhật thẻ này",
+    "createSubmit": "Tạo thẻ",
+    "saveSubmit": "Lưu thay đổi",
+    "titleLabel": "Tiêu đề",
+    "titlePlaceholder": "Viết tiêu đề thẻ",
+    "descriptionLabel": "Mô tả",
+    "descriptionPlaceholder": "Thêm ngữ cảnh (không bắt buộc)"
+  },
+  "share": {
+    "button": "Chia sẻ",
+    "title": "Chia sẻ bảng",
+    "inviteLabel": "Mời bằng tên đăng nhập",
+    "invitePlaceholder": "đồng đội"
+  },
+  "dialogs": {
+    "deleteBoard": {
+      "title": "Xóa bảng?",
+      "description": "Xóa \"{{name}}\" và tất cả thẻ trong đó? Không thể hoàn tác."
+    },
+    "deleteColumn": {
+      "title": "Xóa cột?",
+      "description": "Xóa \"{{title}}\" và tất cả thẻ trong đó?"
+    },
+    "deleteCard": {
+      "title": "Xóa thẻ?",
+      "description": "Xóa \"{{title}}\"? Không thể hoàn tác."
+    },
+    "removeMember": {
+      "title": "Xóa thành viên?",
+      "description": "Xóa @{{username}} khỏi bảng này?"
+    }
+  },
+  "toast": {
+    "title": "Bảng đã thay đổi"
+  },
+  "background": {
+    "change": "Nền",
+    "eyebrow": "Giao diện bảng",
+    "title": "Nền bảng",
+    "tabs": {
+      "images": "TaskFlow",
+      "three": "Cảnh 3D",
+      "upload": "Tải ảnh lên"
+    },
+    "sourcesLabel": "Nguồn nền",
+    "resetToDefault": "Về mặc định",
+    "done": "Xong",
+    "defaultCanvas": "Nền mặc định",
+    "defaultDescription": "Gọn gàng và tĩnh lặng",
+    "threeBadge": "TaskFlow 3D",
+    "threeFootnote": "Hiển thị trực tiếp bằng Three.js. Cảnh sẽ tạm dừng khi bạn chuyển tab và tôn trọng cài đặt giảm chuyển động.",
+    "localImage": "Ảnh từ máy",
+    "inUse": "Đang dùng",
+    "currentLocalAlt": "Nền local hiện tại: {{name}}",
+    "dropTitle": "Thả ảnh vào đây hoặc chọn tệp",
+    "preparing": "Đang chuẩn bị ảnh…",
+    "uploadHint": "JPG, PNG hoặc WebP tối đa 12 MB. Lưu trên thiết bị này cho bảng này.",
+    "chooseImage": "Chọn ảnh",
+    "replaceImage": "Đổi ảnh",
+    "errors": {
+      "useImage": "Không thể dùng ảnh đó.",
+      "signIn": "Hãy đăng nhập lại để lưu nền.",
+      "storage": "Không thể lưu ảnh này trong trình duyệt. Hãy thử ảnh nhỏ hơn.",
+      "imageType": "Chọn ảnh JPG, PNG hoặc WebP.",
+      "imageSize": "Chọn ảnh nhỏ hơn 12 MB.",
+      "readImage": "Không thể đọc ảnh này. Hãy thử tệp khác.",
+      "processImage": "Không thể xử lý ảnh này."
+    },
+    "presets": {
+      "blue-hour": {
+        "name": "Giờ xanh",
+        "description": "Đại dương xanh thẳm với quầng sáng cyan dịu."
+      },
+      "glacier": {
+        "name": "Sông băng",
+        "description": "Những lớp băng nhạt trong trẻo, lạnh và sắc nét."
+      },
+      "signal-grid": {
+        "name": "Lưới tín hiệu",
+        "description": "Bản thiết kế nửa đêm với đường chân trời phát sáng."
+      },
+      "sunset-dunes": {
+        "name": "Đồi cát hoàng hôn",
+        "description": "Những dải đất nung ấm dưới mặt trời thấp."
+      },
+      "evergreen": {
+        "name": "Rừng xanh",
+        "description": "Các lớp đồi teal và đường đồng mức."
+      },
+      "violet-drift": {
+        "name": "Mây tím",
+        "description": "Mây lilac mềm trôi trên nền chàm."
+      }
+    },
+    "scenes": {
+      "aurora": {
+        "name": "Cực quang chảy",
+        "description": "Những dải sáng chậm rãi theo con trỏ."
+      },
+      "mesh": {
+        "name": "Lưới sóng",
+        "description": "Lưới sóng 3D sống động dựng bằng Three.js."
+      }
+    }
+  }
+}

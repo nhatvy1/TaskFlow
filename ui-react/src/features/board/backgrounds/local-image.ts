@@ -1,3 +1,5 @@
+import i18n from '@/i18n'
+
 export const MAX_BOARD_IMAGE_BYTES = 12 * 1024 * 1024
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const MAX_IMAGE_EDGE = 1920
@@ -7,7 +9,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
     const image = new Image()
     image.onload = () => resolve(image)
     image.onerror = () =>
-      reject(new Error('Could not read that image. Try another file.'))
+      reject(new Error(i18n.t('background.errors.readImage', { ns: 'board' })))
     image.src = src
   })
 }
@@ -20,11 +22,11 @@ export async function prepareLocalBackground(
   file: File,
 ): Promise<{ dataUrl: string; name: string }> {
   if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
-    throw new Error('Choose a JPG, PNG or WebP image.')
+    throw new Error(i18n.t('background.errors.imageType', { ns: 'board' }))
   }
 
   if (file.size > MAX_BOARD_IMAGE_BYTES) {
-    throw new Error('Choose an image smaller than 12 MB.')
+    throw new Error(i18n.t('background.errors.imageSize', { ns: 'board' }))
   }
 
   const objectUrl = URL.createObjectURL(file)
@@ -46,14 +48,14 @@ export async function prepareLocalBackground(
     const context = canvas.getContext('2d')
 
     if (!context) {
-      throw new Error('Could not process that image.')
+      throw new Error(i18n.t('background.errors.processImage', { ns: 'board' }))
     }
 
     context.drawImage(image, 0, 0, width, height)
     const dataUrl = canvas.toDataURL('image/webp', 0.82)
 
     if (!dataUrl.startsWith('data:image/')) {
-      throw new Error('Could not process that image.')
+      throw new Error(i18n.t('background.errors.processImage', { ns: 'board' }))
     }
 
     return { dataUrl, name: file.name }

@@ -1,0 +1,37 @@
+{
+  "profilePage": {
+    "description": "Cách bạn hiển thị với đồng đội trên các bảng bạn chia sẻ.",
+    "joined": "Tham gia {{date}}",
+    "displayName": "Tên hiển thị",
+    "username": "Tên đăng nhập",
+    "editingUnavailableTitle": "Không thể chỉnh sửa hồ sơ",
+    "editingUnavailableDescription": "Backend hiện tại chưa hỗ trợ chỉnh sửa tên hiển thị, tiểu sử hoặc tải lên ảnh đại diện. Các điều khiển đó bị ẩn cho đến khi API hỗ trợ.",
+    "accountSettings": "Cài đặt tài khoản"
+  },
+  "accountPage": {
+    "description": "Quản lý danh tính đăng nhập, giao diện và phiên của bạn.",
+    "detailsTitle": "Thông tin tài khoản",
+    "detailsDescription": "Tài khoản của bạn dùng tên đăng nhập để đăng nhập. Backend hiện tại không lưu địa chỉ email.",
+    "username": "Tên đăng nhập",
+    "fullName": "Họ và tên",
+    "security": "Bảo mật",
+    "securityDescription": "Backend hiện tại chưa hỗ trợ đổi mật khẩu và xóa tài khoản, nên các điều khiển đó bị ẩn. Tài khoản demo không thể đổi mật khẩu, email hoặc tự xóa.",
+    "appearance": "Giao diện",
+    "appearanceDescription": "Chọn cách TaskFlow hiển thị trên thiết bị này.",
+    "theme": {
+      "light": {
+        "label": "Sáng",
+        "description": "Nền sáng với chữ tối."
+      },
+      "dark": {
+        "label": "Tối",
+        "description": "Nền tối với chữ sáng."
+      }
+    },
+    "active": "Đang dùng"
+  },
+  "notFoundPage": {
+    "title": "Không tìm thấy trang",
+    "description": "Trang bạn đang tìm không tồn tại hoặc có thể đã được di chuyển. Hãy quay về trang chủ hoặc vào workspace của bạn."
+  }
+}

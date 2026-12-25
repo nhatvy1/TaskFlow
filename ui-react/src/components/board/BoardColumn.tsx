@@ -1,5 +1,6 @@
 import { useSortable } from '@dnd-kit/react/sortable'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { BoardColumn as BoardColumnType, BoardTask } from '@/lib/types'
 import { cn } from '@/lib/cn'
 import {
@@ -40,6 +41,7 @@ export function BoardColumn({
   onDeleteColumn: (column: BoardColumnType) => void
   onMoveColumn: (column: BoardColumnType, direction: -1 | 1) => void
 }) {
+  const { t } = useTranslation('board')
   const { ref, handleRef, isDragging, isDropTarget } = useSortable({
     id: `column-${column.id}`,
     index,
@@ -121,7 +123,7 @@ export function BoardColumn({
     const value = title.trim()
 
     if (!value) {
-      setLocalError('A card needs a title.')
+      setLocalError(t('validation.taskTitleRequired'))
       return
     }
 
@@ -131,7 +133,7 @@ export function BoardColumn({
     setPending(false)
 
     if (!result.ok) {
-      setLocalError(result.error ?? 'Could not add task.')
+      setLocalError(result.error ?? t('errors.addTask'))
       return
     }
 
@@ -185,14 +187,14 @@ export function BoardColumn({
   const items: MenuItem[] = [
     {
       id: 'rename',
-      label: 'Rename column',
+      label: t('menu.renameColumn'),
       onSelect: startRename,
     },
     ...(index > 0
       ? [
           {
             id: 'move-left',
-            label: 'Move left',
+            label: t('menu.moveLeft'),
             onSelect: () => onMoveColumn(column, -1),
           },
         ]
@@ -201,14 +203,14 @@ export function BoardColumn({
       ? [
           {
             id: 'move-right',
-            label: 'Move right',
+            label: t('menu.moveRight'),
             onSelect: () => onMoveColumn(column, 1),
           },
         ]
       : []),
     {
       id: 'delete',
-      label: 'Delete column',
+      label: t('menu.deleteColumn'),
       tone: 'danger',
       onSelect: () => onDeleteColumn(column),
     },
@@ -244,13 +246,13 @@ export function BoardColumn({
               }}
               disabled={renamePending}
               maxLength={80}
-              aria-label='Column title'
-              placeholder='Column title'
+              aria-label={t('column.titleLabel')}
+              placeholder={t('column.titleLabel')}
               className='h-7 min-w-0 flex-1 rounded-[8px] border border-accent bg-surface px-2 text-sm font-medium text-text outline-none ring-2 ring-accent/15 disabled:opacity-60'
             />
             <button
               type='submit'
-              aria-label='Save column name'
+              aria-label={t('column.saveName')}
               disabled={renamePending || !renameTitle.trim()}
               className='grid h-6 w-6 shrink-0 place-items-center rounded-md bg-accent text-white transition hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:opacity-40 dark:text-[#07172b]'
             >
@@ -265,7 +267,7 @@ export function BoardColumn({
             </button>
             <button
               type='button'
-              aria-label='Cancel column rename'
+              aria-label={t('column.cancelRename')}
               onClick={cancelRename}
               disabled={renamePending}
               className='grid h-6 w-6 shrink-0 place-items-center rounded-md text-text-muted transition hover:bg-surface-elevated hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:opacity-40'
@@ -279,8 +281,8 @@ export function BoardColumn({
               <button
                 ref={handleRef}
                 type='button'
-                aria-label={`Drag ${column.title}`}
-                title='Drag to move column'
+                aria-label={t('aria.dragColumn', { title: column.title })}
+                title={t('column.dragToMove')}
                 className='-ml-1 flex h-5 w-5 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-border-strong transition hover:bg-surface-elevated hover:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 active:cursor-grabbing'
               >
                 <GripVerticalIcon className='h-3.5 w-3.5' />
@@ -297,15 +299,15 @@ export function BoardColumn({
               <button
                 type='button'
                 onClick={openComposer}
-                aria-label={`Add a card to ${column.title}`}
-                title='Add a card'
+                aria-label={t('aria.addCardToColumn', { column: column.title })}
+                title={t('column.addCard')}
                 className='grid h-6 w-6 place-items-center rounded-md text-text-muted transition hover:bg-surface-elevated hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40'
               >
                 <PlusIcon className='h-4 w-4' />
               </button>
               <Menu
                 className='h-6 w-6 text-text-muted hover:bg-surface-elevated hover:text-text'
-                label={`${column.title} actions`}
+                label={t('aria.columnActions', { column: column.title })}
                 trigger={<MoreHorizontalIcon className='h-4 w-4' />}
                 items={items}
               />
@@ -322,7 +324,7 @@ export function BoardColumn({
       >
         {column.tasks.length === 0 ? (
           <div className='grid min-h-16 place-items-center rounded-[12px] border border-dashed border-border-strong bg-surface/60 px-3 text-center text-xs text-text-muted'>
-            Drop cards here
+            {t('column.dropCards')}
           </div>
         ) : (
           column.tasks.map((task, taskIndex) => (
@@ -363,8 +365,10 @@ export function BoardColumn({
               }}
               maxLength={120}
               autoFocus
-              aria-label={`Card title for ${column.title}`}
-              placeholder='Enter a card title…'
+              aria-label={t('aria.cardTitleForColumn', {
+                column: column.title,
+              })}
+              placeholder={t('column.cardTitlePlaceholder')}
               className='h-8 w-full rounded-[8px] border border-border bg-surface px-2 text-[13px] text-text outline-none transition placeholder:text-text-muted/60 focus:border-accent focus:ring-2 focus:ring-accent/15'
             />
             {localError ? (
@@ -387,13 +391,13 @@ export function BoardColumn({
                     className='h-3 w-3 animate-spin rounded-full border-2 border-current border-t-transparent'
                   />
                 ) : null}
-                Add card
+                {t('column.addCardSubmit')}
               </button>
               <button
                 type='button'
                 onClick={closeComposer}
                 disabled={pending}
-                aria-label='Cancel adding card'
+                aria-label={t('column.cancelAddCard')}
                 className='grid h-7 w-7 place-items-center rounded-[8px] text-text-muted transition hover:bg-surface-sunken hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:opacity-50'
               >
                 <XIcon className='h-3.5 w-3.5' />
@@ -408,7 +412,7 @@ export function BoardColumn({
             className='relative z-10 flex h-9 w-full items-center justify-center gap-1.5 rounded-[10px] border border-border bg-surface px-3 text-[13px] font-medium text-text shadow-[0_4px_12px_rgba(0,0,0,0.10),0_1px_2px_rgba(0,0,0,0.06)] transition hover:-translate-y-px hover:border-border-strong hover:bg-surface hover:shadow-[0_8px_18px_rgba(0,0,0,0.14)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40'
           >
             <PlusIcon className='h-4 w-4 shrink-0 text-text-muted' />
-            Add a card
+            {t('column.addCard')}
           </button>
         )}
       </div>

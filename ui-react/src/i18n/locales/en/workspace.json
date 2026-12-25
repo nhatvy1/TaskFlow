@@ -1,0 +1,107 @@
+{
+  "workspacesPage": {
+    "eyebrow": "Workspaces",
+    "title": "Your workspaces",
+    "description": "Boards, teammates and shared work grouped together. This demo uses one personal workspace per account.",
+    "loadingDetails": "Loading workspace details",
+    "loadError": "Could not load your workspace",
+    "noBoardsTitle": "No boards yet",
+    "noBoardsDescription": "Your workspace is ready. Create your first board or start from a ready-made template.",
+    "createFirstBoard": "Create your first board",
+    "stats": {
+      "boards": "Boards",
+      "sharedMembers": "Shared members",
+      "yourRole": "Your role"
+    }
+  },
+  "workspacePage": {
+    "notFoundTitle": "Workspace not found",
+    "notFoundDescription": "This demo only includes the personal workspace. Choose it from your workspace list to continue.",
+    "createError": "Could not create the board.",
+    "deleteError": "Could not delete the board.",
+    "newBoard": "New board",
+    "boardsDescription": "Search, star and sort your boards.",
+    "searchBoards": "Search boards",
+    "sortBoards": "Sort boards",
+    "sort": {
+      "updatedDesc": "Recently updated",
+      "nameAsc": "Name A–Z",
+      "starredFirst": "Starred first"
+    },
+    "boardsLoadError": "Could not load your boards",
+    "createFirstBoardTitle": "Create your first board",
+    "createFirstBoardDescription": "Start with a blank board or pick a template with columns and cards ready to go.",
+    "noMatchesTitle": "No matching boards",
+    "noMatchesDescription": "No board matches “{{query}}”. Try a different search.",
+    "recentActivity": "Recent activity",
+    "recentDescription": "Boards that were updated most recently.",
+    "noRecentActivity": "No recent activity.",
+    "dialogEyebrow": "Board",
+    "dialogTitle": "Create a board",
+    "createBoard": "Create board",
+    "productLaunchPlaceholder": "Product launch",
+    "boardNameHint": "You can rename or delete it later from the board menu.",
+    "deleteTitle": "Delete board?",
+    "deleteDescription": "Delete \"{{name}}\" and all of its cards? This cannot be undone."
+  },
+  "membersPage": {
+    "successAdded": "Added {{name}} (@{{username}}) to the board.",
+    "inviteError": "Could not invite that user.",
+    "successRemoved": "Removed {{name}} (@{{username}}).",
+    "removeError": "Could not remove that member.",
+    "notFoundTitle": "Workspace not found",
+    "notFoundDescription": "Choose the personal workspace to manage its board members.",
+    "subtitle": "View board members and invite teammates by username. Membership is managed per board.",
+    "boardsLoadError": "Could not load boards",
+    "noBoardsTitle": "No boards to manage yet",
+    "noBoardsDescription": "Create a board first, then invite teammates from this page or from the board share dialog.",
+    "createBoard": "Create a board",
+    "boardOption": "{{name}} ({{role}})",
+    "boardLoadError": "Could not load this board",
+    "yourRole": "your role: {{role}}",
+    "tableCaption": "Members of {{name}}",
+    "columns": {
+      "member": "Member",
+      "role": "Role",
+      "joined": "Joined",
+      "actions": "Actions"
+    },
+    "inviteLabel": "Invite by username",
+    "invitePlaceholder": "teammate",
+    "inviteHint": "The user must already have an account. They are added immediately.",
+    "ownerOnly": "Only the board owner can invite or remove members.",
+    "footnote": "Pending invitations, role changes and leaving a workspace are not supported by the current backend, so those controls are hidden.",
+    "removeTitle": "Remove member?",
+    "removeConfirm": "Remove member",
+    "removeDescription": "Remove {{name}} (@{{username}}) from this board? They will lose access to its columns and cards."
+  },
+  "workspaceSettingsPage": {
+    "notFoundTitle": "Workspace not found",
+    "notFoundDescription": "Choose the personal workspace to view its settings.",
+    "title": "Workspace settings",
+    "description": "Rename the workspace, update its description or remove it.",
+    "detailsTitle": "Workspace details",
+    "name": "Name",
+    "access": "Access",
+    "accessValue": "Private to you and invited board members",
+    "editingUnavailableTitle": "Editing is not available",
+    "editingUnavailableDescription": "The current backend does not support renaming, changing the description of, or deleting workspace records. Board names can still be changed from each board menu."
+  },
+  "notificationsPage": {
+    "eyebrow": "Inbox",
+    "description": "Board invitations, card assignments, mentions and due-date reminders appear here.",
+    "emptyTitle": "No notifications yet",
+    "emptyDescription": "The current backend does not store notifications, so filters, read controls and the header badge are hidden. Live updates still arrive on open boards.",
+    "openBoards": "Open your boards",
+    "futureDescription": "When notifications are supported by the backend, this page will list unread items, let you mark them as read and link each one back to the right board or card."
+  },
+  "boardCard": {
+    "youOwn": "You own this board",
+    "sharedWithYou": "Shared with you",
+    "star": "Star {{name}}",
+    "unstar": "Unstar {{name}}",
+    "actionsFor": "Actions for {{name}}",
+    "openBoard": "Open board",
+    "deleteBoard": "Delete board"
+  }
+}

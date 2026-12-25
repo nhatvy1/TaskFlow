@@ -25,8 +25,10 @@
     "@heroui/styles": "^3.2.9",
     "@tanstack/react-query": "^5.105.0",
     "axios": "^1.21.0",
+    "i18next": "^27.2.17",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
+    "react-i18next": "^18.0.5",
     "react-router-dom": "^7.18.8",
     "socket.io-client": "^4.8.4",
     "three": "^0.188.0"

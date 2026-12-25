@@ -1,10 +1,12 @@
 import type { FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { ConnectionStatus } from '@/hooks/useRealtime'
 import type { BoardDetail } from '@/lib/types'
 import { cn } from '@/lib/cn'
 import { AvatarGroup } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
+import { LanguageToggle } from '@/components/layout/language-toggle'
 import { ThemeToggle } from '@/components/theme/theme-toggle'
 import { Menu } from '@/components/ui/menu'
 import {
@@ -44,10 +46,10 @@ interface BoardHeaderProps {
   onOpenBackground: () => void
 }
 
-const liveLabels: Record<ConnectionStatus, string> = {
-  connected: 'Live',
-  connecting: 'Connecting',
-  disconnected: 'Offline',
+const liveLabelKeys: Record<ConnectionStatus, string> = {
+  connected: 'labels.live',
+  connecting: 'labels.connecting',
+  disconnected: 'labels.offline',
 }
 
 const liveDotColors: Record<ConnectionStatus, string> = {
@@ -78,17 +80,18 @@ export function BoardHeader({
   onOpenShare,
   onOpenBackground,
 }: BoardHeaderProps) {
+  const { t } = useTranslation('board')
   const menuItems = canManage
     ? [
         {
           id: 'rename',
-          label: 'Rename board',
+          label: t('menu.renameBoard'),
           icon: <PencilIcon className='h-3.5 w-3.5' />,
           onSelect: onRenameBoard,
         },
         {
           id: 'delete',
-          label: 'Delete board',
+          label: t('menu.deleteBoard'),
           tone: 'danger' as const,
           icon: <TrashIcon className='h-3.5 w-3.5' />,
           onSelect: onDeleteBoard,
@@ -109,7 +112,7 @@ export function BoardHeader({
         <div className='flex min-w-0 items-center gap-2.5 sm:flex-1 sm:gap-3'>
           <button
             type='button'
-            aria-label='Open navigation menu'
+            aria-label={t('aria.openNavigationMenu')}
             aria-expanded={mobileOpen}
             aria-controls='mobile-board-sidebar'
             onClick={onOpenMobileSidebar}
@@ -121,7 +124,7 @@ export function BoardHeader({
           {!sidebarOpen ? (
             <button
               type='button'
-              aria-label='Open sidebar'
+              aria-label={t('aria.openSidebar')}
               onClick={onOpenSidebar}
               className='hidden h-9 w-9 shrink-0 place-items-center rounded-[10px] border border-border bg-surface text-text-muted shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:bg-surface-sunken hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 lg:grid'
             >
@@ -131,21 +134,21 @@ export function BoardHeader({
 
           <div className='min-w-0 flex-1'>
             <nav
-              aria-label='Breadcrumb'
+              aria-label={t('aria.breadcrumb')}
               className='flex min-w-0 items-center gap-1 text-[11px] font-medium text-text-muted'
             >
               <Link
                 to='/workspaces'
                 className='hidden shrink-0 rounded transition hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 sm:inline'
               >
-                Workspaces
+                {t('nav.workspaces')}
               </Link>
               <ChevronRightIcon className='hidden h-3 w-3 shrink-0 text-border-strong sm:block' />
               <Link
                 to='/workspace/personal'
                 className='truncate rounded transition hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40'
               >
-                Personal workspace
+                {t('labels.personalWorkspace')}
               </Link>
             </nav>
 
@@ -160,7 +163,7 @@ export function BoardHeader({
                       aria-hidden='true'
                       className='invisible col-start-1 row-start-1 overflow-hidden whitespace-pre px-2.5 text-[19px] font-semibold tracking-[-0.02em]'
                     >
-                      {boardNameDraft || 'Board name'}
+                      {boardNameDraft || t('labels.boardName')}
                     </span>
                     <input
                       value={boardNameDraft}
@@ -176,13 +179,13 @@ export function BoardHeader({
                       autoFocus
                       size={1}
                       maxLength={80}
-                      aria-label='Board name'
+                      aria-label={t('labels.boardName')}
                       className='col-start-1 row-start-1 h-9 w-full min-w-0 rounded-[10px] border border-accent bg-surface px-2.5 text-[19px] font-semibold tracking-[-0.02em] text-text outline-none ring-4 ring-accent/15'
                     />
                   </div>
                   <button
                     type='submit'
-                    aria-label='Save rename'
+                    aria-label={t('boardName.save')}
                     disabled={renamePending}
                     className='grid h-8 w-8 shrink-0 place-items-center rounded-[8px] bg-accent text-white shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:opacity-50 dark:text-[#07172b]'
                   >
@@ -197,7 +200,7 @@ export function BoardHeader({
                   </button>
                   <button
                     type='button'
-                    aria-label='Cancel rename'
+                    aria-label={t('boardName.cancel')}
                     onClick={onCancelEditingBoardName}
                     disabled={renamePending}
                     className='grid h-8 w-8 shrink-0 place-items-center rounded-[8px] border border-border bg-surface text-text-muted transition hover:bg-surface-sunken hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:opacity-50'
@@ -212,7 +215,7 @@ export function BoardHeader({
                       <button
                         type='button'
                         onClick={onStartEditingBoardName}
-                        title='Click to rename board'
+                        title={t('boardName.clickToRename')}
                         className='max-w-full cursor-text truncate rounded-md text-left transition hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40'
                       >
                         {board.name}
@@ -222,10 +225,10 @@ export function BoardHeader({
                     )}
                   </h1>
                   <span className='inline-flex h-5 shrink-0 items-center rounded-md bg-surface-sunken px-1.5 text-[11px] font-medium tabular-nums text-text-muted'>
-                    {totalTasks} {totalTasks === 1 ? 'task' : 'tasks'}
+                    {t('counts.cards', { count: totalTasks })}
                   </span>
                   <span className='hidden h-5 shrink-0 items-center rounded-md border border-border px-1.5 text-[11px] font-medium capitalize text-text-muted md:inline-flex'>
-                    {board.role}
+                    {t(`roles.${board.role}`)}
                   </span>
                   <span className='hidden h-5 shrink-0 items-center gap-1.5 rounded-full border border-border bg-surface px-2 text-[11px] font-medium text-text-muted sm:inline-flex'>
                     <span
@@ -234,7 +237,7 @@ export function BoardHeader({
                         liveDotColors[connectionStatus],
                       )}
                     />
-                    {liveLabels[connectionStatus]}
+                    {t(liveLabelKeys[connectionStatus])}
                   </span>
                 </>
               )}
@@ -258,7 +261,7 @@ export function BoardHeader({
             variant='secondary'
             size='sm'
             onClick={onOpenBackground}
-            aria-label='Change board background'
+            aria-label={t('aria.changeBoardBackground')}
             className={cn(
               'h-9 px-3',
               hasCustomBackground &&
@@ -266,29 +269,34 @@ export function BoardHeader({
             )}
           >
             <ImageIcon className='h-4 w-4' />
-            <span className='hidden min-[360px]:inline'>Background</span>
+            <span className='hidden min-[360px]:inline'>
+              {t('background.change')}
+            </span>
           </Button>
 
           <Link
             to='/notifications'
-            aria-label='Notifications'
+            aria-label={t('labels.notifications')}
             className='hidden h-9 w-9 place-items-center rounded-[10px] border border-border bg-surface text-text-muted shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:bg-surface-sunken hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 sm:grid'
           >
             <BellIcon className='h-4 w-4' />
           </Link>
           <ThemeToggle />
+          <LanguageToggle />
           <Button
             size='sm'
             onClick={onOpenShare}
-            aria-label='Share board'
+            aria-label={t('aria.shareBoard')}
             className='h-9 px-3 sm:px-3.5'
           >
             <ShareIcon className='h-4 w-4' />
-            <span className='hidden min-[360px]:inline'>Share</span>
+            <span className='hidden min-[360px]:inline'>
+              {t('share.button')}
+            </span>
           </Button>
           {canManage ? (
             <Menu
-              label='Board actions'
+              label={t('aria.boardActions')}
               className='h-9 w-9 border border-border bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:bg-surface-sunken'
               trigger={<MoreHorizontalIcon className='h-4 w-4' />}
               items={menuItems}

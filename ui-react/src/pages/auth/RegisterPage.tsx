@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Callout } from '@/components/ui/callout'
@@ -25,6 +26,7 @@ interface FieldErrors {
 }
 
 export function RegisterPage() {
+  const { t } = useTranslation('auth')
   const { user, isReady, register } = useAuth()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
@@ -40,7 +42,7 @@ export function RegisterPage() {
   const [pending, setPending] = useState(false)
 
   if (!isReady) {
-    return <PageLoader label='Checking your session' />
+    return <PageLoader label={t('session.checking')} />
   }
 
   if (user) {
@@ -58,9 +60,9 @@ export function RegisterPage() {
       password: validatePassword(password) ?? undefined,
       confirmPassword:
         confirmPassword.length === 0
-          ? 'Confirm your password.'
+          ? t('validation.passwordConfirmRequired')
           : confirmPassword !== password
-            ? 'Passwords do not match.'
+            ? t('validation.passwordsDoNotMatch')
             : undefined,
     }
 
@@ -84,8 +86,8 @@ export function RegisterPage() {
     } catch (err) {
       setFormError(
         isConflictError(err)
-          ? 'That username is already taken. Try another one.'
-          : getErrorMessage(err, 'Could not create your account.'),
+          ? t('register.usernameTaken')
+          : getErrorMessage(err, t('register.createFallback')),
       )
     } finally {
       setPending(false)
@@ -99,41 +101,41 @@ export function RegisterPage() {
   return (
     <div>
       <h1 className='font-display text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] text-text'>
-        Create your account
+        {t('register.title')}
       </h1>
       <p className='mt-2 text-sm leading-6 text-text-muted'>
-        Start organizing work with boards and realtime collaboration.
+        {t('register.subtitle')}
       </p>
 
       <form onSubmit={handleSubmit} className='mt-6 space-y-3.5' noValidate>
         <Input
-          label='Full name'
+          label={t('register.fullNameLabel')}
           value={fullName}
           onChange={(event) => setFullName(event.target.value)}
           maxLength={80}
           autoComplete='name'
-          placeholder='Alice Nguyen'
+          placeholder={t('register.fullNamePlaceholder')}
           error={fieldErrors.fullName}
         />
 
         <Input
-          label='Username'
+          label={t('register.usernameLabel')}
           value={username}
           onChange={(event) => setUsername(event.target.value)}
           maxLength={USERNAME_MAX_LENGTH}
           autoComplete='username'
           placeholder='alice'
-          hint='3–32 characters: letters, numbers, dots, underscores or hyphens.'
+          hint={t('register.usernameHint')}
           error={fieldErrors.username}
         />
 
         <PasswordInput
-          label='Password'
+          label={t('register.passwordLabel')}
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           maxLength={PASSWORD_MAX_LENGTH}
           autoComplete='new-password'
-          placeholder='At least 8 characters'
+          placeholder={t('register.passwordPlaceholder')}
           error={fieldErrors.password}
         />
 
@@ -145,7 +147,7 @@ export function RegisterPage() {
                 : undefined
             }
           >
-            ✓ At least {PASSWORD_MIN_LENGTH} characters
+            {t('register.passwordMinHint', { min: PASSWORD_MIN_LENGTH })}
           </li>
           <li
             className={
@@ -154,34 +156,34 @@ export function RegisterPage() {
                 : undefined
             }
           >
-            ✓ Up to {PASSWORD_MAX_LENGTH} characters
+            {t('register.passwordMaxHint', { max: PASSWORD_MAX_LENGTH })}
           </li>
         </ul>
 
         <PasswordInput
-          label='Confirm password'
+          label={t('register.confirmPasswordLabel')}
           value={confirmPassword}
           onChange={(event) => setConfirmPassword(event.target.value)}
           maxLength={PASSWORD_MAX_LENGTH}
           autoComplete='new-password'
-          placeholder='Repeat your password'
+          placeholder={t('register.confirmPasswordPlaceholder')}
           error={fieldErrors.confirmPassword}
         />
 
         {formError ? <Callout tone='danger'>{formError}</Callout> : null}
 
         <Button type='submit' fullWidth loading={pending}>
-          Create account
+          {t('register.submit')}
         </Button>
       </form>
 
       <p className='mt-5 text-center text-sm text-text-muted'>
-        Already have an account?{' '}
+        {t('register.hasAccount')}{' '}
         <Link
           to={loginPath}
           className='font-semibold text-accent underline-offset-2 hover:underline'
         >
-          Sign in
+          {t('actions.signIn')}
         </Link>
       </p>
     </div>

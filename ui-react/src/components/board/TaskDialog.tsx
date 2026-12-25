@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -23,6 +24,7 @@ export function TaskDialog({
   onClose: () => void
   onSubmit: (input: { title: string; description: string }) => void
 }) {
+  const { t } = useTranslation('board')
   const [title, setTitle] = useState(initialTitle)
   const [description, setDescription] = useState(initialDescription ?? '')
   const [localError, setLocalError] = useState<string | null>(null)
@@ -32,7 +34,7 @@ export function TaskDialog({
     const nextTitle = title.trim()
 
     if (!nextTitle) {
-      setLocalError('A card needs a title.')
+      setLocalError(t('validation.taskTitleRequired'))
       return
     }
 
@@ -51,36 +53,38 @@ export function TaskDialog({
           onClose()
         }
       }}
-      eyebrow={mode === 'create' ? 'New card' : 'Edit card'}
-      title={mode === 'create' ? 'Add a card' : 'Update this card'}
+      eyebrow={
+        mode === 'create' ? t('card.eyebrowCreate') : t('card.eyebrowEdit')
+      }
+      title={mode === 'create' ? t('card.titleCreate') : t('card.titleEdit')}
       footer={
         <>
           <Button variant='secondary' onClick={onClose}>
-            Cancel
+            {t('actions.cancel')}
           </Button>
           <Button type='submit' form={FORM_ID} loading={pending}>
-            {mode === 'create' ? 'Create card' : 'Save changes'}
+            {mode === 'create' ? t('card.createSubmit') : t('card.saveSubmit')}
           </Button>
         </>
       }
     >
       <form id={FORM_ID} onSubmit={handleSubmit} className='space-y-4'>
         <Input
-          label='Title'
+          label={t('card.titleLabel')}
           value={title}
           onChange={(event) => setTitle(event.target.value)}
           maxLength={120}
           autoFocus
-          placeholder='Write the card title'
+          placeholder={t('card.titlePlaceholder')}
         />
 
         <Textarea
-          label='Description'
+          label={t('card.descriptionLabel')}
           value={description}
           onChange={(event) => setDescription(event.target.value)}
           maxLength={2000}
           rows={5}
-          placeholder='Add more context (optional)'
+          placeholder={t('card.descriptionPlaceholder')}
         />
 
         {localError || error ? (

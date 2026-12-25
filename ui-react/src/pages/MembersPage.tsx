@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Avatar } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
@@ -21,6 +22,7 @@ import type { BoardMember } from '@/lib/types'
 import { SearchIcon, PlusIcon } from '@/components/ui/icons'
 
 export function MembersPage() {
+  const { t, i18n } = useTranslation('workspace')
   const { slug } = useParams()
   const [searchParams, setSearchParams] = useSearchParams()
   const queryClient = useQueryClient()
@@ -81,12 +83,17 @@ export function MembersPage() {
       setUsername('')
       setFieldError(null)
       setInviteError(null)
-      setSuccess(`Added ${member.fullName} (@${member.username}) to the board.`)
+      setSuccess(
+        t('membersPage.successAdded', {
+          name: member.fullName,
+          username: member.username,
+        }),
+      )
       refreshBoard()
     },
     onError: (err) => {
       setSuccess(null)
-      setInviteError(getErrorMessage(err, 'Could not invite that user.'))
+      setInviteError(getErrorMessage(err, t('membersPage.inviteError')))
     },
   })
 
@@ -101,12 +108,17 @@ export function MembersPage() {
     onSuccess: (member) => {
       setMemberToRemove(null)
       setInviteError(null)
-      setSuccess(`Removed ${member.fullName} (@${member.username}).`)
+      setSuccess(
+        t('membersPage.successRemoved', {
+          name: member.fullName,
+          username: member.username,
+        }),
+      )
       refreshBoard()
     },
     onError: (err) => {
       setSuccess(null)
-      setInviteError(getErrorMessage(err, 'Could not remove that member.'))
+      setInviteError(getErrorMessage(err, t('membersPage.removeError')))
     },
   })
 
@@ -115,14 +127,14 @@ export function MembersPage() {
       <div className='mx-auto w-full max-w-3xl px-4 py-8 sm:px-6'>
         <EmptyState
           icon={<SearchIcon className='h-5 w-5' />}
-          title='Workspace not found'
-          description='Choose the personal workspace to manage its board members.'
+          title={t('membersPage.notFoundTitle')}
+          description={t('membersPage.notFoundDescription')}
           action={
             <Link
               to='/workspaces'
               className='inline-flex h-10 items-center justify-center rounded-xl bg-accent px-4 text-sm font-semibold text-white dark:text-canvas'
             >
-              Back to workspaces
+              {t('actions.backToWorkspaces')}
             </Link>
           }
         />
@@ -168,18 +180,17 @@ export function MembersPage() {
             {PERSONAL_WORKSPACE.name}
           </p>
           <h1 className='mt-1.5 text-[28px] font-medium leading-8 tracking-[-0.025em] text-text'>
-            Members
+            {t('labels.members')}
           </h1>
           <p className='mt-1 max-w-2xl text-sm leading-6 text-text-muted'>
-            View board members and invite teammates by username. Membership is
-            managed per board.
+            {t('membersPage.subtitle')}
           </p>
         </div>
         <Link
           to={`/workspace/${PERSONAL_WORKSPACE.slug}`}
           className='inline-flex h-10 items-center justify-center rounded-xl border border-border bg-surface px-4 text-sm font-semibold text-text transition hover:bg-surface-sunken'
         >
-          Back to workspace
+          {t('actions.backToWorkspace')}
         </Link>
       </div>
 
@@ -192,31 +203,34 @@ export function MembersPage() {
         <Callout
           tone='danger'
           className='mt-6'
-          title='Could not load boards'
+          title={t('membersPage.boardsLoadError')}
           action={
             <button
               type='button'
               onClick={() => void boardsQuery.refetch()}
               className='text-sm font-semibold underline underline-offset-2'
             >
-              Try again
+              {t('actions.tryAgain')}
             </button>
           }
         >
-          {getErrorMessage(boardsQuery.error, 'Please try again shortly.')}
+          {getErrorMessage(
+            boardsQuery.error,
+            t('errors.pleaseTryAgainShortly'),
+          )}
         </Callout>
       ) : boards.length === 0 ? (
         <div className='mt-6'>
           <EmptyState
             icon={<PlusIcon className='h-5 w-5' />}
-            title='No boards to manage yet'
-            description='Create a board first, then invite teammates from this page or from the board share dialog.'
+            title={t('membersPage.noBoardsTitle')}
+            description={t('membersPage.noBoardsDescription')}
             action={
               <Link
                 to={`/workspace/${PERSONAL_WORKSPACE.slug}?new=1`}
                 className='inline-flex h-10 items-center justify-center rounded-xl bg-accent px-4 text-sm font-semibold text-white dark:text-canvas'
               >
-                Create a board
+                {t('membersPage.createBoard')}
               </Link>
             }
           />
@@ -225,7 +239,7 @@ export function MembersPage() {
         <div className='mt-6 space-y-4'>
           <label className='block max-w-sm'>
             <span className='mb-1.5 block text-[13px] font-semibold text-text'>
-              Board
+              {t('labels.board')}
             </span>
             <select
               value={selectedBoard?.id ?? ''}
@@ -234,7 +248,10 @@ export function MembersPage() {
             >
               {boards.map((item) => (
                 <option key={item.id} value={item.id}>
-                  {item.name} ({item.role})
+                  {t('membersPage.boardOption', {
+                    name: item.name,
+                    role: t(`roles.${item.role}`),
+                  })}
                 </option>
               ))}
             </select>
@@ -253,18 +270,21 @@ export function MembersPage() {
             ) : boardQuery.isError ? (
               <Callout
                 tone='danger'
-                title='Could not load this board'
+                title={t('membersPage.boardLoadError')}
                 action={
                   <button
                     type='button'
                     onClick={() => void boardQuery.refetch()}
                     className='text-sm font-semibold underline underline-offset-2'
                   >
-                    Try again
+                    {t('actions.tryAgain')}
                   </button>
                 }
               >
-                {getErrorMessage(boardQuery.error, 'Please try again shortly.')}
+                {getErrorMessage(
+                  boardQuery.error,
+                  t('errors.pleaseTryAgainShortly'),
+                )}
               </Callout>
             ) : board ? (
               <>
@@ -274,37 +294,38 @@ export function MembersPage() {
                       {board.name}
                     </h2>
                     <Badge tone={board.role === 'owner' ? 'accent' : 'neutral'}>
-                      your role: {board.role}
+                      {t('membersPage.yourRole', {
+                        role: t(`roles.${board.role}`),
+                      })}
                     </Badge>
                   </div>
                   <span className='text-xs text-text-muted'>
-                    {board.members.length}{' '}
-                    {board.members.length === 1 ? 'member' : 'members'}
+                    {t('counts.members', { count: board.members.length })}
                   </span>
                 </div>
 
                 <div className='mt-4 overflow-x-auto'>
                   <table className='w-full min-w-[560px] border-collapse text-left text-sm'>
                     <caption className='sr-only'>
-                      Members of {board.name}
+                      {t('membersPage.tableCaption', { name: board.name })}
                     </caption>
                     <thead>
                       <tr className='border-b border-border text-xs font-semibold text-text-muted'>
                         <th scope='col' className='py-2 pr-3 font-semibold'>
-                          Member
+                          {t('membersPage.columns.member')}
                         </th>
                         <th scope='col' className='py-2 pr-3 font-semibold'>
-                          Role
+                          {t('membersPage.columns.role')}
                         </th>
                         <th scope='col' className='py-2 pr-3 font-semibold'>
-                          Joined
+                          {t('membersPage.columns.joined')}
                         </th>
                         {canManage ? (
                           <th
                             scope='col'
                             className='py-2 text-right font-semibold'
                           >
-                            Actions
+                            {t('membersPage.columns.actions')}
                           </th>
                         ) : null}
                       </tr>
@@ -334,11 +355,11 @@ export function MembersPage() {
                                 member.role === 'owner' ? 'accent' : 'neutral'
                               }
                             >
-                              {member.role}
+                              {t(`roles.${member.role}`)}
                             </Badge>
                           </td>
                           <td className='py-3 pr-3 text-xs text-text-muted'>
-                            {new Intl.DateTimeFormat('en', {
+                            {new Intl.DateTimeFormat(i18n.language, {
                               month: 'short',
                               day: 'numeric',
                               year: 'numeric',
@@ -348,7 +369,7 @@ export function MembersPage() {
                             <td className='py-3 text-right'>
                               {member.role === 'owner' ? (
                                 <span className='text-xs text-text-muted'>
-                                  Owner
+                                  {t('roles.owner')}
                                 </span>
                               ) : (
                                 <Button
@@ -357,7 +378,7 @@ export function MembersPage() {
                                   onClick={() => setMemberToRemove(member)}
                                   className='text-danger hover:bg-danger-soft'
                                 >
-                                  Remove
+                                  {t('actions.remove')}
                                 </Button>
                               )}
                             </td>
@@ -377,13 +398,13 @@ export function MembersPage() {
                     >
                       <div className='flex-1'>
                         <Input
-                          label='Invite by username'
+                          label={t('membersPage.inviteLabel')}
                           value={username}
                           onChange={(event) => setUsername(event.target.value)}
                           maxLength={32}
-                          placeholder='teammate'
+                          placeholder={t('membersPage.invitePlaceholder')}
                           error={fieldError}
-                          hint='The user must already have an account. They are added immediately.'
+                          hint={t('membersPage.inviteHint')}
                         />
                       </div>
                       <Button
@@ -392,13 +413,11 @@ export function MembersPage() {
                         disabled={!username.trim()}
                         className='sm:mt-6'
                       >
-                        Invite
+                        {t('actions.invite')}
                       </Button>
                     </form>
                   ) : (
-                    <Callout tone='info'>
-                      Only the board owner can invite or remove members.
-                    </Callout>
+                    <Callout tone='info'>{t('membersPage.ownerOnly')}</Callout>
                   )}
                 </div>
               </>
@@ -406,8 +425,7 @@ export function MembersPage() {
           </div>
 
           <p className='text-xs leading-5 text-text-muted'>
-            Pending invitations, role changes and leaving a workspace are not
-            supported by the current backend, so those controls are hidden.
+            {t('membersPage.footnote')}
           </p>
         </div>
       )}
@@ -419,13 +437,16 @@ export function MembersPage() {
             setMemberToRemove(null)
           }
         }}
-        title='Remove member?'
+        title={t('membersPage.removeTitle')}
         description={
           memberToRemove
-            ? `Remove ${memberToRemove.fullName} (@${memberToRemove.username}) from this board? They will lose access to its columns and cards.`
+            ? t('membersPage.removeDescription', {
+                name: memberToRemove.fullName,
+                username: memberToRemove.username,
+              })
             : ''
         }
-        confirmLabel='Remove member'
+        confirmLabel={t('membersPage.removeConfirm')}
         pending={removeMember.isPending}
         onConfirm={() => {
           if (memberToRemove) {

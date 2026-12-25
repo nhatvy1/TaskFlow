@@ -1,0 +1,83 @@
+{
+  "pipeline": {
+    "badge": "How the pipeline moves",
+    "heading": "Follow one card from idea to shipped",
+    "introReduced": "Three columns, one flow: cards move from Backlog through In progress to Done.",
+    "introNormal": "Keep scrolling — the camera glides along the board while cards travel from Backlog to Done.",
+    "steps": {
+      "backlog": {
+        "label": "01 · Backlog",
+        "title": "Capture every idea before it slips",
+        "description": "New work lands in Backlog with a priority and a clear title. Scroll on to pick a card up and carry it forward."
+      },
+      "inProgress": {
+        "label": "02 · In progress",
+        "title": "Drag a card — everyone sees it move",
+        "description": "Cards travel between columns in realtime. Teammates watching the same board get the update instantly, with conflict detection when two people edit at once."
+      },
+      "done": {
+        "label": "03 · Done",
+        "title": "Finish the loop and keep the context",
+        "description": "Completed cards keep their description, priority and assignee, so the next sprint starts from what actually shipped."
+      }
+    }
+  },
+  "heroBoard": {
+    "hq": "HQ",
+    "quickSearch": "Quick Search",
+    "newTicket": "New ticket",
+    "boardName": "Product launch",
+    "breadcrumbTeam": "Board team",
+    "nav": {
+      "projectBoard": "Project board"
+    },
+    "columns": {
+      "backlog": "Backlog",
+      "inProgress": "In progress",
+      "done": "Done"
+    },
+    "priority": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "urgent": "Urgent"
+    },
+    "areas": {
+      "projectBoard": "Project board",
+      "activityApi": "Activity API",
+      "agentProgress": "Agent progress",
+      "darkMode": "Dark mode",
+      "avatars": "Avatars",
+      "studioCanvas": "Studio canvas"
+    },
+    "cards": {
+      "savedViews": {
+        "title": "Add saved views for each project team",
+        "footer": "Since 13 Sep"
+      },
+      "auditTrail": {
+        "title": "Record an audit trail for agent actions",
+        "footer": "Since 12 Sep"
+      },
+      "nestedTaskGroups": {
+        "title": "Animate nested task groups as they stream",
+        "footer": "Since 9 Sep"
+      },
+      "chartContrast": {
+        "title": "Tune chart contrast on dark dashboard cards",
+        "footer": "Since 8 Sep"
+      },
+      "avatarGroups": {
+        "title": "Ship overlapping avatar groups for cards",
+        "footer": "Completed 6 Sep"
+      },
+      "screensAligned": {
+        "title": "Keep generated screens aligned while zooming",
+        "footer": "Completed 5 Sep"
+      }
+    },
+    "toast": {
+      "moved": "moved {{key}} to {{status}}"
+    }
+  }
+}

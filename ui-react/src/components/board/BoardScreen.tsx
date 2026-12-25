@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import type { DragEndEvent, DragOverEvent } from '@dnd-kit/react'
 import { api } from '@/lib/api'
@@ -71,6 +72,7 @@ interface BoardScreenProps {
 }
 
 export function BoardScreen({ boardId }: BoardScreenProps) {
+  const { t } = useTranslation('board')
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { user, token, isReady } = useAuth()
@@ -168,7 +170,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
         updatedAt: summary.updatedAt,
       }))
     },
-    onError: (err) => setError(getErrorMessage(err, 'Could not rename board.')),
+    onError: (err) => setError(getErrorMessage(err, t('errors.renameBoard'))),
   })
 
   const deleteBoard = useMutation({
@@ -179,7 +181,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
       void queryClient.invalidateQueries({ queryKey: ['boards'] })
       navigate('/workspace/personal', { replace: true })
     },
-    onError: (err) => setError(getErrorMessage(err, 'Could not delete board.')),
+    onError: (err) => setError(getErrorMessage(err, t('errors.deleteBoard'))),
   })
 
   const addMember = useMutation({
@@ -194,8 +196,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
       setError(null)
       patchBoard((current) => applyMemberAdded(current, member))
     },
-    onError: (err) =>
-      setError(getErrorMessage(err, 'Could not invite that user.')),
+    onError: (err) => setError(getErrorMessage(err, t('errors.inviteUser'))),
   })
 
   const removeMember = useMutation({
@@ -209,8 +210,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
       setError(null)
       patchBoard((current) => applyMemberRemoved(current, memberId))
     },
-    onError: (err) =>
-      setError(getErrorMessage(err, 'Could not remove that member.')),
+    onError: (err) => setError(getErrorMessage(err, t('errors.removeMember'))),
   })
 
   const createColumn = useMutation({
@@ -227,8 +227,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
       setError(null)
       patchBoard((current) => applyColumnUpsert(current, column))
     },
-    onError: (err) =>
-      setError(getErrorMessage(err, 'Could not create the column.')),
+    onError: (err) => setError(getErrorMessage(err, t('errors.createColumn'))),
   })
 
   const renameColumn = useMutation({
@@ -256,8 +255,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
       setError(null)
       patchBoard((current) => applyColumnRemoved(current, columnId))
     },
-    onError: (err) =>
-      setError(getErrorMessage(err, 'Could not delete the column.')),
+    onError: (err) => setError(getErrorMessage(err, t('errors.deleteColumn'))),
   })
 
   const createTask = useMutation({
@@ -300,7 +298,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
       patchBoard((current) => applyTaskUpsert(current, task))
     },
     onError: (err) =>
-      setTaskError(getErrorMessage(err, 'Could not update task.')),
+      setTaskError(getErrorMessage(err, t('errors.updateTask'))),
   })
 
   const deleteTask = useMutation({
@@ -312,8 +310,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
       setError(null)
       patchBoard((current) => applyTaskRemoved(current, taskId))
     },
-    onError: (err) =>
-      setError(getErrorMessage(err, 'Could not delete the task.')),
+    onError: (err) => setError(getErrorMessage(err, t('errors.deleteTask'))),
   })
 
   const moveTask = useMutation({
@@ -343,19 +340,14 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
           expectedVersion: input.expectedVersion,
           toColumnId: input.toColumnId,
           toIndex: input.toIndex,
-          message: getErrorMessage(err, 'Task version conflict.'),
+          message: getErrorMessage(err, t('errors.taskVersionConflict')),
         })
-        setToast(
-          getErrorMessage(
-            err,
-            'This task was changed by another user. The board has been refreshed.',
-          ),
-        )
+        setToast(getErrorMessage(err, t('errors.taskConflict')))
         refreshBoard()
         return
       }
 
-      setError(getErrorMessage(err, 'Could not move the task.'))
+      setError(getErrorMessage(err, t('errors.moveTask')))
       refreshBoard()
     },
   })
@@ -386,19 +378,14 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
         console.warn('[board] column reorder version conflict', {
           expectedVersion: input.expectedVersion,
           columnIds: input.columnIds,
-          message: getErrorMessage(err, 'Column version conflict.'),
+          message: getErrorMessage(err, t('errors.columnVersionConflict')),
         })
-        setToast(
-          getErrorMessage(
-            err,
-            'The columns were changed by another user. The board has been refreshed.',
-          ),
-        )
+        setToast(getErrorMessage(err, t('errors.columnConflict')))
         refreshBoard()
         return
       }
 
-      setError(getErrorMessage(err, 'Could not reorder the columns.'))
+      setError(getErrorMessage(err, t('errors.reorderColumns')))
       refreshBoard()
     },
   })
@@ -526,12 +513,12 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
     const name = boardNameDraft.trim()
 
     if (!name) {
-      setError('Give your board a name first.')
+      setError(t('validation.boardNameRequired'))
       return
     }
 
     if (name.length > 80) {
-      setError('Board name must be at most 80 characters.')
+      setError(t('validation.boardNameMax', { max: 80 }))
       return
     }
 
@@ -571,7 +558,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
       setError(null)
       return true
     } catch (err) {
-      setError(getErrorMessage(err, 'Could not rename the column.'))
+      setError(getErrorMessage(err, t('errors.renameColumn')))
       return false
     }
   }
@@ -615,7 +602,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
     const title = columnTitle.trim()
 
     if (!title) {
-      setError('Give the column a title first.')
+      setError(t('validation.columnTitleRequired'))
       return
     }
 
@@ -656,7 +643,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
     } catch (err) {
       return {
         ok: false,
-        error: getErrorMessage(err, 'Could not add task.'),
+        error: getErrorMessage(err, t('errors.addTask')),
       }
     }
   }
@@ -675,8 +662,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
     } catch {
       return {
         ok: false,
-        error:
-          'This image could not be saved in your browser. Try a smaller image.',
+        error: t('background.errors.storage'),
       }
     }
   }
@@ -702,22 +688,19 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
       <main className='flex min-h-screen items-center justify-center bg-canvas px-4'>
         <div className='w-full max-w-md rounded-[16px] border border-border bg-surface p-7 text-center shadow-[0_1px_2px_rgba(0,0,0,0.04)]'>
           <p className='font-display text-2xl font-semibold tracking-tight text-text'>
-            Board unavailable
+            {t('errors.unavailableTitle')}
           </p>
           <h1 className='mt-2 text-xl font-semibold text-text'>
-            This board may be private or no longer exists.
+            {t('errors.unavailableDescription')}
           </h1>
           <p className='mt-2 text-sm text-text-muted'>
-            {getErrorMessage(
-              boardQuery.error,
-              'You do not have access to this board.',
-            )}
+            {getErrorMessage(boardQuery.error, t('errors.noAccess'))}
           </p>
           <Button
             className='mt-5'
             onClick={() => navigate('/workspace/personal')}
           >
-            Back to workspace
+            {t('actions.backToWorkspace')}
           </Button>
         </div>
       </main>
@@ -742,7 +725,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
         <div className='fixed inset-0 z-40 lg:hidden'>
           <button
             type='button'
-            aria-label='Close navigation menu'
+            aria-label={t('aria.closeNavigationMenu')}
             className='absolute inset-0 bg-black/30 backdrop-blur-[2px]'
             onClick={() => setMobileOpen(false)}
           />
@@ -806,14 +789,14 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
                   size='sm'
                   onClick={() => setError(null)}
                 >
-                  Dismiss
+                  {t('actions.dismiss')}
                 </Button>
               </div>
             </div>
           ) : null}
 
           <section
-            aria-label={`${board.name} board`}
+            aria-label={t('aria.boardLabel', { name: board.name })}
             className='flex min-h-0 flex-1 flex-col'
           >
             <BoardCanvas
@@ -880,8 +863,10 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
               setDialog(null)
             }
           }}
-          title='Delete board?'
-          description={`Delete "${board.name}" and all of its cards? This cannot be undone.`}
+          title={t('dialogs.deleteBoard.title')}
+          description={t('dialogs.deleteBoard.description', {
+            name: board.name,
+          })}
           pending={deleteBoard.isPending}
           onConfirm={() => deleteBoard.mutate()}
         />
@@ -895,8 +880,10 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
               setDialog(null)
             }
           }}
-          title='Delete column?'
-          description={`Delete "${dialog.column.title}" and all of its cards?`}
+          title={t('dialogs.deleteColumn.title')}
+          description={t('dialogs.deleteColumn.description', {
+            title: dialog.column.title,
+          })}
           pending={deleteColumn.isPending}
           onConfirm={() =>
             deleteColumn.mutate(dialog.column.id, {
@@ -914,8 +901,10 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
               setDialog(null)
             }
           }}
-          title='Delete card?'
-          description={`Delete "${dialog.task.title}"? This cannot be undone.`}
+          title={t('dialogs.deleteCard.title')}
+          description={t('dialogs.deleteCard.description', {
+            title: dialog.task.title,
+          })}
           pending={deleteTask.isPending}
           onConfirm={() =>
             deleteTask.mutate(dialog.task.id, {
@@ -933,9 +922,11 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
               setDialog(null)
             }
           }}
-          title='Remove member?'
-          description={`Remove @${dialog.member.username} from this board?`}
-          confirmLabel='Remove'
+          title={t('dialogs.removeMember.title')}
+          description={t('dialogs.removeMember.description', {
+            username: dialog.member.username,
+          })}
+          confirmLabel={t('actions.remove')}
           pending={removeMember.isPending}
           onConfirm={() =>
             removeMember.mutate(dialog.member.id, {
@@ -969,7 +960,7 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
 
       {toast ? (
         <Toast
-          title='Board changed'
+          title={t('toast.title')}
           testId='board-conflict-toast'
           onDismiss={() => setToast(null)}
         >

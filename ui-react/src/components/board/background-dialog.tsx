@@ -1,4 +1,5 @@
 import { useRef, useState, type DragEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   DEFAULT_BOARD_BACKGROUND,
   TASKFLOW_BACKGROUNDS,
@@ -23,12 +24,12 @@ export type ApplyBackgroundResult = { ok: true } | { ok: false; error: string }
 
 const TABS: Array<{
   id: BackgroundTab
-  label: string
+  labelKey: string
   icon: typeof ImageIcon
 }> = [
-  { id: 'images', label: 'TaskFlow', icon: ImageIcon },
-  { id: 'three', label: '3D scenes', icon: CubeIcon },
-  { id: 'upload', label: 'Upload', icon: UploadIcon },
+  { id: 'images', labelKey: 'background.tabs.images', icon: ImageIcon },
+  { id: 'three', labelKey: 'background.tabs.three', icon: CubeIcon },
+  { id: 'upload', labelKey: 'background.tabs.upload', icon: UploadIcon },
 ]
 
 const selectionRing =
@@ -45,6 +46,7 @@ export function BackgroundDialog({
   background: BoardBackgroundValue
   onApply: (value: BoardBackgroundValue) => ApplyBackgroundResult
 }) {
+  const { t } = useTranslation('board')
   const [tab, setTab] = useState<BackgroundTab>(() =>
     background.kind === 'three'
       ? 'three'
@@ -84,7 +86,9 @@ export function BackgroundDialog({
         setError(result.error)
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not use that image.')
+      setError(
+        err instanceof Error ? err.message : t('background.errors.useImage'),
+      )
     } finally {
       setPending(false)
     }
@@ -102,8 +106,8 @@ export function BackgroundDialog({
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      eyebrow='Board appearance'
-      title='Board background'
+      eyebrow={t('background.eyebrow')}
+      title={t('background.title')}
       size='lg'
       footer={
         <div className='flex w-full items-center justify-between gap-3'>
@@ -114,10 +118,10 @@ export function BackgroundDialog({
             onClick={() => apply(DEFAULT_BOARD_BACKGROUND)}
           >
             <TrashIcon className='h-4 w-4' />
-            Reset to default
+            {t('background.resetToDefault')}
           </Button>
           <Button size='sm' onClick={() => onOpenChange(false)}>
-            Done
+            {t('background.done')}
           </Button>
         </div>
       }
@@ -125,7 +129,7 @@ export function BackgroundDialog({
       <div>
         <div
           role='tablist'
-          aria-label='Background sources'
+          aria-label={t('background.sourcesLabel')}
           className='flex gap-1 rounded-[12px] bg-surface-sunken p-1'
         >
           {TABS.map((item) => {
@@ -152,7 +156,7 @@ export function BackgroundDialog({
                 )}
               >
                 <TabIcon className='h-3.5 w-3.5 shrink-0' />
-                {item.label}
+                {t(item.labelKey)}
               </button>
             )
           })}
@@ -202,10 +206,10 @@ export function BackgroundDialog({
               </span>
               <span className='block px-2.5 py-2'>
                 <span className='block truncate text-[13px] font-medium text-text'>
-                  Default canvas
+                  {t('background.defaultCanvas')}
                 </span>
                 <span className='block truncate text-[11px] text-text-muted'>
-                  Clean and quiet
+                  {t('background.defaultDescription')}
                 </span>
               </span>
             </button>
@@ -236,10 +240,14 @@ export function BackgroundDialog({
                   </span>
                   <span className='block px-2.5 py-2'>
                     <span className='block truncate text-[13px] font-medium text-text'>
-                      {preset.name}
+                      {t(`background.presets.${preset.id}.name`, {
+                        defaultValue: preset.name,
+                      })}
                     </span>
                     <span className='block truncate text-[11px] text-text-muted'>
-                      {preset.description}
+                      {t(`background.presets.${preset.id}.description`, {
+                        defaultValue: preset.description,
+                      })}
                     </span>
                   </span>
                 </button>
@@ -279,21 +287,24 @@ export function BackgroundDialog({
                   <span className='flex min-w-0 flex-1 flex-col justify-center gap-1 px-3.5 py-3'>
                     <span className='inline-flex items-center gap-1.5 text-[11px] font-semibold text-accent'>
                       <CubeIcon className='h-3 w-3' />
-                      TaskFlow 3D
+                      {t('background.threeBadge')}
                     </span>
                     <span className='text-sm font-medium text-text'>
-                      {scene.name}
+                      {t(`background.scenes.${scene.id}.name`, {
+                        defaultValue: scene.name,
+                      })}
                     </span>
                     <span className='text-xs leading-5 text-text-muted'>
-                      {scene.description}
+                      {t(`background.scenes.${scene.id}.description`, {
+                        defaultValue: scene.description,
+                      })}
                     </span>
                   </span>
                 </button>
               )
             })}
             <p className='text-xs leading-5 text-text-muted'>
-              Rendered live with Three.js. Scenes pause when you switch tabs and
-              respect reduced-motion preferences.
+              {t('background.threeFootnote')}
             </p>
           </div>
         ) : null}
@@ -315,7 +326,9 @@ export function BackgroundDialog({
                 <div className='relative aspect-[16/7] overflow-hidden bg-surface-sunken'>
                   <img
                     src={background.dataUrl}
-                    alt={`Current local background: ${background.name}`}
+                    alt={t('background.currentLocalAlt', {
+                      name: background.name,
+                    })}
                     className='h-full w-full object-cover'
                   />
                   <SelectedBadge />
@@ -323,14 +336,14 @@ export function BackgroundDialog({
                 <div className='flex items-center justify-between gap-3 px-3 py-2'>
                   <div className='min-w-0'>
                     <p className='text-[13px] font-medium text-text'>
-                      Local image
+                      {t('background.localImage')}
                     </p>
                     <p className='truncate text-[11px] text-text-muted'>
                       {background.name}
                     </p>
                   </div>
                   <span className='shrink-0 rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-medium text-success'>
-                    In use
+                    {t('background.inUse')}
                   </span>
                 </div>
               </div>
@@ -366,12 +379,11 @@ export function BackgroundDialog({
               <div>
                 <p className='text-[13px] font-medium text-text'>
                   {pending
-                    ? 'Preparing your image…'
-                    : 'Drop an image here or choose a file'}
+                    ? t('background.preparing')
+                    : t('background.dropTitle')}
                 </p>
                 <p className='mt-1 text-xs leading-5 text-text-muted'>
-                  JPG, PNG or WebP up to 12 MB. Saved on this device for this
-                  board.
+                  {t('background.uploadHint')}
                 </p>
               </div>
               <Button
@@ -381,8 +393,8 @@ export function BackgroundDialog({
                 onClick={() => fileInputRef.current?.click()}
               >
                 {background.kind === 'custom'
-                  ? 'Replace image'
-                  : 'Choose image'}
+                  ? t('background.replaceImage')
+                  : t('background.chooseImage')}
               </Button>
             </div>
           </div>

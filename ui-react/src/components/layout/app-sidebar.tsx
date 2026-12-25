@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { fetchBoards } from '@/features/workspace/queries'
 import { PERSONAL_WORKSPACE_SLUG } from '@/features/workspace/personal-workspace'
@@ -28,6 +29,7 @@ export function AppSidebar({
   onCollapse,
   docked = false,
 }: AppSidebarProps) {
+  const { t } = useTranslation('layout')
   const { user, logout } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
@@ -49,19 +51,19 @@ export function AppSidebar({
   const tabs = [
     {
       to: '/',
-      label: 'Home',
+      label: t('nav.home'),
       icon: HomeIcon,
       active: pathname === '/',
     },
     {
       to: `/workspace/${PERSONAL_WORKSPACE_SLUG}`,
-      label: 'Boards',
+      label: t('nav.boards'),
       icon: KanbanIcon,
       active: isBoardsActive,
     },
     {
       to: '/templates',
-      label: 'Templates',
+      label: t('nav.templates'),
       icon: SparklesIcon,
       active: pathname.startsWith('/templates'),
     },
@@ -70,26 +72,26 @@ export function AppSidebar({
   const primaryNav = [
     {
       to: '/workspaces',
-      label: 'Workspaces',
+      label: t('nav.workspaces'),
       icon: LayoutGridIcon,
       active: pathname.startsWith('/workspaces'),
     },
     {
       to: `/workspace/${PERSONAL_WORKSPACE_SLUG}`,
-      label: 'Boards',
+      label: t('nav.boards'),
       icon: KanbanIcon,
       active: isBoardsActive,
       badge: boardCount > 0 ? boardCount : undefined,
     },
     {
       to: '/templates',
-      label: 'Templates',
+      label: t('nav.templates'),
       icon: SparklesIcon,
       active: pathname.startsWith('/templates'),
     },
     {
       to: '/notifications',
-      label: 'Notifications',
+      label: t('nav.notifications'),
       icon: BellIcon,
       active: pathname.startsWith('/notifications'),
     },
@@ -98,13 +100,13 @@ export function AppSidebar({
   const accountNav = [
     {
       to: '/settings/profile',
-      label: 'Profile',
+      label: t('nav.profile'),
       icon: UserIcon,
       active: pathname.startsWith('/settings/profile'),
     },
     {
       to: '/settings/account',
-      label: 'Account',
+      label: t('nav.account'),
       icon: SettingsIcon,
       active: pathname.startsWith('/settings/account'),
     },
@@ -170,14 +172,14 @@ export function AppSidebar({
                 .toUpperCase()}
             </span>
             <span className='truncate text-sm font-medium text-text'>
-              {user?.fullName ?? 'Signed in'}
+              {user?.fullName ?? t('appSidebar.signedIn')}
             </span>
           </Link>
           {onCollapse ? (
             <button
               type='button'
               onClick={onCollapse}
-              aria-label='Collapse sidebar'
+              aria-label={t('appSidebar.collapseSidebar')}
               className='sidebar-hover grid h-7 w-7 shrink-0 place-items-center rounded-lg text-text-muted transition hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40'
             >
               <PanelLeftIcon className='h-4 w-4' />
@@ -190,7 +192,7 @@ export function AppSidebar({
         </div>
 
         <nav
-          aria-label='App navigation'
+          aria-label={t('appSidebar.navigationLabel')}
           className='board-scroll mt-3 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-1.5'
         >
           {primaryNav.map((item) => {
@@ -259,11 +261,11 @@ export function AppSidebar({
             onClick={handleSignOut}
             className='mt-3 flex h-8 w-full items-center justify-center rounded-lg border border-border bg-surface text-xs font-medium text-text transition hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40'
           >
-            Sign out
+            {t('actions.signOut')}
           </button>
         </div>
         <p className='mt-2 px-1 text-[11px] text-text-muted'>
-          TaskFlow · realtime boards
+          {t('appSidebar.tagline')}
         </p>
       </div>
     </aside>

@@ -6,6 +6,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { fetchBoards } from '@/features/workspace/queries'
 import { SearchIcon } from '@/components/ui/icons'
@@ -20,6 +21,7 @@ function isMacPlatform() {
 }
 
 export function QuickSearch() {
+  const { t } = useTranslation('layout')
   const navigate = useNavigate()
   const inputRef = useRef<HTMLInputElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -117,8 +119,8 @@ export function QuickSearch() {
           }}
           onFocus={() => setOpen(true)}
           onKeyDown={handleKeyDown}
-          aria-label='Quick search boards'
-          placeholder='Quick Search'
+          aria-label={t('quickSearch.ariaLabel')}
+          placeholder={t('quickSearch.placeholder')}
           className='min-w-0 flex-1 bg-transparent text-[13px] font-medium tracking-[-0.01em] text-text outline-none placeholder:text-text-muted'
         />
         <kbd className='shrink-0 text-[11px] font-medium text-text-muted'>
@@ -130,13 +132,13 @@ export function QuickSearch() {
         <div className='absolute left-0 right-0 top-10 z-50 rounded-[12px] border border-border bg-surface p-1.5 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.22)]'>
           {boardsQuery.isLoading ? (
             <p className='px-2 py-2 text-xs text-text-muted'>
-              Searching boards…
+              {t('quickSearch.searching')}
             </p>
           ) : matches.length === 0 ? (
             <p className='px-2 py-2 text-xs text-text-muted'>
               {boards.length === 0
-                ? 'No boards yet'
-                : `No boards match “${query.trim()}”`}
+                ? t('quickSearch.noBoards')
+                : t('quickSearch.noMatches', { query: query.trim() })}
             </p>
           ) : (
             <ul className='space-y-0.5'>
@@ -156,7 +158,7 @@ export function QuickSearch() {
                   >
                     <span className='truncate'>{board.name}</span>
                     <span className='shrink-0 text-[11px] font-normal text-text-muted'>
-                      {board.role}
+                      {t(`roles.${board.role}`)}
                     </span>
                   </button>
                 </li>

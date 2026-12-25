@@ -1,0 +1,115 @@
+{
+  "actions": {
+    "cancel": "Hủy",
+    "save": "Lưu",
+    "delete": "Xóa",
+    "remove": "Xóa",
+    "edit": "Sửa",
+    "create": "Tạo",
+    "tryAgain": "Thử lại",
+    "dismiss": "Bỏ qua",
+    "invite": "Mời",
+    "backToHome": "Về trang chủ",
+    "backToWorkspaces": "Quay lại danh sách workspace",
+    "backToWorkspace": "Quay lại workspace",
+    "backToSignIn": "Quay lại đăng nhập",
+    "openWorkspaces": "Mở workspace",
+    "openWorkspace": "Mở workspace",
+    "signIn": "Đăng nhập",
+    "signOut": "Đăng xuất",
+    "createAccount": "Tạo tài khoản",
+    "browseTemplates": "Xem các mẫu",
+    "manageMembers": "Quản lý thành viên",
+    "clearFilters": "Xóa bộ lọc",
+    "clearSearch": "Xóa tìm kiếm"
+  },
+  "labels": {
+    "board": "Bảng",
+    "boardName": "Tên bảng",
+    "workspace": "Workspace",
+    "personalWorkspace": "Workspace cá nhân",
+    "personalWorkspaceDescription": "Tất cả bảng của bạn tại một nơi. Chia sẻ từng bảng với đồng đội bằng tên đăng nhập.",
+    "members": "Thành viên",
+    "notifications": "Thông báo",
+    "templates": "Mẫu",
+    "loading": "Đang tải",
+    "loadingWorkspace": "Đang tải workspace của bạn",
+    "live": "Trực tiếp",
+    "connecting": "Đang kết nối",
+    "offline": "Ngoại tuyến",
+    "language": "Ngôn ngữ",
+    "theme": "Giao diện",
+    "updated": "Cập nhật {{time}}"
+  },
+  "nav": {
+    "home": "Trang chủ",
+    "boards": "Bảng",
+    "templates": "Mẫu",
+    "workspaces": "Workspace",
+    "notifications": "Thông báo",
+    "profile": "Hồ sơ",
+    "account": "Tài khoản",
+    "settings": "Cài đặt",
+    "members": "Thành viên"
+  },
+  "roles": {
+    "owner": "Chủ sở hữu",
+    "member": "Thành viên"
+  },
+  "theme": {
+    "switchToLight": "Chuyển sang giao diện sáng",
+    "switchToDark": "Chuyển sang giao diện tối"
+  },
+  "counts": {
+    "boards_one": "{{count}} bảng",
+    "boards_other": "{{count}} bảng",
+    "members_one": "{{count}} thành viên",
+    "members_other": "{{count}} thành viên",
+    "columns_one": "{{count}} cột",
+    "columns_other": "{{count}} cột",
+    "cards_one": "{{count}} thẻ",
+    "cards_other": "{{count}} thẻ"
+  },
+  "time": {
+    "justNow": "vừa xong",
+    "minutesAgo": "{{count}} phút trước",
+    "hoursAgo": "{{count}} giờ trước",
+    "yesterday": "hôm qua",
+    "daysAgo": "{{count}} ngày trước"
+  },
+  "validation": {
+    "usernameRequired": "Vui lòng nhập tên đăng nhập.",
+    "usernameLength": "Tên đăng nhập phải từ {{min}}–{{max}} ký tự.",
+    "usernamePattern": "Chỉ dùng chữ cái, chữ số, dấu chấm, gạch dưới và gạch nối.",
+    "passwordRequired": "Vui lòng nhập mật khẩu.",
+    "passwordMin": "Mật khẩu phải có ít nhất {{min}} ký tự.",
+    "passwordMax": "Mật khẩu tối đa {{max}} ký tự.",
+    "fullNameRequired": "Vui lòng nhập họ và tên.",
+    "fullNameMax": "Họ và tên tối đa {{max}} ký tự.",
+    "passwordConfirmRequired": "Vui lòng xác nhận mật khẩu.",
+    "passwordsDoNotMatch": "Mật khẩu không khớp.",
+    "boardNameRequired": "Hãy đặt tên cho bảng trước.",
+    "boardNameMax": "Tên bảng tối đa {{max}} ký tự.",
+    "columnTitleRequired": "Hãy đặt tên cho cột trước.",
+    "taskTitleRequired": "Thẻ cần có tiêu đề."
+  },
+  "a11y": {
+    "skipToContent": "Chuyển đến nội dung",
+    "closeDialog": "Đóng hộp thoại",
+    "dismissNotification": "Đóng thông báo"
+  },
+  "password": {
+    "show": "Hiện",
+    "hide": "Ẩn",
+    "showLabel": "Hiện mật khẩu",
+    "hideLabel": "Ẩn mật khẩu"
+  },
+  "errors": {
+    "generic": "Đã xảy ra lỗi. Vui lòng thử lại.",
+    "pleaseTryAgainShortly": "Vui lòng thử lại sau ít phút."
+  },
+  "system": {
+    "errorTitle": "Đã xảy ra lỗi",
+    "errorDescription": "Một sự cố ngoài dự kiến đã làm gián đoạn trang này. Hãy thử lại, hoặc quay về trang chủ nếu sự cố vẫn tiếp diễn."
+  }
+}

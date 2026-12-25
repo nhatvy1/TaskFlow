@@ -1,0 +1,176 @@
+{
+  "aria": {
+    "closeNavigationMenu": "Close navigation menu",
+    "openNavigationMenu": "Open navigation menu",
+    "openSidebar": "Open sidebar",
+    "breadcrumb": "Breadcrumb",
+    "shareBoard": "Share board",
+    "accountAndBoardActions": "Account and board actions",
+    "dragColumn": "Drag {{title}}",
+    "columnActions": "{{column}} actions",
+    "addCardToColumn": "Add a card to {{column}}",
+    "cardTitleForColumn": "Card title for {{column}}",
+    "dragTask": "Drag {{title}}",
+    "taskActions": "{{title}} actions",
+    "boardActions": "Board actions",
+    "boardLabel": "{{name}} board",
+    "changeBoardBackground": "Change board background"
+  },
+  "errors": {
+    "renameBoard": "Could not rename board.",
+    "deleteBoard": "Could not delete board.",
+    "inviteUser": "Could not invite that user.",
+    "removeMember": "Could not remove that member.",
+    "createColumn": "Could not create the column.",
+    "renameColumn": "Could not rename the column.",
+    "deleteColumn": "Could not delete the column.",
+    "updateTask": "Could not update task.",
+    "deleteTask": "Could not delete the task.",
+    "moveTask": "Could not move the task.",
+    "taskConflict": "This task was changed by another user. The board has been refreshed.",
+    "taskVersionConflict": "Task version conflict.",
+    "reorderColumns": "Could not reorder the columns.",
+    "columnConflict": "The columns were changed by another user. The board has been refreshed.",
+    "columnVersionConflict": "Column version conflict.",
+    "addTask": "Could not add task.",
+    "unavailableTitle": "Board unavailable",
+    "unavailableDescription": "This board may be private or no longer exists.",
+    "noAccess": "You do not have access to this board."
+  },
+  "boardName": {
+    "save": "Save rename",
+    "cancel": "Cancel rename",
+    "clickToRename": "Click to rename board"
+  },
+  "menu": {
+    "renameBoard": "Rename board",
+    "deleteBoard": "Delete board",
+    "renameColumn": "Rename column",
+    "moveLeft": "Move left",
+    "moveRight": "Move right",
+    "deleteColumn": "Delete column",
+    "editCard": "Edit card",
+    "deleteCard": "Delete card"
+  },
+  "column": {
+    "titleLabel": "Column title",
+    "saveName": "Save column name",
+    "cancelRename": "Cancel column rename",
+    "dragToMove": "Drag to move column",
+    "addCard": "Add a card",
+    "dropCards": "Drop cards here",
+    "cardTitlePlaceholder": "Enter a card title…",
+    "addCardSubmit": "Add card",
+    "cancelAddCard": "Cancel adding card",
+    "addColumn": "Add column"
+  },
+  "card": {
+    "eyebrowCreate": "New card",
+    "eyebrowEdit": "Edit card",
+    "titleCreate": "Add a card",
+    "titleEdit": "Update this card",
+    "createSubmit": "Create card",
+    "saveSubmit": "Save changes",
+    "titleLabel": "Title",
+    "titlePlaceholder": "Write the card title",
+    "descriptionLabel": "Description",
+    "descriptionPlaceholder": "Add more context (optional)"
+  },
+  "share": {
+    "button": "Share",
+    "title": "Share board",
+    "inviteLabel": "Invite by username",
+    "invitePlaceholder": "teammate"
+  },
+  "dialogs": {
+    "deleteBoard": {
+      "title": "Delete board?",
+      "description": "Delete \"{{name}}\" and all of its cards? This cannot be undone."
+    },
+    "deleteColumn": {
+      "title": "Delete column?",
+      "description": "Delete \"{{title}}\" and all of its cards?"
+    },
+    "deleteCard": {
+      "title": "Delete card?",
+      "description": "Delete \"{{title}}\"? This cannot be undone."
+    },
+    "removeMember": {
+      "title": "Remove member?",
+      "description": "Remove @{{username}} from this board?"
+    }
+  },
+  "toast": {
+    "title": "Board changed"
+  },
+  "background": {
+    "change": "Background",
+    "eyebrow": "Board appearance",
+    "title": "Board background",
+    "tabs": {
+      "images": "TaskFlow",
+      "three": "3D scenes",
+      "upload": "Upload"
+    },
+    "sourcesLabel": "Background sources",
+    "resetToDefault": "Reset to default",
+    "done": "Done",
+    "defaultCanvas": "Default canvas",
+    "defaultDescription": "Clean and quiet",
+    "threeBadge": "TaskFlow 3D",
+    "threeFootnote": "Rendered live with Three.js. Scenes pause when you switch tabs and respect reduced-motion preferences.",
+    "localImage": "Local image",
+    "inUse": "In use",
+    "currentLocalAlt": "Current local background: {{name}}",
+    "dropTitle": "Drop an image here or choose a file",
+    "preparing": "Preparing your image…",
+    "uploadHint": "JPG, PNG or WebP up to 12 MB. Saved on this device for this board.",
+    "chooseImage": "Choose image",
+    "replaceImage": "Replace image",
+    "errors": {
+      "useImage": "Could not use that image.",
+      "signIn": "Sign in again to save a background.",
+      "storage": "This image could not be saved in your browser. Try a smaller image.",
+      "imageType": "Choose a JPG, PNG or WebP image.",
+      "imageSize": "Choose an image smaller than 12 MB.",
+      "readImage": "Could not read that image. Try another file.",
+      "processImage": "Could not process that image."
+    },
+    "presets": {
+      "blue-hour": {
+        "name": "Blue hour",
+        "description": "Deep ocean blues with a soft cyan glow."
+      },
+      "glacier": {
+        "name": "Glacier",
+        "description": "Cool, airy layers of pale ice and steel."
+      },
+      "signal-grid": {
+        "name": "Signal grid",
+        "description": "A midnight blueprint with a glowing horizon."
+      },
+      "sunset-dunes": {
+        "name": "Sunset dunes",
+        "description": "Warm terracotta ridges under a low sun."
+      },
+      "evergreen": {
+        "name": "Evergreen",
+        "description": "Layered teal ridges and topographic lines."
+      },
+      "violet-drift": {
+        "name": "Violet drift",
+        "description": "Soft lilac clouds drifting over indigo."
+      }
+    },
+    "scenes": {
+      "aurora": {
+        "name": "Aurora flow",
+        "description": "Slow ribbons of light that follow your pointer."
+      },
+      "mesh": {
+        "name": "Signal mesh",
+        "description": "A live 3D wave grid rendered with Three.js."
+      }
+    }
+  }
+}

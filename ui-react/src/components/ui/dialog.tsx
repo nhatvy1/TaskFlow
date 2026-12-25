@@ -1,5 +1,6 @@
 import { Modal } from '@heroui/react'
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/cn'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { XIcon } from './icons'
@@ -27,6 +28,7 @@ export function Dialog({
   size = 'md',
   className,
 }: DialogProps) {
+  const { t } = useTranslation()
   const isMobile = useMediaQuery('(max-width: 639px)')
   const resolvedPlacement =
     placement === 'bottom' || isMobile ? 'bottom' : placement
@@ -60,7 +62,7 @@ export function Dialog({
                 </Modal.Heading>
               </div>
               <Modal.CloseTrigger
-                aria-label='Close dialog'
+                aria-label={t('a11y.closeDialog')}
                 className='grid h-8 w-8 shrink-0 place-items-center rounded-lg text-text-muted transition hover:bg-surface-sunken hover:text-text'
               >
                 <XIcon className='h-4 w-4' />

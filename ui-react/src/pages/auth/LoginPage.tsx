@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Callout } from '@/components/ui/callout'
@@ -12,6 +13,7 @@ import { useAuth } from '@/providers/AuthProvider'
 type PendingAction = 'form' | 'demo' | null
 
 export function LoginPage() {
+  const { t } = useTranslation('auth')
   const { user, isReady, login } = useAuth()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
@@ -24,7 +26,7 @@ export function LoginPage() {
   const [pending, setPending] = useState<PendingAction>(null)
 
   if (!isReady) {
-    return <PageLoader label='Checking your session' />
+    return <PageLoader label={t('session.checking')} />
   }
 
   if (user) {
@@ -36,7 +38,7 @@ export function LoginPage() {
     const trimmedUsername = username.trim()
 
     if (!trimmedUsername || !password) {
-      setError('Enter your username and password.')
+      setError(t('login.usernamePasswordRequired'))
       return
     }
 
@@ -47,12 +49,7 @@ export function LoginPage() {
       await login(trimmedUsername, password)
       navigate(destination, { replace: true })
     } catch (err) {
-      setError(
-        getErrorMessage(
-          err,
-          'Could not sign in. Check your details and try again.',
-        ),
-      )
+      setError(getErrorMessage(err, t('login.signInFallback')))
     } finally {
       setPending(null)
     }
@@ -66,12 +63,7 @@ export function LoginPage() {
       await login('alice', 'password123')
       navigate(destination, { replace: true })
     } catch (err) {
-      setError(
-        getErrorMessage(
-          err,
-          'Could not sign in to the demo account. Make sure the API is running and seeded.',
-        ),
-      )
+      setError(getErrorMessage(err, t('login.demoFallback')))
     } finally {
       setPending(null)
     }
@@ -84,15 +76,15 @@ export function LoginPage() {
   return (
     <div>
       <h1 className='font-display text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] text-text'>
-        Welcome back
+        {t('login.title')}
       </h1>
       <p className='mt-2 text-sm leading-6 text-text-muted'>
-        Sign in to open your team&apos;s boards.
+        {t('login.subtitle')}
       </p>
 
       <form onSubmit={handleSubmit} className='mt-6 space-y-3.5' noValidate>
         <Input
-          label='Username'
+          label={t('login.usernameLabel')}
           value={username}
           onChange={(event) => setUsername(event.target.value)}
           required
@@ -102,13 +94,13 @@ export function LoginPage() {
         />
 
         <PasswordInput
-          label='Password'
+          label={t('login.passwordLabel')}
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           required
           maxLength={72}
           autoComplete='current-password'
-          placeholder='Your password'
+          placeholder={t('login.passwordPlaceholder')}
         />
 
         {error ? <Callout tone='danger'>{error}</Callout> : null}
@@ -119,7 +111,7 @@ export function LoginPage() {
           loading={pending === 'form'}
           disabled={pending !== null}
         >
-          Sign in
+          {t('actions.signIn')}
         </Button>
       </form>
 
@@ -131,20 +123,20 @@ export function LoginPage() {
           disabled={pending !== null}
           onClick={handleDemoLogin}
         >
-          Try the demo account
+          {t('login.demoButton')}
         </Button>
         <p className='mt-2 text-center text-xs text-text-muted'>
-          Demo credentials: alice / password123
+          {t('login.demoCredentials')}
         </p>
       </div>
 
       <p className='mt-5 text-center text-sm text-text-muted'>
-        New to TaskFlow?{' '}
+        {t('login.newToTaskflow')}{' '}
         <Link
           to={registerPath}
           className='font-semibold text-accent underline-offset-2 hover:underline'
         >
-          Create an account
+          {t('actions.createAccount')}
         </Link>
       </p>
     </div>
