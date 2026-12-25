@@ -88,7 +88,7 @@ export function AccountPage() {
       <section className='mt-5 rounded-[16px] border border-border bg-surface p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-6'>
         <h2 className='text-base font-semibold text-text'>Appearance</h2>
         <p className='mt-1 text-sm text-text-muted'>
-          Choose how Pipeline looks on this device.
+          Choose how TaskFlow looks on this device.
         </p>
 
         <div

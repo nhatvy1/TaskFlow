@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, Outlet, useNavigate } from 'react-router-dom'
 import { ThemeToggle } from '@/components/theme/theme-toggle'
 import { AppSidebar } from '@/components/layout/app-sidebar'
-import { PipelineMark } from '@/components/ui/brand-mark'
+import { TaskFlowLogo } from '@/components/ui/brand-mark'
 import { BellIcon, MenuIcon, PanelLeftIcon } from '@/components/ui/icons'
 import { Menu } from '@/components/ui/menu'
 import { cn } from '@/lib/cn'
@@ -85,10 +85,7 @@ export function AppShell() {
             to='/workspaces'
             className='flex items-center gap-2 text-text focus-visible:outline-none lg:hidden'
           >
-            <PipelineMark className='h-8 w-8' />
-            <span className='font-display text-lg font-semibold tracking-[-0.02em]'>
-              Pipeline
-            </span>
+            <TaskFlowLogo className='h-7 w-auto text-text min-[360px]:h-9' />
           </Link>
 
           <div className='ml-auto flex items-center gap-1.5'>

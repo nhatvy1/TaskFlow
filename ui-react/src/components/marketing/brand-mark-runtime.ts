@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import type { Theme } from '@/lib/theme'
+import { MARK_BAR_PATH, MARK_TAIL_PATH } from '@/components/ui/brand-paths'
 import {
   createRadialTexture,
   createSlabKit,
@@ -7,8 +8,8 @@ import {
 } from './three-kit'
 
 /**
- * Floating 3D version of the Pipeline brand mark: a frosted blue glass tile
- * with three dimensional white bars, tilted and slowly swaying above a soft
+ * Floating 3D version of the TaskFlow brand mark: a frosted blue glass tile
+ * with the white ribbon-T monogram, tilted and slowly swaying above a soft
  * glow, with a few pastel chips orbiting around it.
  */
 export function mountBrandMark(
@@ -142,34 +143,33 @@ export function mountBrandMark(
   )
   mark.add(base)
 
-  // Three white bars (scaled from the 32x32 SVG mark)
-  const barMaterial = (opacity: number) =>
-    new THREE.MeshPhysicalMaterial({
-      color: '#ffffff',
-      transparent: opacity < 1,
-      opacity,
-      roughness: 0.22,
-      metalness: 0,
-      clearcoat: 1,
-      clearcoatRoughness: 0.16,
-      emissive: '#ffffff',
-      emissiveIntensity: dark ? 0.2 : 0.08,
-    })
-
-  const bars: Array<{ w: number; h: number; x: number; y: number; o: number }> =
-    [
-      { w: 0.234, h: 0.844, x: -0.305, y: 0, o: 1 },
-      { w: 0.234, h: 0.516, x: 0, y: 0.164, o: 0.9 },
-      { w: 0.234, h: 0.656, x: 0.305, y: 0.094, o: 0.78 },
-    ]
-  for (const bar of bars) {
-    const mesh = new THREE.Mesh(
-      slab(bar.w, bar.h, 0.07, 0.09),
-      barMaterial(bar.o),
-    )
-    mesh.position.set(bar.x, bar.y, 0.19)
-    mark.add(mesh)
+  // White ribbon-T glyph (scaled from the 32x32 SVG mark)
+  const glyphCanvas = document.createElement('canvas')
+  glyphCanvas.width = glyphCanvas.height = 512
+  const glyphCtx = glyphCanvas.getContext('2d')
+  if (glyphCtx) {
+    glyphCtx.scale(16, 16)
+    glyphCtx.fillStyle = '#ffffff'
+    glyphCtx.fill(new Path2D(MARK_TAIL_PATH))
+    glyphCtx.fill(new Path2D(MARK_BAR_PATH))
   }
+  const glyphTexture = new THREE.CanvasTexture(glyphCanvas)
+  glyphTexture.colorSpace = THREE.SRGBColorSpace
+  glyphTexture.anisotropy = renderer.capabilities.getMaxAnisotropy()
+  registerTexture(glyphTexture)
+
+  const glyph = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.5, 1.5),
+    new THREE.MeshBasicMaterial({
+      map: glyphTexture,
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false,
+    }),
+  )
+  glyph.position.z = 0.2
+  glyph.renderOrder = 2
+  mark.add(glyph)
 
   // --- Orbiting pastel chips ---------------------------------------------
   const chipColors = [

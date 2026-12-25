@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { fetchBoards } from '@/features/workspace/queries'
 import { PERSONAL_WORKSPACE_SLUG } from '@/features/workspace/personal-workspace'
 import { useAuth } from '@/providers/AuthProvider'
-import { PipelineMark } from '@/components/ui/brand-mark'
+import { TaskFlowMark } from '@/components/ui/brand-mark'
 import {
   BellIcon,
   HomeIcon,
@@ -234,10 +234,10 @@ export function AppSidebar({ onNavigate, onCollapse }: AppSidebarProps) {
       <div className='mt-3 px-1.5 pb-1'>
         <div className='rounded-[16px] border border-border bg-white p-3 shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:bg-[#1a1a1d]'>
           <div className='flex items-center gap-2.5'>
-            <PipelineMark className='h-8 w-8 shrink-0' />
+            <TaskFlowMark className='h-8 w-8 shrink-0' />
             <div className='min-w-0'>
               <p className='truncate text-[13px] font-medium text-text'>
-                {user?.fullName ?? 'Pipeline'}
+                {user?.fullName ?? 'TaskFlow'}
               </p>
               <p className='truncate text-xs text-text-muted'>
                 @{user?.username ?? ''}
@@ -253,7 +253,7 @@ export function AppSidebar({ onNavigate, onCollapse }: AppSidebarProps) {
           </button>
         </div>
         <p className='mt-2 px-1 text-[11px] text-text-muted'>
-          Pipeline · realtime boards
+          TaskFlow · realtime boards
         </p>
       </div>
     </aside>

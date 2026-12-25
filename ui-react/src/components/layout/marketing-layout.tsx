@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { ThemeToggle } from '@/components/theme/theme-toggle'
-import { PipelineMark } from '@/components/ui/brand-mark'
+import { TaskFlowLogo } from '@/components/ui/brand-mark'
 import { MenuIcon, XIcon } from '@/components/ui/icons'
 import { useAuth } from '@/providers/AuthProvider'
 import { useTiltDelegation } from '@/hooks/useTiltDelegation'
@@ -32,10 +32,7 @@ export function MarketingLayout() {
             to='/'
             className='flex items-center gap-2.5 rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40'
           >
-            <PipelineMark className='h-8 w-8' />
-            <span className='font-display text-lg font-semibold tracking-[-0.02em]'>
-              Pipeline
-            </span>
+            <TaskFlowLogo className='h-9 w-auto text-text' />
           </Link>
 
           <nav
@@ -163,12 +160,12 @@ export function MarketingLayout() {
 
       <footer className='border-t border-border bg-surface-sunken'>
         <div className='mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-8 sm:px-6 md:flex-row md:items-center md:justify-between'>
-          <div className='flex items-center gap-3'>
-            <PipelineMark className='h-8 w-8' />
+          <div className='flex items-center gap-3 text-text'>
+            <TaskFlowLogo className='h-8 w-auto shrink-0' />
             <div>
-              <p className='text-sm font-medium text-text'>Keep work moving</p>
+              <p className='text-sm font-medium'>Keep work moving</p>
               <p className='text-[13px] text-text-muted'>
-                Pipeline is a realtime kanban board for focused teams.
+                TaskFlow is a realtime kanban board for focused teams.
               </p>
             </div>
           </div>

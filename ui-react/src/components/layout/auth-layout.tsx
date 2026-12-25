@@ -1,6 +1,6 @@
 import { Link, Outlet } from 'react-router-dom'
 import { ThemeToggle } from '@/components/theme/theme-toggle'
-import { PipelineMark } from '@/components/ui/brand-mark'
+import { TaskFlowLogo } from '@/components/ui/brand-mark'
 import { SparklesIcon } from '@/components/ui/icons'
 
 const previewColumns = [
@@ -68,10 +68,7 @@ export function AuthLayout() {
           to='/'
           className='relative flex w-fit items-center gap-2.5 rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40'
         >
-          <PipelineMark className='h-9 w-9' />
-          <span className='font-display text-xl font-semibold tracking-[-0.02em] text-text'>
-            Pipeline
-          </span>
+          <TaskFlowLogo className='h-10 w-auto text-text' />
         </Link>
 
         <section aria-hidden='true' className='relative my-auto py-10'>
@@ -161,10 +158,7 @@ export function AuthLayout() {
             to='/'
             className='flex w-fit items-center gap-2.5 rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 lg:hidden'
           >
-            <PipelineMark className='h-8 w-8' />
-            <span className='font-display text-lg font-semibold tracking-[-0.02em] text-text'>
-              Pipeline
-            </span>
+            <TaskFlowLogo className='h-9 w-auto text-text' />
           </Link>
           <div className='ml-auto'>
             <ThemeToggle />

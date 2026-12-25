@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { PipelineMark } from '@/components/ui/brand-mark'
+import { TaskFlowLogo } from '@/components/ui/brand-mark'
 import {
   BellIcon,
   HomeIcon,
@@ -220,10 +220,10 @@ export function HeroBoard() {
           <div className='flex'>
             <div className='hidden w-[176px] shrink-0 flex-col justify-between border-r border-[#EBEBEB] bg-[#F7F7F7] p-2.5 lg:flex'>
               <div>
-                <div className='flex items-center gap-2 px-1.5 py-1.5'>
-                  <PipelineMark className='h-7 w-7' />
-                  <span className='font-display text-[15px] font-semibold tracking-[-0.02em]'>
-                    Pipeline HQ
+                <div className='flex items-center gap-1.5 px-1.5 py-1.5 text-[#0A0A0A]'>
+                  <TaskFlowLogo className='h-[19px] w-auto' />
+                  <span className='font-display text-[13px] font-semibold tracking-[-0.02em] text-[#737373]'>
+                    HQ
                   </span>
                 </div>
 
