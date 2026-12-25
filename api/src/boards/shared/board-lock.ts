@@ -1,6 +1,6 @@
 import { NotFoundException } from '@nestjs/common'
 import { EntityManager } from 'typeorm'
-import { BoardEntity } from './board.entity'
+import { BoardEntity } from '../entities/board.entity'
 
 /**
  * Serialize all board-scoped writes across API instances by locking the board

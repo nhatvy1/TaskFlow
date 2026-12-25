@@ -10,8 +10,8 @@ import {
 } from '@nestjs/websockets'
 import { randomUUID } from 'node:crypto'
 import { Server, Socket } from 'socket.io'
-import type { JwtPayload } from '../auth/auth.types'
-import { BoardAccessService } from './board-access.service'
+import type { JwtPayload } from '../../auth/auth.types'
+import { BoardAccessService } from '../shared/board-access.service'
 
 interface SocketData {
   userId?: number

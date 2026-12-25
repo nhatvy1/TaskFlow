@@ -10,11 +10,11 @@ import { databaseOptions, entities } from '../database/data-source'
 import { InitialSchema1700000000000 } from '../database/migrations/1700000000000-InitialSchema'
 import { CreateTableHealthCheck1793725003657 } from '../database/migrations/1793725003657-CreateTableHealthCheck'
 import { UsersService } from '../users/users.service'
-import { BoardAccessService } from './board-access.service'
-import { BoardsService } from './boards.service'
-import { ColumnsService } from './columns.service'
-import { RealtimeGateway } from './realtime.gateway'
-import { TasksService } from './tasks.service'
+import { BoardAccessService } from './shared/board-access.service'
+import { BoardsService } from './boards/boards.service'
+import { ColumnsService } from './columns/columns.service'
+import { RealtimeGateway } from './realtime/realtime.gateway'
+import { TasksService } from './tasks/tasks.service'
 
 async function prepareTestDatabase(): Promise<void> {
   const options = databaseOptions()

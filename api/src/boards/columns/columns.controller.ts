@@ -8,10 +8,10 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common'
-import type { AuthUser } from '../auth/auth.types'
-import { CurrentUser } from '../auth/current-user.decorator'
-import { JwtAuthGuard } from '../auth/jwt-auth.guard'
-import type { BoardColumn } from './board.types'
+import type { AuthUser } from '../../auth/auth.types'
+import { CurrentUser } from '../../auth/current-user.decorator'
+import { JwtAuthGuard } from '../../auth/jwt-auth.guard'
+import type { BoardColumn } from '../shared/board.types'
 import { ColumnsService } from './columns.service'
 import { CreateColumnDto } from './dto/create-column.dto'
 import { ReorderColumnsDto } from './dto/reorder-columns.dto'

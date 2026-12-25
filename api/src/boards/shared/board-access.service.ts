@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
 import { EntityManager, Repository } from 'typeorm'
-import { BoardMemberEntity } from './board-member.entity'
+import { BoardMemberEntity } from '../entities/board-member.entity'
 import type { BoardRole } from './board.types'
 
 export interface BoardMembership {

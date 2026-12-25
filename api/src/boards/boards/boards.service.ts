@@ -6,26 +6,26 @@ import {
 } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
 import { DataSource, EntityManager, Repository } from 'typeorm'
-import { isUniqueConstraintViolation } from '../database/query-errors'
-import { UserEntity } from '../users/user.entity'
-import { UsersService } from '../users/users.service'
-import { BoardAccessService } from './board-access.service'
-import { lockBoard } from './board-lock'
-import { BoardColumnEntity } from './board-column.entity'
-import { BoardMemberEntity } from './board-member.entity'
-import { BoardEntity } from './board.entity'
+import { isUniqueConstraintViolation } from '../../database/query-errors'
+import { UserEntity } from '../../users/user.entity'
+import { UsersService } from '../../users/users.service'
+import { BoardAccessService } from '../shared/board-access.service'
+import { lockBoard } from '../shared/board-lock'
+import { BoardColumnEntity } from '../entities/board-column.entity'
+import { BoardMemberEntity } from '../entities/board-member.entity'
+import { BoardEntity } from '../entities/board.entity'
 import type {
   BoardColumn,
   BoardDetail,
   BoardMember,
   BoardSummary,
   BoardTask,
-} from './board.types'
+} from '../shared/board.types'
 import type { AddBoardMemberDto } from './dto/add-board-member.dto'
 import type { CreateBoardDto } from './dto/create-board.dto'
 import type { UpdateBoardDto } from './dto/update-board.dto'
-import { RealtimeGateway } from './realtime.gateway'
-import { TaskEntity } from './task.entity'
+import { RealtimeGateway } from '../realtime/realtime.gateway'
+import { TaskEntity } from '../entities/task.entity'
 
 @Injectable()
 export class BoardsService {

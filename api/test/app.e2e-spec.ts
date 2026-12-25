@@ -6,7 +6,7 @@ import { io, Socket } from 'socket.io-client'
 import request from 'supertest'
 import { DataSource } from 'typeorm'
 import { AppModule } from '../src/app.module'
-import { RealtimeGateway } from '../src/boards/realtime.gateway'
+import { RealtimeGateway } from '../src/boards/realtime/realtime.gateway'
 import { RedisIoAdapter } from '../src/redis/redis-io.adapter'
 import { prepareTestDatabase, truncateAllTables } from './helpers/test-db'
 
@@ -60,10 +60,19 @@ interface BoardDetailResponse {
   columns: BoardColumn[]
 }
 
+interface HealthCheck {
+  status: string
+  latencyMs: number
+}
+
 interface HealthResponse {
   status: string
   environment: string
   checkedAt: string
+  checks?: {
+    postgres: HealthCheck
+    redis: HealthCheck
+  }
 }
 
 interface RealtimeEnvelope {
@@ -460,6 +469,10 @@ describe('TaskFlow API (e2e, PostgreSQL)', () => {
     expect(healthBody).toMatchObject({
       status: 'UP',
       environment: 'test',
+      checks: {
+        postgres: { status: 'UP' },
+        redis: { status: 'UP' },
+      },
     })
     expect(typeof healthBody.checkedAt).toBe('string')
     expect(
@@ -467,6 +480,15 @@ describe('TaskFlow API (e2e, PostgreSQL)', () => {
         healthBody.checkedAt,
       ),
     ).toBe(true)
+
+    const ready = await api().get('/health/ready').expect(200)
+    expect((ready.body as HealthResponse).status).toBe('UP')
+
+    const live = await api().get('/health/live').expect(200)
+    expect(live.body as HealthResponse).toMatchObject({
+      status: 'UP',
+      environment: 'test',
+    })
   })
 
   it('emits realtime event envelopes through the Redis adapter', async () => {
