@@ -2,6 +2,7 @@ import { DataSource } from 'typeorm'
 import { databaseOptions, entities } from '../../src/database/data-source'
 import { InitialSchema1700000000000 } from '../../src/database/migrations/1700000000000-InitialSchema'
 import { CreateTableHealthCheck1793725003657 } from '../../src/database/migrations/1793725003657-CreateTableHealthCheck'
+import { ConvertPositionsToFractionalIndexing1798156800000 } from '../../src/database/migrations/1798156800000-ConvertPositionsToFractionalIndexing'
 
 function assertTestDatabase(): void {
   const options = databaseOptions()
@@ -30,6 +31,7 @@ export async function prepareTestDatabase(): Promise<void> {
     migrations: [
       InitialSchema1700000000000,
       CreateTableHealthCheck1793725003657,
+      ConvertPositionsToFractionalIndexing1798156800000,
     ],
     migrationsRun: false,
   })

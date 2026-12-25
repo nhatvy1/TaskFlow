@@ -11,7 +11,7 @@ import {
 import type { AuthUser } from '../../auth/auth.types'
 import { CurrentUser } from '../../auth/current-user.decorator'
 import { JwtAuthGuard } from '../../auth/jwt-auth.guard'
-import type { BoardColumn } from '../shared/board.types'
+import type { BoardColumn, ColumnReorderResult } from '../shared/board.types'
 import { ColumnsService } from './columns.service'
 import { CreateColumnDto } from './dto/create-column.dto'
 import { ReorderColumnsDto } from './dto/reorder-columns.dto'
@@ -53,7 +53,7 @@ export class ColumnsController {
     @CurrentUser() user: AuthUser,
     @Param('boardId', ParseIntPipe) boardId: number,
     @Body() dto: ReorderColumnsDto,
-  ): Promise<{ columnIds: number[]; columnsVersion: number }> {
+  ): Promise<ColumnReorderResult> {
     return this.columnsService.reorder(boardId, user.id, dto)
   }
 }

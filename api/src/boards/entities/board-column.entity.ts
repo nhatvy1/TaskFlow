@@ -9,7 +9,7 @@ import {
 import { BoardEntity } from './board.entity'
 
 @Entity('board_columns')
-@Index('idx_board_columns_board', ['boardId', 'position'])
+@Index('idx_board_columns_board', ['boardId', 'position'], { unique: true })
 export class BoardColumnEntity {
   @PrimaryGeneratedColumn()
   id!: number
@@ -24,8 +24,8 @@ export class BoardColumnEntity {
   @Column({ type: 'text' })
   title!: string
 
-  @Column({ type: 'integer' })
-  position!: number
+  @Column({ type: 'text', collation: 'C' })
+  position!: string
 
   @Column({ type: 'text', name: 'created_at' })
   createdAt!: string

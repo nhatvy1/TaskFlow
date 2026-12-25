@@ -10,7 +10,17 @@ import { BoardAccessService } from '../shared/board-access.service'
 import { lockBoard } from '../shared/board-lock'
 import { BoardColumnEntity } from '../entities/board-column.entity'
 import { BoardEntity } from '../entities/board.entity'
-import type { BoardTask } from '../shared/board.types'
+import type {
+  BoardTask,
+  MoveTaskResult,
+  TaskPositionUpdate,
+} from '../shared/board.types'
+import {
+  initialPositions,
+  needsRebalance,
+  positionBetween,
+  temporaryPosition,
+} from '../shared/position'
 import type { CreateTaskDto } from './dto/create-task.dto'
 import type { MoveTaskDto } from './dto/move-task.dto'
 import type { UpdateTaskDto } from './dto/update-task.dto'
@@ -28,13 +38,7 @@ interface ColumnContext {
   boardId: number
 }
 
-export interface MoveTaskResult {
-  task: BoardTask
-  fromColumnId: number
-  toColumnId: number
-  sourceTaskIds: number[]
-  targetTaskIds: number[]
-}
+export type { MoveTaskResult } from '../shared/board.types'
 
 @Injectable()
 export class TasksService {
@@ -55,7 +59,7 @@ export class TasksService {
   ): Promise<BoardTask> {
     const column = await this.findColumn(columnId)
 
-    const task = await this.dataSource.transaction(async (manager) => {
+    const created = await this.dataSource.transaction(async (manager) => {
       await lockBoard(manager, column.boardId)
       await this.boardAccess.assertMember(column.boardId, userId, manager)
 
@@ -68,8 +72,12 @@ export class TasksService {
       }
 
       const now = new Date().toISOString()
-      const position = await this.nextPosition(columnId, manager)
       const repository = manager.getRepository(TaskEntity)
+      const lastTask = await repository.findOne({
+        where: { columnId },
+        order: { position: 'DESC', id: 'DESC' },
+      })
+      let position = positionBetween(lastTask?.position ?? null, null)
       const result = await repository.save(
         repository.create({
           columnId,
@@ -82,25 +90,43 @@ export class TasksService {
         }),
       )
 
+      let reindexed: TaskPositionUpdate[] = []
+
+      if (needsRebalance(position)) {
+        reindexed = await this.rebalanceTasksColumn(columnId, manager)
+        const refreshed = reindexed.find((item) => item.id === result.id)
+
+        if (refreshed) {
+          position = refreshed.position
+        }
+      }
+
       await this.touch(column.boardId, manager)
 
-      const created: BoardTask = {
+      const task: BoardTask = {
         id: result.id,
         columnId: result.columnId,
         title: result.title,
         description: result.description,
-        position: result.position,
+        position,
         version: result.version,
         createdAt: result.createdAt,
         updatedAt: result.updatedAt,
       }
 
-      return created
+      return { task, reindexed }
     })
 
-    this.realtime.emitToBoard(column.boardId, 'task:created', task)
+    this.realtime.emitToBoard(column.boardId, 'task:created', created.task)
 
-    return task
+    if (created.reindexed.length > 0) {
+      this.realtime.emitToBoard(column.boardId, 'tasks:reindexed', {
+        columnId,
+        positions: created.reindexed,
+      })
+    }
+
+    return created.task
   }
 
   async update(
@@ -181,10 +207,6 @@ export class TasksService {
         }
 
         await repository.delete(taskId)
-        await this.setPositions(
-          await this.findTaskIds(task.columnId, manager),
-          manager,
-        )
         await this.touch(context.boardId, manager)
 
         return task.columnId
@@ -236,25 +258,25 @@ export class TasksService {
       const fromColumnId = currentTask.columnId
       const toColumnId = target.id
 
-      const targetIds = (await this.findTaskIds(target.id, manager)).filter(
-        (id) => id !== taskId,
-      )
-      const index = Math.max(0, Math.min(dto.toIndex, targetIds.length))
-      targetIds.splice(index, 0, taskId)
-
-      if (fromColumnId !== target.id) {
-        const sourceIds = (
-          await this.findTaskIds(fromColumnId, manager)
-        ).filter((id) => id !== taskId)
-        await this.setPositions(sourceIds, manager)
-      }
+      const targetTasks = (
+        await taskRepository.find({
+          where: { columnId: toColumnId },
+          order: { position: 'ASC', id: 'ASC' },
+          select: { id: true, position: true },
+        })
+      ).filter((task) => task.id !== taskId)
+      const index = Math.max(0, Math.min(dto.toIndex, targetTasks.length))
+      const previous = index > 0 ? targetTasks[index - 1].position : null
+      const next =
+        index < targetTasks.length ? targetTasks[index].position : null
+      const position = positionBetween(previous, next)
 
       const update = await taskRepository
         .createQueryBuilder()
         .update()
         .set({
-          columnId: target.id,
-          position: index,
+          columnId: toColumnId,
+          position,
           version: () => 'version + 1',
           updatedAt: new Date().toISOString(),
         })
@@ -272,7 +294,12 @@ export class TasksService {
         })
       }
 
-      await this.setPositions(targetIds, manager)
+      let reindexed: TaskPositionUpdate[] = []
+
+      if (needsRebalance(position)) {
+        reindexed = await this.rebalanceTasksColumn(toColumnId, manager)
+      }
+
       await this.touch(context.boardId, manager)
 
       const updated = await taskRepository.findOne({ where: { id: taskId } })
@@ -304,12 +331,20 @@ export class TasksService {
         toColumnId,
         sourceTaskIds,
         targetTaskIds,
+        reindexed,
       }
 
       return moved
     })
 
     this.realtime.emitToBoard(context.boardId, 'task:moved', result)
+
+    if (result.reindexed.length > 0) {
+      this.realtime.emitToBoard(context.boardId, 'tasks:reindexed', {
+        columnId: result.toColumnId,
+        positions: result.reindexed,
+      })
+    }
 
     return result
   }
@@ -354,29 +389,33 @@ export class TasksService {
     return tasks.map((task) => task.id)
   }
 
-  private async nextPosition(
+  private async rebalanceTasksColumn(
     columnId: number,
     manager: EntityManager = this.dataSource.manager,
-  ): Promise<number> {
-    const row = await manager
-      .getRepository(TaskEntity)
-      .createQueryBuilder('t')
-      .select('COALESCE(MAX(t.position), -1)', 'maxPosition')
-      .where('t.column_id = :columnId', { columnId })
-      .getRawOne<{ maxPosition: number }>()
-
-    return Number(row?.maxPosition ?? -1) + 1
-  }
-
-  private async setPositions(
-    taskIds: number[],
-    manager: EntityManager = this.dataSource.manager,
-  ): Promise<void> {
+  ): Promise<TaskPositionUpdate[]> {
     const repository = manager.getRepository(TaskEntity)
+    const tasks = await repository.find({
+      where: { columnId },
+      order: { position: 'ASC', id: 'ASC' },
+      select: { id: true },
+    })
+    const positions = initialPositions(tasks.length)
+    const reindexed: TaskPositionUpdate[] = []
 
-    for (const [index, id] of taskIds.entries()) {
-      await repository.update({ id }, { position: index })
+    for (const [index, task] of tasks.entries()) {
+      const position = positions[index]
+      await repository.update(
+        { id: task.id },
+        { position: temporaryPosition(task.id) },
+      )
+      reindexed.push({ id: task.id, position })
     }
+
+    for (const item of reindexed) {
+      await repository.update({ id: item.id }, { position: item.position })
+    }
+
+    return reindexed
   }
 
   private async touch(

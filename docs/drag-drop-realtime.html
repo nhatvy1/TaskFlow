@@ -1,0 +1,1588 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TaskFlow — Kéo thả &amp; Realtime</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #5b6b82;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --green: #15803d;
+      --green-soft: #f0fdf4;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -18px rgba(15, 23, 42, 0.25);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --surface: #111a2e;
+        --surface-2: #0f172a;
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --border: #1e293b;
+        --accent: #60a5fa;
+        --accent-soft: #172554;
+        --green: #4ade80;
+        --green-soft: #052e16;
+        --amber: #fbbf24;
+        --amber-soft: #451a03;
+        --red: #f87171;
+        --red-soft: #450a0a;
+        --purple: #a78bfa;
+        --purple-soft: #2e1065;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 12px 30px -18px rgba(0, 0, 0, 0.7);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr);
+      gap: 28px;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 24px 80px;
+    }
+
+    aside.toc {
+      position: sticky;
+      top: 24px;
+      align-self: start;
+      max-height: calc(100vh - 48px);
+      overflow: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 4px;
+    }
+
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      flex: none;
+    }
+
+    .toc-subtitle {
+      color: var(--muted);
+      font-size: 12px;
+      margin: 0 0 14px;
+    }
+
+    .toc h2 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 18px 0 8px;
+    }
+
+    .toc a {
+      display: block;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      line-height: 1.4;
+    }
+
+    .toc a:hover,
+    .toc a:focus-visible {
+      color: var(--accent);
+      background: var(--accent-soft);
+      outline: none;
+    }
+
+    main { min-width: 0; }
+
+    .hero {
+      background:
+        radial-gradient(1000px 300px at 0% 0%, rgba(37, 99, 235, 0.12), transparent 60%),
+        var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 30px 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(26px, 3.4vw, 38px);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 760px;
+      font-size: 15.5px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+      scroll-margin-top: 20px;
+    }
+
+    h2.section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 6px;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+
+    .num {
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      flex: none;
+    }
+
+    h3 {
+      font-size: 16.5px;
+      margin: 26px 0 10px;
+      letter-spacing: -0.01em;
+    }
+
+    h4 {
+      font-size: 14px;
+      margin: 18px 0 8px;
+      color: var(--text);
+    }
+
+    p { margin: 8px 0; }
+
+    .lead { color: var(--muted); margin-bottom: 18px; }
+
+    .muted { color: var(--muted); }
+    .small { font-size: 13px; }
+
+    code {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.88em;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1px 5px;
+      word-break: break-word;
+    }
+
+    pre {
+      margin: 12px 0;
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      overflow: auto;
+      font-size: 12.8px;
+      line-height: 1.6;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    pre code {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .box {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 15px 16px;
+    }
+
+    .box h4 { margin: 0 0 6px; font-size: 13.5px; }
+    .box p, .box ul { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); }
+    .box ul { padding-left: 18px; }
+
+    .callout {
+      display: flex;
+      gap: 12px;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 14px 0;
+      font-size: 13.5px;
+    }
+
+    .callout.warn { border-left-color: var(--amber); background: var(--amber-soft); }
+    .callout.good { border-left-color: var(--green); background: var(--green-soft); }
+    .callout.danger { border-left-color: var(--red); background: var(--red-soft); }
+    .callout .icon { flex: none; font-weight: 800; }
+    .callout p { margin: 0; }
+
+    .steps { counter-reset: step; display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
+    .step {
+      counter-increment: step;
+      display: grid;
+      grid-template-columns: 30px minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: var(--surface-2);
+    }
+    .step::before {
+      content: counter(step);
+      display: grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+    .step strong { display: block; font-size: 14px; margin-bottom: 1px; }
+    .step p { margin: 0; font-size: 13.5px; color: var(--muted); }
+    .step code { font-size: 0.85em; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      margin: 14px 0;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: var(--surface-2);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .badge {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      white-space: nowrap;
+    }
+
+    .badge.blue { color: var(--accent); background: var(--accent-soft); border-color: transparent; }
+    .badge.green { color: var(--green); background: var(--green-soft); border-color: transparent; }
+    .badge.amber { color: var(--amber); background: var(--amber-soft); border-color: transparent; }
+    .badge.purple { color: var(--purple); background: var(--purple-soft); border-color: transparent; }
+    .badge.red { color: var(--red); background: var(--red-soft); border-color: transparent; }
+
+    .diagram {
+      margin: 16px 0;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface-2);
+      padding: 18px;
+      overflow-x: auto;
+    }
+
+    .diagram svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+
+    .flow-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .flow-node {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04);
+    }
+
+    .flow-arrow { color: var(--muted); font-weight: 700; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .before-after {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .mini-board {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--surface-2);
+    }
+
+    .mini-board h4 { margin: 0 0 8px; display: flex; align-items: center; gap: 6px; }
+    .mini-board .tag { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+    .tag.before { background: var(--amber-soft); color: var(--amber); }
+    .tag.after { background: var(--green-soft); color: var(--green); }
+
+    .mini-task {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      margin-top: 6px;
+    }
+
+    .mini-task .pos {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 5px;
+      padding: 1px 6px;
+    }
+
+    .mini-task.moved { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+
+    ul.clean { margin: 8px 0; padding-left: 20px; }
+    ul.clean li { margin: 4px 0; }
+
+    .source-list {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 0;
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    .source-list li {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: baseline;
+      color: var(--muted);
+    }
+
+    footer {
+      color: var(--muted);
+      font-size: 12.5px;
+      text-align: center;
+      padding-top: 12px;
+    }
+
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; padding: 16px; }
+      aside.toc { position: static; max-height: none; }
+      .grid-2, .grid-3, .two-col, .before-after { grid-template-columns: 1fr; }
+      section.card { padding: 20px 18px; }
+      .hero { padding: 22px 20px; }
+    }
+
+    @media print {
+      body { background: #fff; font-size: 12px; }
+      .layout { display: block; max-width: none; padding: 0; }
+      aside.toc { display: none; }
+      section.card, .hero { box-shadow: none; break-inside: avoid; border-color: #d1d5db; }
+      pre { white-space: pre-wrap; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="toc">
+      <div class="brand">
+        <span class="brand-mark">TF</span>
+        <span>TaskFlow Docs</span>
+      </div>
+      <p class="toc-subtitle">Kéo thả &amp; Realtime</p>
+
+      <h2>Nội dung</h2>
+      <a href="#overview">1. Tổng quan kiến trúc</a>
+      <a href="#position">2. Position &amp; thứ tự</a>
+      <a href="#drag-task">3. Kéo thả task</a>
+      <a href="#drag-column">4. Kéo thả column</a>
+      <a href="#conflict">5. Xung đột &amp; đồng bộ</a>
+      <a href="#realtime">6. Board hoạt động realtime</a>
+      <a href="#examples">6.5. Ví dụ payload POST/PATCH/DELETE</a>
+      <a href="#events">7. Danh sách socket event</a>
+      <a href="#cache">8. Cập nhật cache phía client</a>
+      <a href="#notes">9. Giới hạn &amp; lưu ý</a>
+      <a href="#sources">10. File nguồn tham khảo</a>
+    </aside>
+
+    <main>
+      <header class="hero">
+        <div class="eyebrow">TaskFlow • Kỹ thuật hệ thống</div>
+        <h1>Kéo thả &amp; Realtime trên Board</h1>
+        <p>
+          Tài liệu mô tả cách TaskFlow xử lý kéo-thả task/column, cách tính vị trí bằng
+          <code>fractional-indexing</code>, và cách board đồng bộ realtime giữa nhiều người dùng
+          qua Socket.IO + Redis adapter.
+        </p>
+        <div class="meta-row">
+          <span class="pill">React + @dnd-kit/react</span>
+          <span class="pill">NestJS + TypeORM</span>
+          <span class="pill">PostgreSQL · text COLLATE "C"</span>
+          <span class="pill">Socket.IO namespace /boards</span>
+          <span class="pill">Redis adapter</span>
+        </div>
+      </header>
+
+      <!-- 1. OVERVIEW -->
+      <section class="card" id="overview">
+        <h2 class="section-title"><span class="num">1</span>Tổng quan kiến trúc</h2>
+        <p class="lead">
+          Board dùng mô hình <strong>optimistic UI</strong> ở client, <strong>REST API</strong> để ghi dữ liệu,
+          và <strong>Socket.IO</strong> để phát sự kiện realtime cho mọi thành viên đang mở board.
+          Mọi thay đổi ghi vào board đều được tuần tự hoá bằng row lock trên bảng <code>boards</code>.
+        </p>
+
+        <div class="diagram" aria-label="Sơ đồ kiến trúc">
+          <svg viewBox="0 0 920 270" role="img" aria-labelledby="arch-title">
+            <title id="arch-title">Kiến trúc kéo thả và realtime của TaskFlow</title>
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+              </marker>
+            </defs>
+            <rect x="20" y="30" width="210" height="210" rx="16" fill="#eff6ff" stroke="#93c5fd" />
+            <text x="125" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">Trình duyệt (React)</text>
+            <rect x="42" y="75" width="166" height="36" rx="9" fill="#fff" stroke="#bfdbfe" />
+            <text x="125" y="98" text-anchor="middle" font-size="11.5" fill="#1e293b">DragDropProvider + useSortable</text>
+            <rect x="42" y="120" width="166" height="36" rx="9" fill="#fff" stroke="#bfdbfe" />
+            <text x="125" y="143" text-anchor="middle" font-size="11.5" fill="#1e293b">React Query cache (BoardDetail)</text>
+            <rect x="42" y="165" width="166" height="36" rx="9" fill="#fff" stroke="#bfdbfe" />
+            <text x="125" y="188" text-anchor="middle" font-size="11.5" fill="#1e293b">useBoardRealtime (Socket.IO)</text>
+
+            <rect x="350" y="30" width="220" height="210" rx="16" fill="#f5f3ff" stroke="#c4b5fd" />
+            <text x="460" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#4c1d95">API (NestJS)</text>
+            <rect x="372" y="75" width="176" height="36" rx="9" fill="#fff" stroke="#ddd6fe" />
+            <text x="460" y="98" text-anchor="middle" font-size="11.5" fill="#1e293b">REST: move / reorder / CRUD</text>
+            <rect x="372" y="120" width="176" height="36" rx="9" fill="#fff" stroke="#ddd6fe" />
+            <text x="460" y="143" text-anchor="middle" font-size="11.5" fill="#1e293b">lockBoard + transaction</text>
+            <rect x="372" y="165" width="176" height="36" rx="9" fill="#fff" stroke="#ddd6fe" />
+            <text x="460" y="188" text-anchor="middle" font-size="11.5" fill="#1e293b">RealtimeGateway (/boards)</text>
+
+            <rect x="690" y="30" width="210" height="90" rx="16" fill="#f0fdf4" stroke="#86efac" />
+            <text x="795" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">PostgreSQL</text>
+            <text x="795" y="80" text-anchor="middle" font-size="11.5" fill="#166534">board_columns / tasks</text>
+            <text x="795" y="98" text-anchor="middle" font-size="11.5" fill="#166534">position text COLLATE "C"</text>
+
+            <rect x="690" y="150" width="210" height="90" rx="16" fill="#fffbeb" stroke="#fcd34d" />
+            <text x="795" y="178" text-anchor="middle" font-size="13" font-weight="700" fill="#78350f">Redis</text>
+            <text x="795" y="200" text-anchor="middle" font-size="11.5" fill="#92400e">pub/sub adapter</text>
+            <text x="795" y="218" text-anchor="middle" font-size="11.5" fill="#92400e">fan-out nhiều API instance</text>
+
+            <line x1="230" y1="93" x2="350" y2="93" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)" />
+            <text x="290" y="84" text-anchor="middle" font-size="10.5" fill="#64748b">REST/HTTP</text>
+            <line x1="350" y1="150" x2="230" y2="150" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)" />
+            <text x="290" y="168" text-anchor="middle" font-size="10.5" fill="#64748b">Socket events</text>
+            <line x1="230" y1="187" x2="350" y2="187" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)" />
+            <text x="290" y="205" text-anchor="middle" font-size="10.5" fill="#64748b">board:join / leave</text>
+            <line x1="570" y1="140" x2="690" y2="80" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)" />
+            <line x1="570" y1="183" x2="690" y2="195" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)" />
+            <line x1="690" y1="205" x2="570" y2="183" stroke="#64748b" stroke-width="1.4" marker-end="url(#arrow)" stroke-dasharray="4 3" />
+          </svg>
+        </div>
+
+        <div class="grid-3">
+          <div class="box">
+            <h4>Frontend</h4>
+            <p>
+              <code>BoardScreen.tsx</code> giữ query <code>['boards', boardId]</code>,
+              <code>BoardCanvas.tsx</code> bọc <code>DragDropProvider</code>,
+              <code>BoardColumn.tsx</code>/<code>TaskCard.tsx</code> đăng ký <code>useSortable</code>.
+            </p>
+          </div>
+          <div class="box">
+            <h4>Backend</h4>
+            <p>
+              <code>TasksService</code>/<code>ColumnsService</code> xử lý ghi trong transaction,
+              khoá row board, kiểm tra version, rồi phát event qua <code>RealtimeGateway</code>.
+            </p>
+          </div>
+          <div class="box">
+            <h4>Đồng bộ</h4>
+            <p>
+              Client áp optimistic trước, sau đó nhận kết quả HTTP và event socket.
+              Tất cả hàm <code>apply*</code> đều idempotent theo <code>id</code>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. POSITION -->
+      <section class="card" id="position">
+        <h2 class="section-title"><span class="num">2</span>Position &amp; thứ tự bằng fractional-indexing</h2>
+        <p class="lead">
+          Cột và task không còn lưu vị trí bằng số nguyên <code>0, 1, 2…</code>.
+          Mỗi <code>position</code> là một chuỗi base62 sắp xếp theo thứ tự ASCII,
+          cho phép chèn giữa hai phần tử chỉ bằng việc cập nhật đúng phần tử được kéo.
+        </p>
+
+        <div class="grid-2">
+          <div class="box">
+            <h4>Ví dụ key</h4>
+            <p>
+              <code>'a0' &lt; 'a0V' &lt; 'a1'</code><br />
+              Chèn giữa <code>a0</code> và <code>a1</code> sinh ra <code>a0V</code>;
+              chèn đầu danh sách trước <code>a0</code> sinh ra <code>Zz</code>.
+            </p>
+          </div>
+          <div class="box">
+            <h4>Ràng buộc DB</h4>
+            <p>
+              <code>position text COLLATE "C"</code>, unique theo
+              <code>(board_id, position)</code> cho cột và
+              <code>(column_id, position)</code> cho task.
+            </p>
+          </div>
+        </div>
+
+        <h3>Ví dụ kéo task từ cột Todo sang InProgress (vị trí 0)</h3>
+        <div class="before-after">
+          <div class="mini-board">
+            <h4>Trước khi kéo <span class="tag before">Before</span></h4>
+            <p class="small muted" style="margin:0 0 6px"><strong>Todo</strong></p>
+            <div class="mini-task"><span>Task 1</span><span class="pos">a0</span></div>
+            <div class="mini-task"><span>Task 2</span><span class="pos">a1</span></div>
+            <p class="small muted" style="margin:10px 0 6px"><strong>InProgress</strong></p>
+            <div class="mini-task"><span>Task 3</span><span class="pos">a0</span></div>
+            <div class="mini-task"><span>Task 4</span><span class="pos">a1</span></div>
+          </div>
+          <div class="mini-board">
+            <h4>Sau khi kéo <span class="tag after">After</span></h4>
+            <p class="small muted" style="margin:0 0 6px"><strong>Todo</strong></p>
+            <div class="mini-task"><span>Task 2</span><span class="pos">a1</span></div>
+            <p class="small muted" style="margin:10px 0 6px"><strong>InProgress</strong></p>
+            <div class="mini-task moved"><span>Task 1</span><span class="pos">Zz</span></div>
+            <div class="mini-task"><span>Task 3</span><span class="pos">a0</span></div>
+            <div class="mini-task"><span>Task 4</span><span class="pos">a1</span></div>
+          </div>
+        </div>
+
+        <p class="small muted" style="margin-top:10px">
+          Chỉ <strong>Task 1</strong> bị UPDATE (<code>position = 'Zz'</code>).
+          Task 2, Task 3, Task 4 giữ nguyên key; không cần đánh lại số cả cột.
+          Server tính:
+        </p>
+        <pre><code>previous = targetTasks[index - 1]?.position ?? null   // null
+next     = targetTasks[index]?.position ?? null       // 'a0'
+newPosition = generateKeyBetween(previous, next)      // 'Zz'
+// 'Zz' &lt; 'a0' vì 'Z' (90) &lt; 'a' (97) theo ASCII</code></pre>
+
+        <div class="callout warn">
+          <span class="icon">!</span>
+          <p>
+            <strong>Rebalance:</strong> nếu key mới dài quá <code>MAX_POSITION_LENGTH = 64</code>,
+            server đánh lại toàn bộ cột bằng <code>generateNKeysBetween(null, null, n)</code>
+            theo 2 pha (gán tạm <code>~id</code> rồi gán key mới) để không vi phạm unique index tạm thời,
+            rồi phát event <code>tasks:reindexed</code>.
+          </p>
+        </div>
+      </section>
+
+      <!-- 3. DRAG TASK -->
+      <section class="card" id="drag-task">
+        <h2 class="section-title"><span class="num">3</span>Kéo thả task</h2>
+        <p class="lead">
+          Một lần kéo task trải qua 4 giai đoạn: bắt đầu kéo, kéo qua cột khác (preview),
+          thả (ghi DB), rồi đồng bộ kết quả về client qua HTTP response + socket event.
+        </p>
+
+        <div class="flow-row">
+          <span class="flow-node">DragStart</span><span class="flow-arrow">→</span>
+          <span class="flow-node">DragOver preview</span><span class="flow-arrow">→</span>
+          <span class="flow-node">DragEnd</span><span class="flow-arrow">→</span>
+          <span class="flow-node">POST /tasks/:id/move</span><span class="flow-arrow">→</span>
+          <span class="flow-node">applyTaskMove</span><span class="flow-arrow">→</span>
+          <span class="flow-node">emit task:moved</span>
+        </div>
+
+        <h3>3.1. Đăng ký drag &amp; drop</h3>
+        <ul class="clean">
+          <li><code>BoardCanvas</code> bọc toàn bộ board trong <code>&lt;DragDropProvider onDragStart onDragOver onDragEnd&gt;</code>.</li>
+          <li><code>BoardColumn</code> dùng <code>useSortable({ id: 'column-' + id, type: 'column', accept: ['task', 'column'] })</code>.</li>
+          <li><code>TaskCard</code> dùng <code>useSortable({ id: 'task-' + id, type: 'task', accept: 'task', group: 'column-' + columnId })</code>.</li>
+          <li>Task được kéo trong cùng nhóm cột hoặc sang nhóm cột khác; cột được kéo bằng nút grip trên header.</li>
+        </ul>
+
+        <h3>3.2. Luồng xử lý phía client</h3>
+        <div class="steps">
+          <div class="step">
+            <div>
+              <strong><code>handleDragStart</code> — chụp snapshot</strong>
+              <p>Lưu bản <code>BoardDetail</code> hiện tại từ React Query vào <code>dragSnapshot</code> để có thể rollback nếu huỷ kéo.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div>
+              <strong><code>handleDragOver</code> — preview optimistic (chỉ task)</strong>
+              <p>
+                <code>planTaskMove(board, event)</code> tính lại thứ tự task trong bộ nhớ và trả về
+                mảng <code>columns</code> mới; client ghi đè cache <code>['boards', boardId]</code>.
+                Preview <strong>không gọi API</strong> và <strong>giữ nguyên position cũ</strong> của mọi task —
+                position thật do server sinh khi thả.
+              </p>
+            </div>
+          </div>
+          <div class="step">
+            <div>
+              <strong><code>handleDragEnd</code> — huỷ hoặc ghi DB</strong>
+              <p>
+                Nếu <code>event.canceled</code> → khôi phục <code>dragSnapshot</code>.
+                Nếu là task: xác định <code>targetColumn</code>, <code>toIndex</code> trong trạng thái preview,
+                so với vị trí gốc để bỏ qua no-op, rồi gọi mutation
+                <code>POST /tasks/:id/move</code> với <code>{ toColumnId, toIndex, expectedVersion }</code>.
+              </p>
+            </div>
+          </div>
+          <div class="step">
+            <div>
+              <strong><code>moveTask.onSuccess</code> — áp kết quả server</strong>
+              <p>
+                <code>applyTaskMove(current, result)</code> dựng lại thứ tự task của cột nguồn/đích theo
+                <code>sourceTaskIds</code>/<code>targetTaskIds</code>, cập nhật task đã kéo từ
+                <code>result.task</code> (position mới), giữ nguyên position các task khác và áp thêm
+                <code>result.reindexed</code> nếu có rebalance.
+              </p>
+            </div>
+          </div>
+          <div class="step">
+            <div>
+              <strong><code>moveTask.onError</code> — xử lý 409 / lỗi</strong>
+              <p>
+                Nếu <code>409</code> (version conflict): hiện toast và gọi <code>refreshBoard()</code>
+                (invalidate query <code>['boards', boardId]</code> + danh sách <code>['boards']</code>).
+                Lỗi khác: hiện error và refresh tương tự.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <h3>3.3. Luồng xử lý phía server — <code>TasksService.move()</code></h3>
+        <div class="diagram" aria-label="Sequence diagram task move">
+          <svg viewBox="0 0 900 330" role="img" aria-labelledby="seq-title">
+            <title id="seq-title">Sequence diagram task:move</title>
+            <defs>
+              <marker id="arrow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+              </marker>
+            </defs>
+            <text x="80" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">Client</text>
+            <text x="320" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">TasksService</text>
+            <text x="560" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">PostgreSQL</text>
+            <text x="800" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">RealtimeGateway</text>
+            <line x1="80" y1="30" x2="80" y2="315" stroke="#cbd5e1" stroke-dasharray="4 4" />
+            <line x1="320" y1="30" x2="320" y2="315" stroke="#cbd5e1" stroke-dasharray="4 4" />
+            <line x1="560" y1="30" x2="560" y2="315" stroke="#cbd5e1" stroke-dasharray="4 4" />
+            <line x1="800" y1="30" x2="800" y2="315" stroke="#cbd5e1" stroke-dasharray="4 4" />
+
+            <line x1="80" y1="58" x2="320" y2="58" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow2)" />
+            <text x="200" y="50" text-anchor="middle" font-size="10.5" fill="#475569">POST /tasks/:id/move {toColumnId, toIndex, expectedVersion}</text>
+
+            <rect x="245" y="72" width="150" height="30" rx="7" fill="#eef2ff" stroke="#c7d2fe" />
+            <text x="320" y="92" text-anchor="middle" font-size="10.5" fill="#3730a3">transaction + lockBoard</text>
+
+            <line x1="320" y1="122" x2="560" y2="122" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow2)" />
+            <text x="440" y="114" text-anchor="middle" font-size="10.5" fill="#475569">SELECT ... FOR UPDATE board; đọc target tasks</text>
+
+            <line x1="560" y1="148" x2="320" y2="148" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow2)" />
+            <text x="440" y="140" text-anchor="middle" font-size="10.5" fill="#475569">rows ordered by position COLLATE "C"</text>
+
+            <rect x="235" y="162" width="170" height="30" rx="7" fill="#ecfdf5" stroke="#a7f3d0" />
+            <text x="320" y="182" text-anchor="middle" font-size="10.5" fill="#065f46">generateKeyBetween(prev, next)</text>
+
+            <line x1="320" y1="212" x2="560" y2="212" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow2)" />
+            <text x="440" y="204" text-anchor="middle" font-size="10.5" fill="#475569">UPDATE task WHERE id AND version = expected</text>
+
+            <line x1="560" y1="238" x2="320" y2="238" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow2)" />
+            <text x="440" y="230" text-anchor="middle" font-size="10.5" fill="#475569">affected = 1 (hoặc 409 TASK_VERSION_CONFLICT)</text>
+
+            <line x1="320" y1="268" x2="800" y2="268" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow2)" />
+            <text x="560" y="260" text-anchor="middle" font-size="10.5" fill="#475569">sau COMMIT: emit task:moved (+ tasks:reindexed nếu rebalance)</text>
+
+            <line x1="800" y1="293" x2="80" y2="293" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arrow2)" />
+            <text x="440" y="286" text-anchor="middle" font-size="10.5" fill="#1d4ed8">HTTP response + socket envelope tới mọi client trong room board:{id}</text>
+          </svg>
+        </div>
+
+        <div class="steps">
+          <div class="step">
+            <div>
+              <strong>Mở transaction &amp; lock board</strong>
+              <p>
+                <code>lockBoard(manager, boardId)</code> thực hiện <code>SELECT … FOR UPDATE</code>
+                trên dòng <code>boards</code> (<code>pessimistic_write</code>). Mọi ghi trên cùng board
+                được tuần tự hoá giữa các request và các API instance.
+              </p>
+            </div>
+          </div>
+          <div class="step">
+            <div>
+              <strong>Validate quyền &amp; dữ liệu</strong>
+              <p>
+                Kiểm tra membership, task tồn tại, cột đích tồn tại và thuộc cùng board.
+                Version check được thực hiện ở câu <code>UPDATE</code> có điều kiện
+                <code>id = :taskId AND version = :expectedVersion</code>; nếu <code>affected === 0</code>
+                trả <code>409</code> với code <code>TASK_VERSION_CONFLICT</code>.
+              </p>
+            </div>
+          </div>
+          <div class="step">
+            <div>
+              <strong>Tính vị trí mới</strong>
+              <p>
+                Lấy danh sách task của cột đích (trừ task đang kéo), sắp theo
+                <code>position ASC, id ASC</code>. Clamp <code>toIndex</code>, lấy
+                <code>previous</code>/<code>next</code> rồi gọi
+                <code>positionBetween(previous, next)</code> = <code>generateKeyBetween</code>.
+              </p>
+            </div>
+          </div>
+          <div class="step">
+            <div>
+              <strong>Chỉ UPDATE đúng task được kéo</strong>
+              <p>
+                Ghi <code>column_id</code>, <code>position</code> mới, <code>version = version + 1</code>,
+                <code>updated_at</code>. Không còn vòng lặp cập nhật các task khác như cách lưu integer cũ.
+              </p>
+            </div>
+          </div>
+          <div class="step">
+            <div>
+              <strong>Rebalance nếu key quá dài</strong>
+              <p>
+                Nếu <code>needsRebalance(position)</code> (key dài hơn 64 ký tự), gọi
+                <code>rebalanceTasksColumn(toColumnId)</code>: đọc lại cột theo thứ tự hiện tại,
+                sinh <code>generateNKeysBetween(null, null, n)</code>, update 2 pha qua key tạm
+                <code>~id</code>, gom danh sách <code>{ id, position }</code> vào <code>reindexed</code>.
+              </p>
+            </div>
+          </div>
+          <div class="step">
+            <div>
+              <strong>Trả kết quả &amp; phát event</strong>
+              <p>
+                Trả <code>MoveTaskResult</code> gồm <code>task</code>, <code>fromColumnId</code>,
+                <code>toColumnId</code>, <code>sourceTaskIds</code>, <code>targetTaskIds</code>,
+                <code>reindexed</code>. Sau commit mới emit <code>task:moved</code>;
+                nếu có rebalance emit thêm <code>tasks:reindexed</code>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. DRAG COLUMN -->
+      <section class="card" id="drag-column">
+        <h2 class="section-title"><span class="num">4</span>Kéo thả column</h2>
+        <p class="lead">
+          Column dùng cùng <code>DragDropProvider</code> nhưng khi thả sẽ gửi toàn bộ thứ tự cột mới lên server.
+          Số lượng cột của một board thường nhỏ nên server sinh lại toàn bộ key bằng
+          <code>generateNKeysBetween</code>.
+        </p>
+        <div class="steps">
+          <div class="step">
+            <div>
+              <strong>Client preview &amp; gửi request</strong>
+              <p>
+                <code>planColumnMove(board, event)</code> tính <code>columnIds</code> theo thứ tự mới,
+                cập nhật optimistic cache (giữ nguyên position cũ trong preview), rồi gọi
+                <code>POST /boards/:boardId/columns/reorder</code> với
+                <code>{ columnIds, expectedVersion }</code>; <code>expectedVersion = board.columnsVersion</code>.
+                Nút mũi tên "Move left/right" cũng dùng cùng mutation này.
+              </p>
+            </div>
+          </div>
+          <div class="step">
+            <div>
+              <strong>Server validate &amp; sinh lại key</strong>
+              <p>
+                Trong transaction + <code>lockBoard</code>: kiểm tra <code>columnsVersion</code> (409
+                <code>COLUMN_VERSION_CONFLICT</code> nếu lệch), kiểm tra <code>columnIds</code> phải là
+                tập hợp đầy đủ và không trùng các cột hiện có (409 <code>COLUMN_SET_CONFLICT</code>).
+                Tăng <code>columns_version</code> bằng conditional update, rồi gán
+                <code>initialPositions(n)</code> cho các cột theo thứ tự <code>columnIds</code>
+                (2 pha <code>~id</code> → key cuối).
+              </p>
+            </div>
+          </div>
+          <div class="step">
+            <div>
+              <strong>Response &amp; realtime</strong>
+              <p>
+                Trả <code>{ columnIds, columnsVersion, positions: [{ id, position }] }</code>.
+                Client <code>applyColumnOrder(board, columnIds, columnsVersion, positions)</code>
+                sắp lại mảng columns và cập nhật position mới. Event <code>column:reordered</code>
+                mang đúng payload này cho các thành viên khác.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. CONFLICT -->
+      <section class="card" id="conflict">
+        <h2 class="section-title"><span class="num">5</span>Xung đột &amp; đồng bộ khi nhiều người kéo</h2>
+        <p class="lead">
+          TaskFlow kết hợp pessimistic lock ở server với optimistic concurrency ở dữ liệu,
+          đảm bảo thứ tự không bị trùng hoặc ghi đè âm thầm.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Cơ chế</th>
+              <th>Áp dụng cho</th>
+              <th>Khi xảy ra</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>lockBoard</code> — <code>FOR UPDATE</code> trên row <code>boards</code></td>
+              <td>Mọi thao tác ghi board (task/column/member…)</td>
+              <td>Request khác trên cùng board chờ transaction trước commit; không ghi song song.</td>
+            </tr>
+            <tr>
+              <td><code>tasks.version</code> + <code>expectedVersion</code></td>
+              <td>Move task (và update task)</td>
+              <td><code>409 TASK_VERSION_CONFLICT</code> → UI toast + refresh board.</td>
+            </tr>
+            <tr>
+              <td><code>boards.columnsVersion</code> + <code>expectedVersion</code></td>
+              <td>Reorder column</td>
+              <td><code>409 COLUMN_VERSION_CONFLICT</code> → UI toast + refresh board.</td>
+            </tr>
+            <tr>
+              <td>Kiểm tra tập <code>columnIds</code> hiện có</td>
+              <td>Reorder column</td>
+              <td><code>409 COLUMN_SET_CONFLICT</code> → UI toast + refresh board.</td>
+            </tr>
+            <tr>
+              <td>Unique index <code>(column_id, position)</code> / <code>(board_id, position)</code></td>
+              <td>Task / Column</td>
+              <td>Chặn dữ liệu trùng vị trí; là lớp bảo vệ cuối cùng. Reindex dùng 2 pha để tránh trùng tạm thời.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 6. REALTIME -->
+      <section class="card" id="realtime">
+        <h2 class="section-title"><span class="num">6</span>Board hoạt động realtime như thế nào</h2>
+        <p class="lead">
+          Realtime dùng Socket.IO ở namespace <code>/boards</code>, xác thực bằng JWT khi bắt tay,
+          chia phòng theo board (<code>board:{boardId}</code>) và dùng Redis adapter để phát sự kiện
+          xuyên nhiều instance API.
+        </p>
+
+        <h3>6.1. Kết nối &amp; vào phòng board</h3>
+        <div class="steps">
+          <div class="step">
+            <div>
+              <strong>Client mở socket</strong>
+              <p>
+                <code>useBoardRealtime(boardId, token)</code> gọi
+                <code>io(`${API_URL}/boards`, { auth: { token }, transports: ['websocket'] })</code>.
+                Sidebar dùng <code>useBoardsRealtime(token)</code> tới cùng namespace để nghe event cấp user.
+              </p>
+            </div>
+          </div>
+          <div class="step">
+            <div>
+              <strong>Server xác thực &amp; vào phòng user</strong>
+              <p>
+                <code>RealtimeGateway.handleConnection()</code> verify JWT từ
+                <code>handshake.auth.token</code>, lưu <code>userId</code> vào <code>client.data</code>,
+                join phòng <code>user:{userId}</code> và emit <code>connected</code>. Token thiếu/sai →
+                <code>disconnect(true)</code> ngay.
+              </p>
+            </div>
+          </div>
+          <div class="step">
+            <div>
+              <strong>Join phòng board</strong>
+              <p>
+                Trên <code>connect</code>, client emit <code>board:join</code> <code>{ boardId }</code>.
+                Server kiểm tra <code>boardAccess.assertMember(boardId, userId)</code> rồi
+                <code>client.join('board:' + boardId)</code>. Rời trang sẽ emit <code>board:leave</code>
+                và disconnect (cleanup trong <code>useEffect</code>).
+              </p>
+            </div>
+          </div>
+          <div class="step">
+            <div>
+              <strong>Fan-out qua Redis</strong>
+              <p>
+                <code>RedisIoAdapter</code> tạo <code>pubClient</code>/<code>subClient</code> và gắn
+                <code>@socket.io/redis-adapter</code>. Khi một API instance gọi
+                <code>this.server.to('board:' + id).emit(...)</code>, Socket.IO đẩy qua Redis để mọi
+                instance đang giữ socket của thành viên đều nhận được.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <h3>6.2. Envelope &amp; thứ tự xử lý</h3>
+        <div class="two-col">
+          <div>
+            <p class="small muted">Mọi event board/user đều được bọc trong envelope:</p>
+            <pre><code>{
+  eventId: "uuid-v4",
+  boardId: 12,                 // undefined với event cấp user
+  occurredAt: "2026-12-25T...",
+  data: { ...payload }
+}</code></pre>
+          </div>
+          <div>
+            <p class="small muted">Server chỉ emit <strong>sau khi transaction commit</strong> thành công:</p>
+            <pre><code>await this.dataSource.transaction(async (manager) => {
+  await lockBoard(manager, boardId)
+  // ... ghi dữ liệu ...
+})
+this.realtime.emitToBoard(boardId, 'task:moved', result)</code></pre>
+          </div>
+        </div>
+
+        <h3>6.3. Luồng một lần kéo task realtime</h3>
+        <div class="flow-row">
+          <span class="flow-node">Người A kéo task</span><span class="flow-arrow">→</span>
+          <span class="flow-node">POST /tasks/:id/move</span><span class="flow-arrow">→</span>
+          <span class="flow-node">Transaction commit</span><span class="flow-arrow">→</span>
+          <span class="flow-node">emitToBoard('task:moved')</span><span class="flow-arrow">→</span>
+          <span class="flow-node">Redis adapter</span><span class="flow-arrow">→</span>
+          <span class="flow-node">Người A + B + C nhận envelope</span>
+        </div>
+        <ul class="clean">
+          <li>Người B/C đang ở phòng <code>board:{id}</code> nhận event, <code>useBoardRealtime</code> gọi <code>applyTaskMove(board, result)</code> để cập nhật cache React Query.</li>
+          <li>Người A nhận cả HTTP response (<code>onSuccess</code>) và socket event; vì các hàm <code>apply*</code> chỉ cập nhật theo <code>id</code>, áp dụng lặp lại vẫn cho cùng kết quả.</li>
+          <li>Nếu rebalance xảy ra, server emit thêm <code>tasks:reindexed</code>; client gọi <code>applyTasksReindexed(board, payload)</code> để cập nhật position cho cả cột rồi sort lại theo ASCII.</li>
+          <li>Client dedup event theo <code>eventId</code> bằng <code>Set</code> (tối đa 500 id, clear khi vượt) trước khi gọi <code>apply</code>.</li>
+        </ul>
+
+        <div class="diagram" aria-label="Luồng realtime">
+          <svg viewBox="0 0 900 220" role="img" aria-labelledby="rt-title">
+            <title id="rt-title">Luồng phát sự kiện realtime qua Redis</title>
+            <defs>
+              <marker id="arrow3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+              </marker>
+            </defs>
+            <rect x="20" y="55" width="150" height="110" rx="14" fill="#eff6ff" stroke="#93c5fd" />
+            <text x="95" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">Người A</text>
+            <text x="95" y="102" text-anchor="middle" font-size="10.5" fill="#1e40af">HTTP move</text>
+            <text x="95" y="120" text-anchor="middle" font-size="10.5" fill="#1e40af">Socket /boards</text>
+
+            <rect x="250" y="30" width="180" height="160" rx="14" fill="#f5f3ff" stroke="#c4b5fd" />
+            <text x="340" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#4c1d95">API instance #1</text>
+            <text x="340" y="82" text-anchor="middle" font-size="10.5" fill="#5b21b6">transaction commit</text>
+            <text x="340" y="100" text-anchor="middle" font-size="10.5" fill="#5b21b6">emitToBoard()</text>
+            <text x="340" y="124" text-anchor="middle" font-size="10.5" fill="#5b21b6">Redis adapter pub</text>
+
+            <rect x="520" y="60" width="150" height="100" rx="14" fill="#fffbeb" stroke="#fcd34d" />
+            <text x="595" y="90" text-anchor="middle" font-size="12" font-weight="700" fill="#78350f">Redis</text>
+            <text x="595" y="112" text-anchor="middle" font-size="10.5" fill="#92400e">pub / sub</text>
+            <text x="595" y="130" text-anchor="middle" font-size="10.5" fill="#92400e">rooms &amp; broadcast</text>
+
+            <rect x="730" y="20" width="150" height="85" rx="14" fill="#eff6ff" stroke="#93c5fd" />
+            <text x="805" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e3a8a">API #2 → Người B</text>
+            <text x="805" y="68" text-anchor="middle" font-size="10.5" fill="#1e40af">socket nhận envelope</text>
+            <text x="805" y="86" text-anchor="middle" font-size="10.5" fill="#1e40af">applyTaskMove()</text>
+            <rect x="730" y="120" width="150" height="85" rx="14" fill="#eff6ff" stroke="#93c5fd" />
+            <text x="805" y="148" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e3a8a">Người C</text>
+            <text x="805" y="168" text-anchor="middle" font-size="10.5" fill="#1e40af">applyTaskMove()</text>
+            <text x="805" y="186" text-anchor="middle" font-size="10.5" fill="#1e40af">React Query cache</text>
+
+            <line x1="170" y1="95" x2="250" y2="95" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow3)" />
+            <line x1="430" y1="110" x2="520" y2="110" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow3)" />
+            <line x1="670" y1="90" x2="730" y2="65" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow3)" />
+            <line x1="670" y1="130" x2="730" y2="160" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow3)" />
+          </svg>
+        </div>
+
+        <h3>6.4. Reconnect</h3>
+        <ul class="clean">
+          <li>Socket.IO tự động reconnect; khi <code>connect</code> lại, <code>useBoardRealtime</code> set trạng thái <code>connected</code> và emit lại <code>board:join</code> để vào lại phòng board.</li>
+          <li>Sidebar <code>useBoardsRealtime</code> cập nhật trạng thái kết nối và refresh danh sách khi nhận event user-level.</li>
+          <li>Lưu ý: hiện client chưa tự động refetch board ngay khi reconnect (chỉ join lại phòng); nếu có event bị lỡ trong lúc mất mạng, dữ liệu sẽ được refresh khi một event mới xảy ra hoặc khi user reload/refetch query.</li>
+        </ul>
+
+        <h3 id="examples">6.5. Ví dụ cụ thể: POST / PATCH / DELETE thì socket trả gì cho user khác?</h3>
+        <p class="lead">
+          Điểm mấu chốt: server <strong>không gửi một tín hiệu trống</strong> kiểu “có task mới, tự gọi API đi”.
+          Sau khi transaction commit, server phát một event riêng, và <strong>payload là toàn bộ entity/result</strong>
+          (kèm <code>id</code>, <code>columnId</code>, <code>position</code>, <code>version</code>, <code>createdAt</code>,
+          <code>updatedAt</code>). Nhờ vậy user khác biết ngay task/cột nào thay đổi, nằm ở cột nào và
+          <code>position</code> mới là gì để cập nhật cache — không cần gọi lại <code>GET /boards/:id</code>.
+        </p>
+
+        <div class="callout">
+          <span class="icon">i</span>
+          <p>
+            Luồng gồm 2 kênh song song: <strong>HTTP response</strong> trả kết quả cho chính người gọi request,
+            còn <strong>socket event</strong> phát cho tất cả thành viên đang ở phòng <code>board:{id}</code>
+            (bao gồm cả người gọi). Hai nguồn mang cùng dữ liệu; hàm <code>apply*</code> idempotent nên áp dụng
+            cả hai lần vẫn cho cùng kết quả.
+          </p>
+        </div>
+
+        <h4>A. Tạo task mới — <code>POST /columns/:columnId/tasks</code></h4>
+        <p>
+          Giả sử cột <code>Todo (id=12)</code> của board <code>3</code> đang có task cuối với
+          <code>position = "a2"</code>. Người A bấm thêm task:
+        </p>
+        <pre><code>POST /columns/12/tasks
+Authorization: Bearer &lt;token&gt;
+Content-Type: application/json
+
+{
+  "title": "Thiết kế màn hình",
+  "description": "Wireframe"
+}</code></pre>
+
+        <p>Server trong transaction <code>lockBoard(3)</code>:</p>
+        <ol class="clean">
+          <li>Lấy task cuối cột <code>column_id = 12</code> theo <code>position DESC</code> → <code>"a2"</code>.</li>
+          <li><code>positionBetween("a2", null)</code> → <code>"a3"</code> (append cuối cột).</li>
+          <li>Insert task và trả về HTTP response cho người A:</li>
+        </ol>
+
+        <pre><code>HTTP 201 Created
+{
+  "id": 90,
+  "columnId": 12,
+  "title": "Thiết kế màn hình",
+  "description": "Wireframe",
+  "position": "a3",
+  "version": 1,
+  "createdAt": "2026-12-25T09:31:00.000Z",
+  "updatedAt": "2026-12-25T09:31:00.000Z"
+}</code></pre>
+
+        <p>Sau commit, server phát cho tất cả client trong phòng <code>board:3</code>, event <code>task:created</code>:</p>
+
+        <pre><code>// Socket event: "task:created"
+{
+  "eventId": "0b8e1f5c-7f2d-4d4f-9d1e-4c9f2b7a6e11",
+  "boardId": 3,
+  "occurredAt": "2026-12-25T09:31:00.004Z",
+  "data": {
+    "id": 90,
+    "columnId": 12,
+    "title": "Thiết kế màn hình",
+    "description": "Wireframe",
+    "position": "a3",
+    "version": 1,
+    "createdAt": "2026-12-25T09:31:00.000Z",
+    "updatedAt": "2026-12-25T09:31:00.000Z"
+  }
+}</code></pre>
+
+        <p>User B (đang mở board 3) xử lý trong <code>useBoardRealtime</code>:</p>
+
+        <pre><code>listen&lt;BoardTask&gt;('task:created', (task) =&gt; {
+  patchBoard((board) =&gt; applyTaskUpsert(board, task))
+  touchBoardSummary(task.updatedAt)
+})
+
+// applyTaskUpsert:
+// 1. Không tìm thấy task id 90 → thêm vào cột có column.id === 12
+// 2. Sort lại cột theo comparePosition(position) ASC, id ASC
+//    → task 90 nằm sau task "a2" vì "a3" &gt; "a2"</code></pre>
+
+        <div class="callout good">
+          <span class="icon">✓</span>
+          <p>
+            Nhờ payload có sẵn <code>columnId</code> và <code>position</code>, user B biết ngay task mới
+            thuộc cột nào và đứng ở đâu. Server không gửi index số hay toàn bộ danh sách cột.
+          </p>
+        </div>
+
+        <p>
+          <strong>Nếu lúc tạo task xảy ra rebalance</strong> (key mới dài hơn 64 ký tự): server đánh lại cả cột,
+          trả về <code>task:created</code> với <code>position</code> cuối cùng của task vừa tạo, rồi phát thêm
+          event <code>tasks:reindexed</code> cho các task còn lại:
+        </p>
+
+        <pre><code>// Socket event: "tasks:reindexed"
+{
+  "eventId": "a1d2c3e4-...",
+  "boardId": 3,
+  "occurredAt": "2026-12-25T09:31:00.010Z",
+  "data": {
+    "columnId": 12,
+    "positions": [
+      { "id": 88, "position": "a0" },
+      { "id": 89, "position": "a1" },
+      { "id": 90, "position": "a2" }
+    ]
+  }
+}</code></pre>
+
+        <p>
+          User B gọi <code>applyTasksReindexed(board, payload)</code>: cập nhật <code>position</code> cho
+          từng task theo <code>id</code> trong cột <code>12</code>, sau đó sort lại cột theo thứ tự ASCII.
+        </p>
+
+        <h4>B. Cập nhật task — <code>PATCH /tasks/:id</code></h4>
+        <p>
+          Request <code>PATCH /tasks/90 { "title": "Thiết kế UI", "description": "..." }</code>.
+          Server tăng <code>version</code> lên 2, giữ nguyên <code>position</code> và trả về toàn bộ task:
+        </p>
+
+        <pre><code>HTTP 200 OK
+{
+  "id": 90,
+  "columnId": 12,
+  "title": "Thiết kế UI",
+  "description": "Cập nhật mô tả",
+  "position": "a3",
+  "version": 2,
+  "createdAt": "2026-12-25T09:31:00.000Z",
+  "updatedAt": "2026-12-25T09:34:12.000Z"
+}
+
+// Socket event: "task:updated" — data chính là object BoardTask ở trên
+{
+  "eventId": "e5f6...",
+  "boardId": 3,
+  "occurredAt": "2026-12-25T09:34:12.003Z",
+  "data": { /* đầy đủ BoardTask id 90 như trên */ }
+}</code></pre>
+
+        <p>
+          User B nhận <code>task:updated</code> → <code>applyTaskUpsert</code> tìm task <code>id = 90</code>
+          trong cột <code>12</code>, thay thế bằng object mới (title/description/version mới, position vẫn
+          <code>"a3"</code>), rồi sort lại cột. Vì payload có cả <code>version</code>, client cũng biết
+          bản mới nhất để dùng cho <code>expectedVersion</code> ở lần kéo tiếp theo.
+        </p>
+
+        <h4>C. Xoá task — <code>DELETE /tasks/:id</code></h4>
+        <pre><code>DELETE /tasks/90
+→ HTTP 200 { "taskId": 90 }
+
+// Socket event: "task:deleted"
+{
+  "eventId": "77aa...",
+  "boardId": 3,
+  "occurredAt": "2026-12-25T09:36:00.002Z",
+  "data": {
+    "taskId": 90,
+    "columnId": 12
+  }
+}</code></pre>
+
+        <p>
+          User B gọi <code>applyTaskRemoved(board, 90)</code> — chỉ filter bỏ task id 90 khỏi cột.
+          Không cần gửi lại danh sách position vì fractional-indexing cho phép có khoảng trống giữa các key
+          (ví dụ còn <code>"a0"</code>, <code>"a2"</code>), không cần đánh lại số.
+        </p>
+
+        <h4>D. Kéo task — <code>POST /tasks/:id/move</code></h4>
+        <pre><code>POST /tasks/90/move
+{
+  "toColumnId": 14,
+  "toIndex": 0,
+  "expectedVersion": 2
+}
+
+// HTTP 201 &amp; Socket event "task:moved" cùng payload:
+{
+  "task": {
+    "id": 90,
+    "columnId": 14,
+    "title": "Thiết kế UI",
+    "description": "Cập nhật mô tả",
+    "position": "Zz",
+    "version": 3,
+    "createdAt": "2026-12-25T09:31:00.000Z",
+    "updatedAt": "2026-12-25T09:40:00.000Z"
+  },
+  "fromColumnId": 12,
+  "toColumnId": 14,
+  "sourceTaskIds": [88, 89],
+  "targetTaskIds": [90, 91, 92],
+  "reindexed": []
+}</code></pre>
+
+        <ul class="clean">
+          <li><code>task.position = "Zz"</code> là vị trí mới server tính (đứng trước task đầu cột đích <code>"a0"</code>).</li>
+          <li><code>sourceTaskIds</code>/<code>targetTaskIds</code> cho client biết thứ tự chính xác của 2 cột liên quan sau khi thả.</li>
+          <li>Nếu rebalance: <code>reindexed</code> chứa các cặp <code>{ id, position }</code> mới và server emit thêm <code>tasks:reindexed</code>. User B áp <code>applyTaskMove</code> (dùng <code>task</code>, 2 mảng id, và <code>reindexed</code>) là đủ.</li>
+          <li>Nếu version đã cũ: HTTP trả <code>409 { code: "TASK_VERSION_CONFLICT" }</code>, không phát event; client gọi <code>refreshBoard()</code> để đồng bộ lại.</li>
+        </ul>
+
+        <h4>E. Tạo / sửa / xoá / reorder column</h4>
+        <p>
+          Column dùng cùng nguyên tắc: payload là toàn bộ entity hoặc kết quả reorder.
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Request</th>
+              <th>HTTP response</th>
+              <th>Socket event cho user khác</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>POST /boards/3/columns</code><br /><code>{ title: "Done" }</code></td>
+              <td><code>201 BoardColumn { id, boardId, title, position: "a2", tasks: [] }</code></td>
+              <td><code>column:created</code> — data là đầy đủ <code>BoardColumn</code> (có <code>position</code>). Client gọi <code>applyColumnUpsert</code> → thêm cột và sort theo position.</td>
+            </tr>
+            <tr>
+              <td><code>PATCH /columns/12</code><br /><code>{ title: "In Progress" }</code></td>
+              <td><code>200 BoardColumn</code> (position giữ nguyên hoặc theo DB, kèm <code>tasks</code>)</td>
+              <td><code>column:updated</code> — data là đầy đủ <code>BoardColumn</code>. Client thay cột theo <code>id</code> trong <code>applyColumnUpsert</code>.</td>
+            </tr>
+            <tr>
+              <td><code>DELETE /columns/12</code></td>
+              <td><code>200 { columnId: 12 }</code></td>
+              <td><code>column:deleted</code> — data <code>{ columnId: 12 }</code>. Client <code>applyColumnRemoved</code> filter cột; các cột còn lại giữ nguyên position.</td>
+            </tr>
+            <tr>
+              <td><code>POST /boards/3/columns/reorder</code><br /><code>{ columnIds: [14, 12], expectedVersion: 2 }</code></td>
+              <td><code>201 { columnIds: [14, 12], columnsVersion: 3, positions: [{ id: 14, position: "a0" }, { id: 12, position: "a1" }] }</code></td>
+              <td><code>column:reordered</code> — cùng payload. Client <code>applyColumnOrder</code> sắp lại mảng theo <code>columnIds</code>, gán <code>position</code> mới từ <code>positions</code>, cập nhật <code>columnsVersion</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout warn">
+          <span class="icon">!</span>
+          <p>
+            <strong>Ai nhận được event?</strong> Chỉ những client đã gọi <code>board:join</code> và đang ở
+            phòng <code>board:{boardId}</code>. Nếu user đang offline hoặc đang ở trang khác, họ không nhận
+            event đó; khi mở lại board, <code>GET /boards/:id</code> trả về dữ liệu mới nhất từ DB
+            (các cột/task đã sort theo <code>position COLLATE "C"</code>), nên trạng thái vẫn khớp.
+          </p>
+        </div>
+
+        <h4>Tóm tắt cơ chế “biết vị trí / biết task mới”</h4>
+        <table>
+          <thead>
+            <tr>
+              <th>Câu hỏi</th>
+              <th>Câu trả lời nằm ở đâu trong payload</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Task mới là task nào?</td>
+              <td><code>task:created.data.id</code> + toàn bộ fields (title, description, version, timestamps).</td>
+            </tr>
+            <tr>
+              <td>Task mới thuộc cột nào?</td>
+              <td><code>task:created.data.columnId</code>.</td>
+            </tr>
+            <tr>
+              <td>Task mới nằm ở vị trí nào trong cột?</td>
+              <td><code>task:created.data.position</code> (chuỗi fractional) — client sort cột theo position ASCII.</td>
+            </tr>
+            <tr>
+              <td>Task vừa bị kéo đi đâu, thứ tự 2 cột ra sao?</td>
+              <td><code>task:moved.data.task</code> (cột + position mới), <code>sourceTaskIds</code>, <code>targetTaskIds</code>, <code>reindexed</code>.</td>
+            </tr>
+            <tr>
+              <td>Cột vừa đổi thứ tự / có vị trí mới thế nào?</td>
+              <td><code>column:reordered.data.columnIds</code> + <code>positions</code>.</td>
+            </tr>
+            <tr>
+              <td>Task/cột vừa bị xoá?</td>
+              <td><code>task:deleted.data.{ taskId, columnId }</code> hoặc <code>column:deleted.data.columnId</code>.</td>
+            </tr>
+            <tr>
+              <td>Dữ liệu có bị lỗi thời khi kéo đồng thời không?</td>
+              <td><code>task.version</code> / <code>columnsVersion</code>; lệch version → <code>409</code> và client refresh.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 7. EVENTS -->
+      <section class="card" id="events">
+        <h2 class="section-title"><span class="num">7</span>Danh sách socket event</h2>
+        <p class="lead">
+          Tất cả event phát cho thành viên board đều đi qua <code>emitToBoard</code> → phòng
+          <code>board:{boardId}</code>. Event cấp user đi qua <code>emitToUser</code> → phòng
+          <code>user:{userId}</code>.
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Event</th>
+              <th>Payload (<code>data</code>)</th>
+              <th>Client xử lý</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge blue">board:updated</span></td>
+              <td><code>BoardSummary</code></td>
+              <td><code>applyBoardSummary</code></td>
+            </tr>
+            <tr>
+              <td><span class="badge blue">member:added</span></td>
+              <td><code>BoardMember</code></td>
+              <td><code>applyMemberAdded</code></td>
+            </tr>
+            <tr>
+              <td><span class="badge blue">member:removed</span></td>
+              <td><code>{ userId }</code></td>
+              <td><code>applyMemberRemoved</code></td>
+            </tr>
+            <tr>
+              <td><span class="badge green">column:created</span> / <span class="badge green">column:updated</span></td>
+              <td><code>BoardColumn</code> (position string)</td>
+              <td><code>applyColumnUpsert</code> (sort ASCII)</td>
+            </tr>
+            <tr>
+              <td><span class="badge green">column:deleted</span></td>
+              <td><code>{ columnId }</code></td>
+              <td><code>applyColumnRemoved</code> (không reindex)</td>
+            </tr>
+            <tr>
+              <td><span class="badge green">column:reordered</span></td>
+              <td><code>{ columnIds, columnsVersion, positions }</code></td>
+              <td><code>applyColumnOrder</code></td>
+            </tr>
+            <tr>
+              <td><span class="badge purple">task:created</span> / <span class="badge purple">task:updated</span></td>
+              <td><code>BoardTask</code> (position string)</td>
+              <td><code>applyTaskUpsert</code></td>
+            </tr>
+            <tr>
+              <td><span class="badge purple">task:deleted</span></td>
+              <td><code>{ taskId, columnId }</code></td>
+              <td><code>applyTaskRemoved</code></td>
+            </tr>
+            <tr>
+              <td><span class="badge purple">task:moved</span></td>
+              <td><code>MoveTaskResult</code> (<code>task</code>, <code>from/toColumnId</code>, <code>sourceTaskIds</code>, <code>targetTaskIds</code>, <code>reindexed</code>)</td>
+              <td><code>applyTaskMove</code></td>
+            </tr>
+            <tr>
+              <td><span class="badge purple">tasks:reindexed</span></td>
+              <td><code>{ columnId, positions: [{ id, position }] }</code></td>
+              <td><code>applyTasksReindexed</code> (update + sort)</td>
+            </tr>
+            <tr>
+              <td><span class="badge amber">board:created / invited / deleted / removed</span></td>
+              <td>Payload cấp user</td>
+              <td><code>useBoardsRealtime</code> → invalidate <code>['boards']</code>, <code>['workspace']</code></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p class="small muted">
+          Client → server: <code>board:join</code> <code>{ boardId }</code>,
+          <code>board:leave</code> <code>{ boardId }</code>.
+          Server → client khi kết nối xong: <code>connected</code> <code>{ userId }</code>.
+        </p>
+      </section>
+
+      <!-- 8. CACHE -->
+      <section class="card" id="cache">
+        <h2 class="section-title"><span class="num">8</span>Cập nhật cache phía client</h2>
+        <p class="lead">
+          Board dùng React Query với key <code>['boards', boardId]</code>. Các helper trong
+          <code>ui-react/src/lib/board.ts</code> là nơi duy nhất sửa cấu trúc <code>BoardDetail</code>
+          cho cả optimistic lẫn realtime.
+        </p>
+        <div class="grid-2">
+          <div class="box">
+            <h4>Optimistic (trước khi server trả lời)</h4>
+            <ul>
+              <li><code>planTaskMove</code>: sắp lại task trong bộ nhớ, giữ position cũ, đổi <code>columnId</code> cho task đang kéo.</li>
+              <li><code>planColumnMove</code>: sắp lại thứ tự column, giữ position cũ.</li>
+              <li>Ghi thẳng vào cache bằng <code>queryClient.setQueryData</code>.</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h4>Server-confirmed (response hoặc socket)</h4>
+            <ul>
+              <li><code>applyTaskMove</code>: dựng lại thứ tự theo <code>sourceTaskIds</code>/<code>targetTaskIds</code>, dùng position mới từ <code>result.task</code>, áp <code>reindexed</code>.</li>
+              <li><code>applyColumnOrder</code>: sắp theo <code>columnIds</code>, gán <code>positions</code> nếu có, cập nhật <code>columnsVersion</code>.</li>
+              <li><code>applyTasksReindexed</code>: cập nhật position từng task trong cột rồi sort ASCII.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout good">
+          <span class="icon">✓</span>
+          <p>
+            So sánh thứ tự dùng helper <code>comparePosition(a, b)</code> với phép so sánh
+            <code>&lt;</code>/<code>&gt;</code> trên chuỗi ASCII (khớp <code>COLLATE "C"</code> trong PostgreSQL),
+            không dùng phép trừ số như thời còn <code>position: number</code>.
+          </p>
+        </div>
+      </section>
+
+      <!-- 9. NOTES -->
+      <section class="card" id="notes">
+        <h2 class="section-title"><span class="num">9</span>Giới hạn &amp; lưu ý vận hành</h2>
+        <ul class="clean">
+          <li><strong>Board lock tuần tự hoá toàn board:</strong> mọi thao tác ghi trong một board chờ nhau; bù lại transaction rất ngắn vì move chỉ UPDATE 1 dòng.</li>
+          <li><strong>Key dài dần khi kéo liên tục vào cùng một khe:</strong> ngưỡng 64 ký tự kích hoạt rebalance cột; rebalance tốn O(N) update nhưng hiếm khi xảy ra.</li>
+          <li><strong>Realtime là best-effort:</strong> event chỉ phát sau commit; nếu client mất kết nối đúng lúc, client cần refetch (reload, đổi query, hoặc bổ sung invalidate on reconnect nếu muốn chặt hơn).</li>
+          <li><strong>Tên namespace:</strong> cả <code>useBoardRealtime</code> và <code>useBoardsRealtime</code> phải kết nối tới <code>/boards</code>; nếu thiếu namespace client sẽ không nhận được event nào.</li>
+          <li><strong>JWT hết hạn:</strong> server disconnect socket khi verify thất bại; client đóng kết nối và trạng thái chuyển <code>disconnected</code>.</li>
+          <li><strong>Redis bắt buộc cho multi-instance:</strong> nếu chạy nhiều API instance mà thiếu Redis adapter, event chỉ tới socket nối vào đúng instance phát.</li>
+        </ul>
+      </section>
+
+      <!-- 10. SOURCES -->
+      <section class="card" id="sources">
+        <h2 class="section-title"><span class="num">10</span>File nguồn tham khảo</h2>
+        <p class="lead">Các file chính liên quan trực tiếp đến kéo thả, vị trí và realtime.</p>
+        <ul class="source-list">
+          <li><code>ui-react/src/components/board/BoardScreen.tsx</code> — query board, mutation move/reorder, handleDragStart/Over/End, error 409.</li>
+          <li><code>ui-react/src/components/board/board-canvas.tsx</code> — <code>DragDropProvider</code> và danh sách cột.</li>
+          <li><code>ui-react/src/components/board/BoardColumn.tsx</code> / <code>TaskCard.tsx</code> — <code>useSortable</code>, grip handle, nhóm kéo.</li>
+          <li><code>ui-react/src/lib/board.ts</code> — <code>planTaskMove</code>, <code>planColumnMove</code>, toàn bộ hàm <code>apply*</code> cập nhật cache.</li>
+          <li><code>ui-react/src/hooks/useRealtime.ts</code> — socket client, join/leave room, dedup event, listener map.</li>
+          <li><code>ui-react/src/lib/types.ts</code> — <code>BoardDetail</code>, <code>MoveTaskResult</code>, <code>ColumnReorderResult</code>, <code>TasksReindexedPayload</code>.</li>
+          <li><code>api/src/boards/tasks/tasks.service.ts</code> — transaction + lockBoard, move 1 UPDATE, rebalance, emit event.</li>
+          <li><code>api/src/boards/columns/columns.service.ts</code> — create/delete/reorder column, regenerate positions.</li>
+          <li><code>api/src/boards/shared/position.ts</code> — wrapper <code>fractional-indexing</code>, <code>MAX_POSITION_LENGTH</code>, key tạm.</li>
+          <li><code>api/src/boards/shared/board-lock.ts</code> — <code>SELECT … FOR UPDATE</code> row board.</li>
+          <li><code>api/src/boards/realtime/realtime.gateway.ts</code> — namespace <code>/boards</code>, auth JWT, room board/user, envelope.</li>
+          <li><code>api/src/redis/redis-io.adapter.ts</code> — Socket.IO Redis adapter.</li>
+        </ul>
+      </section>
+
+      <footer>TaskFlow internal documentation · Kéo thả &amp; Realtime · Cập nhật theo code hiện tại</footer>
+    </main>
+  </div>
+</body>
+</html>

@@ -18,12 +18,17 @@ export interface BoardMember {
   joinedAt: string
 }
 
+export interface TaskPositionUpdate {
+  id: number
+  position: string
+}
+
 export interface BoardTask {
   id: number
   columnId: number
   title: string
   description: string | null
-  position: number
+  position: string
   version: number
   createdAt: string
   updatedAt: string
@@ -33,8 +38,23 @@ export interface BoardColumn {
   id: number
   boardId: number
   title: string
-  position: number
+  position: string
   tasks: BoardTask[]
+}
+
+export interface MoveTaskResult {
+  task: BoardTask
+  fromColumnId: number
+  toColumnId: number
+  sourceTaskIds: number[]
+  targetTaskIds: number[]
+  reindexed: TaskPositionUpdate[]
+}
+
+export interface ColumnReorderResult {
+  columnIds: number[]
+  columnsVersion: number
+  positions: TaskPositionUpdate[]
 }
 
 export interface BoardDetail {

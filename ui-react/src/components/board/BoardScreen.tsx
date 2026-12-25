@@ -47,6 +47,7 @@ import type {
   BoardMember,
   BoardSummary,
   BoardTask,
+  ColumnReorderResult,
   MoveTaskResult,
 } from '@/lib/types'
 import { useBoardRealtime } from '@/hooks/useRealtime'
@@ -348,15 +349,20 @@ export function BoardScreen({ boardId }: BoardScreenProps) {
       columnIds: number[]
       expectedVersion: number
     }) => {
-      const { data } = await api.post<{
-        columnIds: number[]
-        columnsVersion: number
-      }>(`/boards/${boardId}/columns/reorder`, input)
+      const { data } = await api.post<ColumnReorderResult>(
+        `/boards/${boardId}/columns/reorder`,
+        input,
+      )
       return data
     },
     onSuccess: (result) => {
       patchBoard((current) =>
-        applyColumnOrder(current, result.columnIds, result.columnsVersion),
+        applyColumnOrder(
+          current,
+          result.columnIds,
+          result.columnsVersion,
+          result.positions,
+        ),
       )
     },
     onError: (err, input) => {

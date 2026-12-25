@@ -7,9 +7,18 @@ import { InjectRepository } from '@nestjs/typeorm'
 import { DataSource, EntityManager, Repository } from 'typeorm'
 import { BoardAccessService } from '../shared/board-access.service'
 import { lockBoard } from '../shared/board-lock'
+import {
+  initialPositions,
+  positionBetween,
+  temporaryPosition,
+} from '../shared/position'
 import { BoardColumnEntity } from '../entities/board-column.entity'
 import { BoardEntity } from '../entities/board.entity'
-import type { BoardColumn } from '../shared/board.types'
+import type {
+  BoardColumn,
+  ColumnReorderResult,
+  TaskPositionUpdate,
+} from '../shared/board.types'
 import type { CreateColumnDto } from './dto/create-column.dto'
 import type { ReorderColumnsDto } from './dto/reorder-columns.dto'
 import type { UpdateColumnDto } from './dto/update-column.dto'
@@ -42,8 +51,12 @@ export class ColumnsService {
       await lockBoard(manager, boardId)
       await this.boardAccess.assertMember(boardId, userId, manager)
 
-      const position = await this.nextPosition(boardId, manager)
       const repository = manager.getRepository(BoardColumnEntity)
+      const lastColumn = await repository.findOne({
+        where: { boardId },
+        order: { position: 'DESC', id: 'DESC' },
+      })
+      const position = positionBetween(lastColumn?.position ?? null, null)
       const result = await repository.save(
         repository.create({
           boardId,
@@ -112,16 +125,6 @@ export class ColumnsService {
         throw new NotFoundException('Column not found')
       }
 
-      const remaining = await repository.find({
-        where: { boardId: column.boardId },
-        order: { position: 'ASC', id: 'ASC' },
-        select: { id: true },
-      })
-
-      await this.setPositions(
-        remaining.map((item) => item.id),
-        manager,
-      )
       await this.touch(column.boardId, manager)
     })
 
@@ -134,7 +137,7 @@ export class ColumnsService {
     boardId: number,
     userId: number,
     dto: ReorderColumnsDto,
-  ): Promise<{ columnIds: number[]; columnsVersion: number }> {
+  ): Promise<ColumnReorderResult> {
     const result = await this.dataSource.transaction(async (manager) => {
       const board = await lockBoard(manager, boardId)
       await this.boardAccess.assertMember(boardId, userId, manager)
@@ -194,9 +197,25 @@ export class ColumnsService {
         })
       }
 
-      await this.setPositions(dto.columnIds, manager)
+      const positions = initialPositions(dto.columnIds.length)
+      const repository = manager.getRepository(BoardColumnEntity)
+      const reindexed: TaskPositionUpdate[] = []
 
-      return { columnIds: dto.columnIds, columnsVersion: nextVersion }
+      for (const id of dto.columnIds) {
+        await repository.update({ id }, { position: temporaryPosition(id) })
+      }
+
+      for (const [index, id] of dto.columnIds.entries()) {
+        const position = positions[index]
+        await repository.update({ id }, { position })
+        reindexed.push({ id, position })
+      }
+
+      return {
+        columnIds: dto.columnIds,
+        columnsVersion: nextVersion,
+        positions: reindexed,
+      }
     })
 
     this.realtime.emitToBoard(boardId, 'column:reordered', result)
@@ -237,31 +256,6 @@ export class ColumnsService {
       title: column.title,
       position: column.position,
       tasks: tasks,
-    }
-  }
-
-  private async nextPosition(
-    boardId: number,
-    manager: EntityManager = this.dataSource.manager,
-  ): Promise<number> {
-    const row = await manager
-      .getRepository(BoardColumnEntity)
-      .createQueryBuilder('c')
-      .select('COALESCE(MAX(c.position), -1)', 'maxPosition')
-      .where('c.board_id = :boardId', { boardId })
-      .getRawOne<{ maxPosition: number }>()
-
-    return Number(row?.maxPosition ?? -1) + 1
-  }
-
-  private async setPositions(
-    columnIds: number[],
-    manager: EntityManager = this.dataSource.manager,
-  ): Promise<void> {
-    const repository = manager.getRepository(BoardColumnEntity)
-
-    for (const [index, id] of columnIds.entries()) {
-      await repository.update({ id }, { position: index })
     }
   }
 
