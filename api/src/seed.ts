@@ -1,9 +1,9 @@
 import './config/env'
 import * as bcrypt from 'bcryptjs'
-import { BoardColumnEntity } from './boards/board-column.entity'
-import { BoardMemberEntity } from './boards/board-member.entity'
-import { BoardEntity } from './boards/board.entity'
-import { TaskEntity } from './boards/task.entity'
+import { BoardColumnEntity } from './boards/entities/board-column.entity'
+import { BoardMemberEntity } from './boards/entities/board-member.entity'
+import { BoardEntity } from './boards/entities/board.entity'
+import { TaskEntity } from './boards/entities/task.entity'
 import { AppDataSource } from './database/data-source'
 import { UserEntity } from './users/user.entity'
 

@@ -8,10 +8,10 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common'
-import type { AuthUser } from '../auth/auth.types'
-import { CurrentUser } from '../auth/current-user.decorator'
-import { JwtAuthGuard } from '../auth/jwt-auth.guard'
-import type { BoardTask } from './board.types'
+import type { AuthUser } from '../../auth/auth.types'
+import { CurrentUser } from '../../auth/current-user.decorator'
+import { JwtAuthGuard } from '../../auth/jwt-auth.guard'
+import type { BoardTask } from '../shared/board.types'
 import { CreateTaskDto } from './dto/create-task.dto'
 import { MoveTaskDto } from './dto/move-task.dto'
 import { UpdateTaskDto } from './dto/update-task.dto'

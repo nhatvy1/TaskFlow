@@ -1,48 +1,133 @@
 import { Injectable } from '@nestjs/common'
-import { DataSource, Repository } from 'typeorm'
-import { HealthCheckEntity } from './health-check.entity'
+import { createClient } from 'redis'
+import { DataSource } from 'typeorm'
 
-export interface HealthStatus {
-  status: string
+const HEALTH_CHECK_TIMEOUT_MS = 2_000
+
+export type HealthStatusValue = 'UP' | 'DOWN'
+
+export interface DependencyHealth {
+  status: HealthStatusValue
+  latencyMs: number
+}
+
+export interface HealthStatusBase {
   timestamp: number
   environment: string
   checkedAt: string
+  uptimeSeconds: number
+}
+
+export interface LivenessStatus extends HealthStatusBase {
+  status: 'UP'
+}
+
+export interface ReadinessStatus extends HealthStatusBase {
+  status: HealthStatusValue
+  checks: {
+    postgres: DependencyHealth
+    redis: DependencyHealth
+  }
+}
+
+function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+
+  return Promise.race([
+    promise,
+    new Promise<never>((_, reject) => {
+      timer = setTimeout(
+        () => reject(new Error('Health check timed out')),
+        timeoutMs,
+      )
+    }),
+  ]).finally(() => {
+    if (timer) {
+      clearTimeout(timer)
+    }
+  })
 }
 
 @Injectable()
 export class HealthService {
-  private readonly healthChecks: Repository<HealthCheckEntity>
+  constructor(private readonly dataSource: DataSource) {}
 
-  constructor(dataSource: DataSource) {
-    this.healthChecks = dataSource.getRepository(HealthCheckEntity)
-  }
-
-  async check(): Promise<HealthStatus> {
-    const environment = process.env.NODE_ENV ?? 'development'
-    const [existing] = await this.healthChecks.find({
-      order: { id: 'DESC' },
-      take: 1,
-    })
-
-    let record = existing
-    if (record) {
-      record.status = 'UP'
-      record.environment = environment
-    } else {
-      record = this.healthChecks.create({
-        status: 'UP',
-        environment,
-        checkedAt: new Date().toISOString(),
-      })
-    }
-
-    record = await this.healthChecks.save(record)
+  live(): LivenessStatus {
+    const now = new Date()
 
     return {
-      status: record.status,
-      timestamp: Date.now(),
-      environment: record.environment,
-      checkedAt: record.checkedAt,
+      status: 'UP',
+      timestamp: now.getTime(),
+      environment: this.environment(),
+      checkedAt: now.toISOString(),
+      uptimeSeconds: Number(process.uptime().toFixed(3)),
     }
+  }
+
+  async check(): Promise<ReadinessStatus> {
+    const [postgres, redis] = await Promise.all([
+      this.checkPostgres(),
+      this.checkRedis(),
+    ])
+    const now = new Date()
+    const status: HealthStatusValue =
+      postgres.status === 'UP' && redis.status === 'UP' ? 'UP' : 'DOWN'
+
+    return {
+      status,
+      timestamp: now.getTime(),
+      environment: this.environment(),
+      checkedAt: now.toISOString(),
+      uptimeSeconds: Number(process.uptime().toFixed(3)),
+      checks: { postgres, redis },
+    }
+  }
+
+  private async checkPostgres(): Promise<DependencyHealth> {
+    const startedAt = Date.now()
+
+    try {
+      await withTimeout(
+        this.dataSource.query('SELECT 1'),
+        HEALTH_CHECK_TIMEOUT_MS,
+      )
+    } catch {
+      return { status: 'DOWN', latencyMs: Date.now() - startedAt }
+    }
+
+    return { status: 'UP', latencyMs: Date.now() - startedAt }
+  }
+
+  private async checkRedis(): Promise<DependencyHealth> {
+    const startedAt = Date.now()
+    const client = createClient({
+      url: process.env.REDIS_URL ?? 'redis://localhost:6379',
+      socket: {
+        connectTimeout: HEALTH_CHECK_TIMEOUT_MS,
+        reconnectStrategy: false,
+      },
+    })
+
+    client.on('error', () => undefined)
+
+    try {
+      await withTimeout(
+        (async () => {
+          await client.connect()
+          await client.ping()
+        })(),
+        HEALTH_CHECK_TIMEOUT_MS,
+      )
+    } catch {
+      return { status: 'DOWN', latencyMs: Date.now() - startedAt }
+    } finally {
+      client.destroy()
+    }
+
+    return { status: 'UP', latencyMs: Date.now() - startedAt }
+  }
+
+  private environment(): string {
+    return process.env.NODE_ENV ?? 'development'
   }
 }

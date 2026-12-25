@@ -6,7 +6,7 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm'
-import { UserEntity } from '../users/user.entity'
+import { UserEntity } from '../../users/user.entity'
 
 @Entity('boards')
 @Index('idx_boards_owner', ['ownerId'])

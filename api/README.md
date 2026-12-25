@@ -37,10 +37,10 @@ The app uses TypeORM with PostgreSQL (`pg`). Connection is configured via
 `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME`, plus optional
 `DB_SSL`, `DB_POOL_MAX` (default 10), `DB_LOGGING` and `REDIS_URL`:
 
-| Environment | `.env` file        | Database                 |
-| ----------- | ------------------ | ------------------------ |
-| development | `.env.development` | `taskflow_dev`           |
-| test / CI   | `.env.test`        | `taskflow_test` (`*_test`) |
+| Environment | `.env` file        | Database                                                                                          |
+| ----------- | ------------------ | ------------------------------------------------------------------------------------------------- |
+| development | `.env.development` | `taskflow_dev`                                                                                    |
+| test / CI   | `.env.test`        | `taskflow_test` (`*_test`)                                                                        |
 | production  | `.env.production`  | `taskflow_prod` (copy from `.env.production.example`; inject secrets via server/CI, never commit) |
 
 For local development a PostgreSQL container is provided:
@@ -102,6 +102,38 @@ Rules:
   `docs/runbooks/database-migration.md`.
 - Design docs: `docs/specs/001-typeorm-migration/`, decisions in `docs/adr/`
   (PostgreSQL migration in `docs/adr/0004-postgresql-migration.md`).
+
+## Health checks
+
+Health endpoints do not write to the database. They are safe for frequent
+monitoring (for example every 30–60 seconds from Uptime Kuma):
+
+| Endpoint            | Purpose         | Dependencies checked | Status codes |
+| ------------------- | --------------- | -------------------- | ------------ |
+| `GET /health`       | Readiness alias | PostgreSQL, Redis    | 200 / 503    |
+| `GET /health/ready` | Readiness       | PostgreSQL, Redis    | 200 / 503    |
+| `GET /health/live`  | Liveness        | None                 | 200          |
+
+Readiness checks run `SELECT 1` against PostgreSQL and `PING` against Redis in
+parallel with a 2-second timeout. Response example:
+
+```json
+{
+  "status": "UP",
+  "timestamp": 1793725003657,
+  "environment": "production",
+  "checkedAt": "2026-01-08T10:00:00.000Z",
+  "uptimeSeconds": 123.456,
+  "checks": {
+    "postgres": { "status": "UP", "latencyMs": 2 },
+    "redis": { "status": "UP", "latencyMs": 1 }
+  }
+}
+```
+
+For Uptime Kuma, monitor `GET /health` (or `/health/ready`) with HTTP(s) and
+accept status code `200`. Use `GET /health/live` as a separate monitor if you
+want to distinguish "API process down" from "database/Redis unavailable".
 
 ## Compile and run the project
 

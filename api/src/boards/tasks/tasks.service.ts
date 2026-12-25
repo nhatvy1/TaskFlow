@@ -6,16 +6,16 @@ import {
 } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
 import { DataSource, EntityManager, Repository } from 'typeorm'
-import { BoardAccessService } from './board-access.service'
-import { lockBoard } from './board-lock'
-import { BoardColumnEntity } from './board-column.entity'
-import { BoardEntity } from './board.entity'
-import type { BoardTask } from './board.types'
+import { BoardAccessService } from '../shared/board-access.service'
+import { lockBoard } from '../shared/board-lock'
+import { BoardColumnEntity } from '../entities/board-column.entity'
+import { BoardEntity } from '../entities/board.entity'
+import type { BoardTask } from '../shared/board.types'
 import type { CreateTaskDto } from './dto/create-task.dto'
 import type { MoveTaskDto } from './dto/move-task.dto'
 import type { UpdateTaskDto } from './dto/update-task.dto'
-import { RealtimeGateway } from './realtime.gateway'
-import { TaskEntity } from './task.entity'
+import { RealtimeGateway } from '../realtime/realtime.gateway'
+import { TaskEntity } from '../entities/task.entity'
 
 interface TaskContext {
   id: number

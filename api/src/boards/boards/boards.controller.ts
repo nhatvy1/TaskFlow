@@ -9,10 +9,14 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common'
-import { CurrentUser } from '../auth/current-user.decorator'
-import type { AuthUser } from '../auth/auth.types'
-import { JwtAuthGuard } from '../auth/jwt-auth.guard'
-import type { BoardDetail, BoardMember, BoardSummary } from './board.types'
+import { CurrentUser } from '../../auth/current-user.decorator'
+import type { AuthUser } from '../../auth/auth.types'
+import { JwtAuthGuard } from '../../auth/jwt-auth.guard'
+import type {
+  BoardDetail,
+  BoardMember,
+  BoardSummary,
+} from '../shared/board.types'
 import { BoardsService } from './boards.service'
 import { AddBoardMemberDto } from './dto/add-board-member.dto'
 import { CreateBoardDto } from './dto/create-board.dto'

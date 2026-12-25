@@ -6,9 +6,9 @@ import {
   ManyToOne,
   PrimaryColumn,
 } from 'typeorm'
-import { UserEntity } from '../users/user.entity'
+import { UserEntity } from '../../users/user.entity'
 import { BoardEntity } from './board.entity'
-import type { BoardRole } from './board.types'
+import type { BoardRole } from '../shared/board.types'
 
 @Entity('board_members')
 @Index('idx_board_members_user', ['userId'])
