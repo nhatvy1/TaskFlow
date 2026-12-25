@@ -9,7 +9,7 @@ import {
 import { BoardColumnEntity } from './board-column.entity'
 
 @Entity('tasks')
-@Index('idx_tasks_column', ['columnId', 'position'])
+@Index('idx_tasks_column', ['columnId', 'position'], { unique: true })
 export class TaskEntity {
   @PrimaryGeneratedColumn()
   id!: number
@@ -27,8 +27,8 @@ export class TaskEntity {
   @Column({ type: 'text', nullable: true })
   description!: string | null
 
-  @Column({ type: 'integer' })
-  position!: number
+  @Column({ type: 'text', collation: 'C' })
+  position!: string
 
   @Column({ type: 'integer', default: 1 })
   version!: number

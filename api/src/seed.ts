@@ -4,6 +4,7 @@ import { BoardColumnEntity } from './boards/entities/board-column.entity'
 import { BoardMemberEntity } from './boards/entities/board-member.entity'
 import { BoardEntity } from './boards/entities/board.entity'
 import { TaskEntity } from './boards/entities/task.entity'
+import { initialPositions } from './boards/shared/position'
 import { AppDataSource } from './database/data-source'
 import { UserEntity } from './users/user.entity'
 
@@ -70,11 +71,12 @@ async function main() {
       ])
 
       const columns = manager.getRepository(BoardColumnEntity)
+      const columnPositions = initialPositions(3)
       const todo = await columns.save(
         columns.create({
           boardId: board.id,
           title: 'Todo',
-          position: 0,
+          position: columnPositions[0],
           createdAt: now,
         }),
       )
@@ -82,7 +84,7 @@ async function main() {
         columns.create({
           boardId: board.id,
           title: 'Doing',
-          position: 1,
+          position: columnPositions[1],
           createdAt: now,
         }),
       )
@@ -90,18 +92,20 @@ async function main() {
         columns.create({
           boardId: board.id,
           title: 'Done',
-          position: 2,
+          position: columnPositions[2],
           createdAt: now,
         }),
       )
 
       const tasks = manager.getRepository(TaskEntity)
+      const todoPositions = initialPositions(2)
+      const doingPositions = initialPositions(1)
       await tasks.save([
         tasks.create({
           columnId: todo.id,
           title: 'Set up project',
           description: 'Backend, frontend and socket are ready.',
-          position: 0,
+          position: todoPositions[0],
           version: 1,
           createdAt: now,
           updatedAt: now,
@@ -110,7 +114,7 @@ async function main() {
           columnId: todo.id,
           title: 'Invite teammates',
           description: 'Open the board and invite Bob or Carol.',
-          position: 1,
+          position: todoPositions[1],
           version: 1,
           createdAt: now,
           updatedAt: now,
@@ -119,7 +123,7 @@ async function main() {
           columnId: doing.id,
           title: 'Build board UI',
           description: 'Drag tasks between columns.',
-          position: 0,
+          position: doingPositions[0],
           version: 1,
           createdAt: now,
           updatedAt: now,

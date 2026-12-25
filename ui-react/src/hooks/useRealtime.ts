@@ -11,6 +11,7 @@ import {
   applyTaskMove,
   applyTaskRemoved,
   applyTaskUpsert,
+  applyTasksReindexed,
 } from '@/lib/board'
 import { API_URL } from '@/lib/api'
 import type {
@@ -19,8 +20,10 @@ import type {
   BoardMember,
   BoardSummary,
   BoardTask,
+  ColumnReorderResult,
   MoveTaskResult,
   SocketEnvelope,
+  TasksReindexedPayload,
 } from '@/lib/types'
 
 export type ConnectionStatus = 'connecting' | 'connected' | 'disconnected'
@@ -75,7 +78,7 @@ export function useBoardRealtime(boardId: number, token: string | null) {
       return
     }
 
-    const socket = io(API_URL, {
+    const socket = io(`${API_URL}/boards`, {
       auth: { token },
       transports: ['websocket'],
     })
@@ -186,11 +189,11 @@ export function useBoardRealtime(boardId: number, token: string | null) {
       patchBoard((board) => applyColumnRemoved(board, columnId))
       touchBoardSummary(envelope.occurredAt)
     })
-    listen<{ columnIds: number[]; columnsVersion: number }>(
+    listen<ColumnReorderResult>(
       'column:reordered',
-      ({ columnIds, columnsVersion }, envelope) => {
+      ({ columnIds, columnsVersion, positions }, envelope) => {
         patchBoard((board) =>
-          applyColumnOrder(board, columnIds, columnsVersion),
+          applyColumnOrder(board, columnIds, columnsVersion, positions),
         )
         touchBoardSummary(envelope.occurredAt)
       },
@@ -209,6 +212,10 @@ export function useBoardRealtime(boardId: number, token: string | null) {
     })
     listen<MoveTaskResult>('task:moved', (result, envelope) => {
       patchBoard((board) => applyTaskMove(board, result))
+      touchBoardSummary(envelope.occurredAt)
+    })
+    listen<TasksReindexedPayload>('tasks:reindexed', (payload, envelope) => {
+      patchBoard((board) => applyTasksReindexed(board, payload))
       touchBoardSummary(envelope.occurredAt)
     })
     userBoardEvents.forEach((event) => socket.on(event, refresh))

@@ -7,6 +7,8 @@ import type {
   BoardSummary,
   BoardTask,
   MoveTaskResult,
+  TaskPositionUpdate,
+  TasksReindexedPayload,
 } from './types'
 
 const taskPrefix = 'task-'
@@ -31,6 +33,10 @@ function parseId(value: string, prefix: string) {
 
 export function parseTaskId(value: unknown) {
   return typeof value === 'string' ? parseId(value, taskPrefix) : null
+}
+
+function comparePosition(left: string, right: string) {
+  return left < right ? -1 : left > right ? 1 : 0
 }
 
 function taskItems(board: BoardDetail) {
@@ -110,7 +116,7 @@ export function planTaskMove(
     const ids = nextItems[columnKey(column.id)] ?? []
     const nextTasks: BoardTask[] = []
 
-    ids.forEach((key, index) => {
+    ids.forEach((key) => {
       const id = parseId(key, taskPrefix)
       const matchingTask = id ? tasks.get(id) : undefined
 
@@ -118,7 +124,6 @@ export function planTaskMove(
         nextTasks.push({
           ...matchingTask,
           columnId: column.id,
-          position: index,
         })
       }
     })
@@ -169,16 +174,13 @@ export function planColumnMove(
   const columnIds: number[] = []
   const columns: BoardColumn[] = []
 
-  nextOrder.forEach((key, index) => {
+  nextOrder.forEach((key) => {
     const id = parseId(key, columnPrefix)
     const column = id ? byId.get(id) : undefined
 
     if (column) {
       columnIds.push(column.id)
-      columns.push({
-        ...column,
-        position: index,
-      })
+      columns.push({ ...column })
     }
   })
 
@@ -195,13 +197,15 @@ export function planColumnMove(
 
 function sortColumns(columns: BoardColumn[]) {
   return [...columns].sort(
-    (left, right) => left.position - right.position || left.id - right.id,
+    (left, right) =>
+      comparePosition(left.position, right.position) || left.id - right.id,
   )
 }
 
 function sortTasks(tasks: BoardTask[]) {
   return [...tasks].sort(
-    (left, right) => left.position - right.position || left.id - right.id,
+    (left, right) =>
+      comparePosition(left.position, right.position) || left.id - right.id,
   )
 }
 
@@ -277,9 +281,7 @@ export function applyColumnRemoved(
 ): BoardDetail {
   return {
     ...board,
-    columns: board.columns
-      .filter((column) => column.id !== columnId)
-      .map((column, position) => ({ ...column, position })),
+    columns: board.columns.filter((column) => column.id !== columnId),
   }
 }
 
@@ -287,18 +289,23 @@ export function applyColumnOrder(
   board: BoardDetail,
   columnIds: number[],
   columnsVersion: number,
+  positions?: TaskPositionUpdate[],
 ): BoardDetail | null {
   const byId = new Map(board.columns.map((column) => [column.id, column]))
+  const positionById = new Map(
+    (positions ?? []).map((item) => [item.id, item.position]),
+  )
   const columns: BoardColumn[] = []
 
-  for (const [position, columnId] of columnIds.entries()) {
+  for (const columnId of columnIds) {
     const column = byId.get(columnId)
 
     if (!column) {
       return null
     }
 
-    columns.push({ ...column, position })
+    const position = positionById.get(columnId)
+    columns.push(position === undefined ? column : { ...column, position })
   }
 
   if (columns.length !== board.columns.length) {
@@ -362,17 +369,25 @@ export function applyTaskMove(
   })
   tasks.set(result.task.id, result.task)
 
+  for (const update of result.reindexed ?? []) {
+    const existing = tasks.get(update.id)
+
+    if (existing) {
+      tasks.set(update.id, { ...existing, position: update.position })
+    }
+  }
+
   function orderedTasks(column: BoardColumn, taskIds: number[]) {
     const ordered: BoardTask[] = []
 
-    for (const [position, taskId] of taskIds.entries()) {
+    for (const taskId of taskIds) {
       const task = tasks.get(taskId)
 
       if (!task) {
         return null
       }
 
-      ordered.push({ ...task, columnId: column.id, position })
+      ordered.push({ ...task, columnId: column.id })
     }
 
     return ordered
@@ -409,5 +424,34 @@ export function applyTaskMove(
   return {
     ...board,
     columns,
+  }
+}
+
+export function applyTasksReindexed(
+  board: BoardDetail,
+  payload: TasksReindexedPayload,
+): BoardDetail {
+  const positionById = new Map(
+    payload.positions.map((item) => [item.id, item.position]),
+  )
+
+  return {
+    ...board,
+    columns: board.columns.map((column) => {
+      if (column.id !== payload.columnId) {
+        return column
+      }
+
+      const tasks = column.tasks.map((task) => {
+        const position = positionById.get(task.id)
+
+        return position === undefined ? task : { ...task, position }
+      })
+
+      return {
+        ...column,
+        tasks: sortTasks(tasks),
+      }
+    }),
   }
 }

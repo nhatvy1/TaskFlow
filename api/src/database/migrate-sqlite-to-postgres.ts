@@ -3,6 +3,7 @@ import Database from 'better-sqlite3'
 import { createHash } from 'node:crypto'
 import { existsSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { generateNKeysBetween } from 'fractional-indexing'
 import { Client, ClientConfig } from 'pg'
 
 type RawRow = Record<string, unknown>
@@ -35,7 +36,7 @@ interface BoardColumnRow {
   id: number
   board_id: number
   title: string
-  position: number
+  position: string
   created_at: string
 }
 
@@ -44,10 +45,18 @@ interface TaskRow {
   column_id: number
   title: string
   description: string | null
-  position: number
+  position: string
   version: number
   created_at: string
   updated_at: string
+}
+
+interface LegacyBoardColumnRow extends Omit<BoardColumnRow, 'position'> {
+  position: number
+}
+
+interface LegacyTaskRow extends Omit<TaskRow, 'position'> {
+  position: number
 }
 
 interface SourceData {
@@ -78,6 +87,7 @@ const ALL_TARGET_TABLES = [...REQUIRED_TABLES, 'health_checks'] as const
 const REQUIRED_MIGRATIONS = [
   'InitialSchema1700000000000',
   'CreateTableHealthCheck1793725003657',
+  'ConvertPositionsToFractionalIndexing1798156800000',
 ]
 
 const TIMESTAMP_COLUMNS: Record<keyof SourceData, string[]> = {
@@ -307,14 +317,14 @@ function readSourceData(
     }
   })
 
-  const boardColumns = (
+  const legacyBoardColumns = (
     sqlite
       .prepare(
         `SELECT id, board_id, title, position, created_at
          FROM board_columns ORDER BY id`,
       )
       .all() as RawRow[]
-  ).map((row): BoardColumnRow => {
+  ).map((row): LegacyBoardColumnRow => {
     const id = requireNumber(row.id, 'board_columns.id')
     return {
       id,
@@ -328,14 +338,14 @@ function readSourceData(
     }
   })
 
-  const tasks = (
+  const legacyTasks = (
     sqlite
       .prepare(
         `SELECT id, column_id, title, description, position, version, created_at, updated_at
          FROM tasks ORDER BY id`,
       )
       .all() as RawRow[]
-  ).map((row): TaskRow => {
+  ).map((row): LegacyTaskRow => {
     const id = requireNumber(row.id, 'tasks.id')
     return {
       id,
@@ -349,6 +359,9 @@ function readSourceData(
     }
   })
 
+  const boardColumns = convertBoardColumnPositions(legacyBoardColumns)
+  const tasks = convertTaskPositions(legacyTasks)
+
   return {
     users,
     boards,
@@ -356,6 +369,56 @@ function readSourceData(
     board_columns: boardColumns,
     tasks,
   }
+}
+
+function convertBoardColumnPositions(
+  rows: LegacyBoardColumnRow[],
+): BoardColumnRow[] {
+  const positionsById = new Map<number, string>()
+  const groups = new Map<number, LegacyBoardColumnRow[]>()
+
+  for (const row of rows) {
+    const group = groups.get(row.board_id) ?? []
+    group.push(row)
+    groups.set(row.board_id, group)
+  }
+
+  for (const group of groups.values()) {
+    const ordered = [...group].sort(
+      (left, right) => left.position - right.position || left.id - right.id,
+    )
+    const positions = generateNKeysBetween(null, null, ordered.length)
+    ordered.forEach((row, index) => positionsById.set(row.id, positions[index]))
+  }
+
+  return rows.map((row) => ({
+    ...row,
+    position: positionsById.get(row.id)!,
+  }))
+}
+
+function convertTaskPositions(rows: LegacyTaskRow[]): TaskRow[] {
+  const positionsById = new Map<number, string>()
+  const groups = new Map<number, LegacyTaskRow[]>()
+
+  for (const row of rows) {
+    const group = groups.get(row.column_id) ?? []
+    group.push(row)
+    groups.set(row.column_id, group)
+  }
+
+  for (const group of groups.values()) {
+    const ordered = [...group].sort(
+      (left, right) => left.position - right.position || left.id - right.id,
+    )
+    const positions = generateNKeysBetween(null, null, ordered.length)
+    ordered.forEach((row, index) => positionsById.set(row.id, positions[index]))
+  }
+
+  return rows.map((row) => ({
+    ...row,
+    position: positionsById.get(row.id)!,
+  }))
 }
 
 function createClientConfig(): ClientConfig {

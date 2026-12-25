@@ -7,6 +7,7 @@ import request from 'supertest'
 import { DataSource } from 'typeorm'
 import { AppModule } from '../src/app.module'
 import { RealtimeGateway } from '../src/boards/realtime/realtime.gateway'
+import { positionBetween } from '../src/boards/shared/position'
 import { RedisIoAdapter } from '../src/redis/redis-io.adapter'
 import { prepareTestDatabase, truncateAllTables } from './helpers/test-db'
 
@@ -36,7 +37,7 @@ interface BoardColumn {
   id: number
   boardId: number
   title: string
-  position: number
+  position: string
   tasks: BoardTask[]
 }
 
@@ -45,10 +46,30 @@ interface BoardTask {
   columnId: number
   title: string
   description: string | null
-  position: number
+  position: string
   version: number
   createdAt: string
   updatedAt: string
+}
+
+interface PositionUpdate {
+  id: number
+  position: string
+}
+
+interface ColumnReorderResponse {
+  columnIds: number[]
+  columnsVersion: number
+  positions: PositionUpdate[]
+}
+
+interface MoveTaskResponse {
+  task: BoardTask
+  fromColumnId: number
+  toColumnId: number
+  sourceTaskIds: number[]
+  targetTaskIds: number[]
+  reindexed: PositionUpdate[]
 }
 
 interface BoardDetailResponse {
@@ -326,9 +347,9 @@ describe('TaskFlow API (e2e, PostgreSQL)', () => {
     expect(todo).toMatchObject({
       boardId: board.id,
       title: 'Todo',
-      position: 0,
       tasks: [],
     })
+    expect(typeof todo.position).toBe('string')
 
     const doingResponse = await api()
       .post(`/boards/${board.id}/columns`)
@@ -342,10 +363,19 @@ describe('TaskFlow API (e2e, PostgreSQL)', () => {
       .set(aliceHeader)
       .send({ columnIds: [doing.id, todo.id], expectedVersion: 1 })
       .expect(201)
-    expect(reorder.body).toEqual({
+    const reorderBody = reorder.body as ColumnReorderResponse
+    expect(reorderBody).toMatchObject({
       columnIds: [doing.id, todo.id],
       columnsVersion: 2,
     })
+    expect(reorderBody.positions).toHaveLength(2)
+    expect(reorderBody.positions.map((item) => item.id)).toEqual([
+      doing.id,
+      todo.id,
+    ])
+    expect(
+      reorderBody.positions.every((item) => typeof item.position === 'string'),
+    ).toBe(true)
 
     const staleReorder = await api()
       .post(`/boards/${board.id}/columns/reorder`)
@@ -366,9 +396,9 @@ describe('TaskFlow API (e2e, PostgreSQL)', () => {
       columnId: todo.id,
       title: 'Task 1',
       description: 'First task',
-      position: 0,
       version: 1,
     })
+    expect(typeof task.position).toBe('string')
 
     const updatedTask = await api()
       .patch(`/tasks/${task.id}`)
@@ -391,18 +421,20 @@ describe('TaskFlow API (e2e, PostgreSQL)', () => {
         expectedVersion: 2,
       })
       .expect(201)
-    expect(move.body).toMatchObject({
+    const moveBody = move.body as MoveTaskResponse
+    expect(moveBody).toMatchObject({
       fromColumnId: todo.id,
       toColumnId: doing.id,
       sourceTaskIds: [],
       targetTaskIds: [task.id],
+      reindexed: [],
       task: {
         id: task.id,
         columnId: doing.id,
-        position: 0,
         version: 3,
       },
     })
+    expect(typeof moveBody.task.position).toBe('string')
 
     const conflictMove = await api()
       .post(`/tasks/${task.id}/move`)
@@ -447,9 +479,9 @@ describe('TaskFlow API (e2e, PostgreSQL)', () => {
       id: task.id,
       columnId: doing.id,
       title: 'Task 1 updated',
-      position: 0,
       version: 3,
     })
+    expect(typeof detailColumns[0].tasks[0].position).toBe('string')
     expect(detailColumns[1].tasks).toEqual([])
 
     const removeMember = await api()
@@ -584,5 +616,127 @@ describe('TaskFlow API (e2e, PostgreSQL)', () => {
       aliceSocket.socket.id,
     )
     expect(boardSockets.map((socket) => socket.id)).not.toContain(bobSocketId)
+  })
+
+  it('emits fractional position payloads for column reorder, task move and reindex', async () => {
+    await registerUser('position-alice', 'Alice Position')
+    await registerUser('position-bob', 'Bob Position')
+    const aliceAuth = await login('position-alice')
+    const bobAuth = await login('position-bob')
+    const aliceHeader = { Authorization: `Bearer ${aliceAuth.accessToken}` }
+
+    const boardResponse = await api()
+      .post('/boards')
+      .set(aliceHeader)
+      .send({ name: 'Position Realtime Board' })
+      .expect(201)
+    const board = boardResponse.body as BoardSummary
+
+    await api()
+      .post(`/boards/${board.id}/members`)
+      .set(aliceHeader)
+      .send({ username: 'position-bob' })
+      .expect(201)
+
+    const bobSocket = await connectSocket(baseUrl, bobAuth.accessToken)
+    openSockets.push(bobSocket.socket)
+    await joinBoard(bobSocket.socket, board.id)
+
+    const todo = (
+      await api()
+        .post(`/boards/${board.id}/columns`)
+        .set(aliceHeader)
+        .send({ title: 'Todo' })
+        .expect(201)
+    ).body as BoardColumn
+    const doing = (
+      await api()
+        .post(`/boards/${board.id}/columns`)
+        .set(aliceHeader)
+        .send({ title: 'Doing' })
+        .expect(201)
+    ).body as BoardColumn
+
+    const reorderEvent = waitForEvent<RealtimeEnvelope>(
+      bobSocket.socket,
+      'column:reordered',
+    )
+    await api()
+      .post(`/boards/${board.id}/columns/reorder`)
+      .set(aliceHeader)
+      .send({ columnIds: [doing.id, todo.id], expectedVersion: 1 })
+      .expect(201)
+
+    const reorderedEnvelope = await reorderEvent
+    const reordered = reorderedEnvelope.data as ColumnReorderResponse
+    expect(reorderedEnvelope.boardId).toBe(board.id)
+    expect(reordered).toMatchObject({
+      columnIds: [doing.id, todo.id],
+      columnsVersion: 2,
+    })
+    expect(reordered.positions).toHaveLength(2)
+    expect(
+      reordered.positions.every((item) => typeof item.position === 'string'),
+    ).toBe(true)
+
+    const baseTask = (
+      await api()
+        .post(`/columns/${todo.id}/tasks`)
+        .set(aliceHeader)
+        .send({ title: 'Base task' })
+        .expect(201)
+    ).body as BoardTask
+
+    let longPosition = positionBetween('a0', 'a1')
+    while (longPosition.length <= 64) {
+      longPosition = positionBetween('a0', longPosition)
+    }
+    const now = new Date().toISOString()
+    await dataSource.query(
+      `INSERT INTO tasks (column_id, title, description, position, version, created_at, updated_at)
+       VALUES ($1, $2, NULL, $3, 1, $4, $4), ($1, $5, NULL, 'a1', 1, $4, $4)`,
+      [todo.id, 'Long key task', longPosition, now, 'Tail task'],
+    )
+    const tailRows = await dataSource.query<{ id: number }[]>(
+      `SELECT id FROM tasks WHERE column_id = $1 AND title = 'Tail task'`,
+      [todo.id],
+    )
+    const tailId = tailRows[0].id
+    expect(baseTask.position < longPosition).toBe(true)
+
+    const movedEvent = waitForEvent<RealtimeEnvelope>(
+      bobSocket.socket,
+      'task:moved',
+    )
+    const reindexedEvent = waitForEvent<RealtimeEnvelope>(
+      bobSocket.socket,
+      'tasks:reindexed',
+    )
+    await api()
+      .post(`/tasks/${tailId}/move`)
+      .set(aliceHeader)
+      .send({ toColumnId: todo.id, toIndex: 1, expectedVersion: 1 })
+      .expect(201)
+
+    const [movedEnvelope, reindexedEnvelope] = await Promise.all([
+      movedEvent,
+      reindexedEvent,
+    ])
+    const moved = movedEnvelope.data as MoveTaskResponse
+    expect(movedEnvelope.boardId).toBe(board.id)
+    expect(moved).toMatchObject({
+      fromColumnId: todo.id,
+      toColumnId: todo.id,
+      task: { id: tailId, columnId: todo.id },
+    })
+    expect(moved.reindexed).toHaveLength(3)
+    expect(moved.reindexed.every((item) => item.position.length <= 64)).toBe(
+      true,
+    )
+    expect(reindexedEnvelope.boardId).toBe(board.id)
+    expect(reindexedEnvelope.data).toEqual({
+      columnId: todo.id,
+      positions: moved.reindexed,
+    })
   })
 })

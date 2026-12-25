@@ -9,11 +9,13 @@ import { AppModule } from '../app.module'
 import { databaseOptions, entities } from '../database/data-source'
 import { InitialSchema1700000000000 } from '../database/migrations/1700000000000-InitialSchema'
 import { CreateTableHealthCheck1793725003657 } from '../database/migrations/1793725003657-CreateTableHealthCheck'
+import { ConvertPositionsToFractionalIndexing1798156800000 } from '../database/migrations/1798156800000-ConvertPositionsToFractionalIndexing'
 import { UsersService } from '../users/users.service'
 import { BoardAccessService } from './shared/board-access.service'
 import { BoardsService } from './boards/boards.service'
 import { ColumnsService } from './columns/columns.service'
 import { RealtimeGateway } from './realtime/realtime.gateway'
+import { positionBetween } from './shared/position'
 import { TasksService } from './tasks/tasks.service'
 
 async function prepareTestDatabase(): Promise<void> {
@@ -33,6 +35,7 @@ async function prepareTestDatabase(): Promise<void> {
     migrations: [
       InitialSchema1700000000000,
       CreateTableHealthCheck1793725003657,
+      ConvertPositionsToFractionalIndexing1798156800000,
     ],
     migrationsRun: false,
   })
@@ -170,17 +173,17 @@ describe('Board domain services on PostgreSQL', () => {
       id: column.id,
       boardId: board.id,
       title: 'Todo',
-      position: 0,
     })
+    expect(typeof detail.columns[0].position).toBe('string')
     expect(detail.columns[0].tasks).toHaveLength(1)
     expect(detail.columns[0].tasks[0]).toMatchObject({
       id: task.id,
       columnId: column.id,
       title: 'First task',
       description: 'Desc',
-      position: 0,
       version: 1,
     })
+    expect(typeof detail.columns[0].tasks[0].position).toBe('string')
   })
 
   it('computes next positions and updates/reorders tasks and columns', async () => {
@@ -203,7 +206,9 @@ describe('Board domain services on PostgreSQL', () => {
     const second = await tasksService.create(todo.id, alice.id, {
       title: 'Two',
     })
-    expect([first.position, second.position]).toEqual([0, 1])
+    expect(typeof first.position).toBe('string')
+    expect(typeof second.position).toBe('string')
+    expect(first.position < second.position).toBe(true)
 
     const moved = await tasksService.move(second.id, alice.id, {
       toColumnId: doing.id,
@@ -211,7 +216,7 @@ describe('Board domain services on PostgreSQL', () => {
       expectedVersion: second.version,
     })
     expect(moved.task.columnId).toBe(doing.id)
-    expect(moved.task.position).toBe(0)
+    expect(typeof moved.task.position).toBe('string')
     expect(moved.task.version).toBe(2)
     expect(moved.sourceTaskIds).toEqual([first.id])
     expect(moved.targetTaskIds).toEqual([second.id])
@@ -228,10 +233,17 @@ describe('Board domain services on PostgreSQL', () => {
       columnIds: [doing.id, todo.id],
       expectedVersion: 1,
     })
-    expect(reordered).toEqual({
+    expect(reordered).toMatchObject({
       columnIds: [doing.id, todo.id],
       columnsVersion: 2,
     })
+    expect(reordered.positions.map((item) => item.id)).toEqual([
+      doing.id,
+      todo.id,
+    ])
+    expect(
+      reordered.positions[0].position < reordered.positions[1].position,
+    ).toBe(true)
 
     await expect(
       columnsService.reorder(board.id, alice.id, {
@@ -272,14 +284,17 @@ describe('Board domain services on PostgreSQL', () => {
       ),
     )
 
-    const positions = created.map((task) => task.position).sort((a, b) => a - b)
-    expect(positions).toEqual([0, 1, 2, 3, 4])
+    const positions = created
+      .map((task) => task.position)
+      .sort((left, right) => (left < right ? -1 : left > right ? 1 : 0))
+    expect(new Set(positions).size).toBe(positions.length)
+    expect(typeof positions[0]).toBe('string')
 
-    const rows = await dataSource.query<{ position: number }[]>(
-      `SELECT position FROM tasks WHERE column_id = $1 ORDER BY position`,
+    const rows = await dataSource.query<{ position: string }[]>(
+      `SELECT position FROM tasks WHERE column_id = $1 ORDER BY position COLLATE "C"`,
       [column.id],
     )
-    expect(rows.map((row) => row.position)).toEqual([0, 1, 2, 3, 4])
+    expect(rows.map((row) => row.position)).toEqual(positions)
   })
 
   it('returns TASK_VERSION_CONFLICT for concurrent moves of the same task', async () => {
@@ -424,5 +439,142 @@ describe('Board domain services on PostgreSQL', () => {
     expect(lastCall?.[1]).toBe(alice.id)
     expect(lastCall?.[2]).toBeInstanceOf(EntityManager)
     assertMemberSpy.mockRestore()
+  })
+
+  it('moves tasks with a single position change and leaves existing keys intact', async () => {
+    const alice = await usersService.create({
+      username: 'alice',
+      password: 'password123',
+      fullName: 'Alice Nguyen',
+    })
+    const board = await boardsService.create(alice.id, { name: 'Board' })
+    const todo = await columnsService.create(board.id, alice.id, {
+      title: 'Todo',
+    })
+    const doing = await columnsService.create(board.id, alice.id, {
+      title: 'Doing',
+    })
+
+    const first = await tasksService.create(todo.id, alice.id, {
+      title: 'First',
+    })
+    const second = await tasksService.create(todo.id, alice.id, {
+      title: 'Second',
+    })
+    const third = await tasksService.create(todo.id, alice.id, {
+      title: 'Third',
+    })
+
+    // Move the middle task to the end of the same column.
+    const reordered = await tasksService.move(second.id, alice.id, {
+      toColumnId: todo.id,
+      toIndex: 2,
+      expectedVersion: second.version,
+    })
+    expect(reordered.targetTaskIds).toEqual([first.id, third.id, second.id])
+    expect(reordered.sourceTaskIds).toEqual([])
+    expect(reordered.reindexed).toEqual([])
+    expect(reordered.task.position > third.position).toBe(true)
+
+    const detailAfterSameColumnMove = await boardsService.findByIdForUser(
+      board.id,
+      alice.id,
+    )
+    const todoAfterMove = detailAfterSameColumnMove.columns.find(
+      (column) => column.id === todo.id,
+    )
+    expect(
+      todoAfterMove?.tasks.find((task) => task.id === first.id)?.position,
+    ).toBe(first.position)
+    expect(
+      todoAfterMove?.tasks.find((task) => task.id === third.id)?.position,
+    ).toBe(third.position)
+
+    // Move it to another column and delete it; neither action rewrites other rows.
+    const moved = await tasksService.move(second.id, alice.id, {
+      toColumnId: doing.id,
+      toIndex: 0,
+      expectedVersion: reordered.task.version,
+    })
+    expect(moved.sourceTaskIds).toEqual([first.id, third.id])
+    expect(moved.reindexed).toEqual([])
+    const detailAfterCrossColumnMove = await boardsService.findByIdForUser(
+      board.id,
+      alice.id,
+    )
+    const todoAfterCross = detailAfterCrossColumnMove.columns.find(
+      (column) => column.id === todo.id,
+    )
+    expect(todoAfterCross?.tasks.map((task) => task.position)).toEqual([
+      first.position,
+      third.position,
+    ])
+
+    await tasksService.remove(second.id, alice.id)
+    await columnsService.remove(doing.id, alice.id)
+    const detailAfterDelete = await boardsService.findByIdForUser(
+      board.id,
+      alice.id,
+    )
+    expect(detailAfterDelete.columns.map((column) => column.id)).toEqual([
+      todo.id,
+    ])
+    expect(
+      detailAfterDelete.columns[0].tasks.map((task) => task.position),
+    ).toEqual([first.position, third.position])
+  })
+
+  it('rebalances a column when a generated key grows past the threshold', async () => {
+    const alice = await usersService.create({
+      username: 'alice',
+      password: 'password123',
+      fullName: 'Alice Nguyen',
+    })
+    const board = await boardsService.create(alice.id, { name: 'Board' })
+    const column = await columnsService.create(board.id, alice.id, {
+      title: 'Todo',
+    })
+    const now = new Date().toISOString()
+    let longPosition = positionBetween('a0', 'a1')
+    while (longPosition.length <= 64) {
+      longPosition = positionBetween('a0', longPosition)
+    }
+
+    const inserted = await dataSource.query<{ id: number; title: string }[]>(
+      `INSERT INTO tasks (column_id, title, description, position, version, created_at, updated_at)
+       VALUES
+         ($1, 'First', NULL, 'a0', 1, $2, $2),
+         ($1, 'Second', NULL, $3, 1, $2, $2),
+         ($1, 'Third', NULL, 'a1', 1, $2, $2)
+       RETURNING id, title`,
+      [column.id, now, longPosition],
+    )
+    const firstId = inserted.find((task) => task.title === 'First')!.id
+    const secondId = inserted.find((task) => task.title === 'Second')!.id
+    const thirdId = inserted.find((task) => task.title === 'Third')!.id
+    jest.clearAllMocks()
+
+    const moved = await tasksService.move(thirdId, alice.id, {
+      toColumnId: column.id,
+      toIndex: 1,
+      expectedVersion: 1,
+    })
+
+    expect(moved.reindexed).toHaveLength(3)
+    expect(moved.targetTaskIds).toEqual([firstId, thirdId, secondId])
+    for (const item of moved.reindexed) {
+      expect(item.position.length).toBeLessThanOrEqual(64)
+    }
+    expect(moved.task.position).toBe(
+      moved.reindexed.find((item) => item.id === thirdId)?.position,
+    )
+    expect(realtime.emitToBoard).toHaveBeenCalledWith(
+      board.id,
+      'tasks:reindexed',
+      {
+        columnId: column.id,
+        positions: moved.reindexed,
+      },
+    )
   })
 })
